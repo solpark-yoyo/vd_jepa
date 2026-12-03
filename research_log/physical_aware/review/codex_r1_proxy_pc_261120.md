@@ -1,0 +1,5 @@
+- **MAJOR** — [utils_local/physical_aware/b21_corr.py:154](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b21_corr.py:154): 결측값이 있으면 보고한 상위−하위 차이와 순열 검정의 관측값이 달라집니다(`+0.3`과 `−0.1`로 재현). **수정:** 차이와 p값에 동일한 선별·결측 처리 규칙을 적용하세요.
+- **MAJOR** — [shells/offline/exp_add/vjs_phy/full_vjs_and_wmreward_track_pc.sh:19](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/offline/exp_add/vjs_phy/full_vjs_and_wmreward_track_pc.sh:19): 해당 디렉터리에서 파일명만으로 `DETACH=1` 실행하면 `_paths.sh`가 `WD_MODE=online`을 export하여 offline 결과가 `workdir/online/`으로 향합니다. **수정:** `_paths.sh`를 source하기 전에 `export WD_MODE=offline`을 설정하세요.
+- **MINOR** — [utils_local/physical_aware/b21_corr.py:325](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b21_corr.py:325): `proxy`는 인자 검증 전에 반환하므로 `--n_perm 0`이나 음수에서도 모든 순열 p값이 `null`인 표를 성공으로 저장합니다. **수정:** `cmd_proxy` 호출 전에 `n_perm >= 1`을 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

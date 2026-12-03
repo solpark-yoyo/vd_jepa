@@ -1,0 +1,14 @@
+- **MAJOR** — `shells/common/physical_aware/B9.sh:193`: `motion_adjust`는 유효한 `u_mag` 짝이 6개 미만이면 회귀 대신 부분집합 평균을 사용합니다. 공통 짝 8개·움직임 유효 짝 3개에서 단 1개 차이로 “예”가 나오는 것을 재현했습니다. **수정:** 회귀 보정이 불가능하면 `판단 불가`로 처리하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:145`: `aprx_vjs_loss`·`vjs_draft`가 호출하는 `wan_decode_vjp`는 이전 frame의 causal cache를 `no_grad`로 만들어 시간 방향 gradient를 누락합니다(`jepa_grad.py:181`). 공식 decoder의 축소 모델에서도 앞 latent들의 gradient가 0으로 사라졌습니다. **수정:** cache를 통한 gradient까지 포함하는 VJP를 계산하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:117`: `aux_data.model_id`는 파일명·크기만 비교하므로, 동일 구조의 다른 VAE·text encoder로 변경해도 이전 latent·embedding을 재사용합니다(`aux_data.py:54`). **수정:** 가중치·설정의 내용 지문으로 캐시를 구분하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:38`: `DATA`가 해상도·길이만으로 공유됩니다. 서로 다른 `B9_CLIPS`·CSV 작업이 교차 실행되면 공유 `manifest.json`이 바뀌어 다른 clip 목록으로 학습할 수 있으며, 단계별 `flock`은 이를 막지 못합니다. **수정:** 모델·CSV·선택 clip별 불변 캐시와 manifest를 사용하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:168`: `cp -n`이 기존 영상과 중단된 복사본을 덮어쓰지 않고 실패도 확인하지 않습니다. 따라서 VideoPhy가 읽는 `results`와 다른 지표가 읽는 `gen/videos`가 달라질 수 있습니다. **수정:** 내용 확인 후 임시 파일과 rename으로 동기화하고 복사 실패 시 중단하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:182`: `measure.py:326`은 영상 내용이 아닌 경로와 기존 유한 점수만으로 완료를 판단하므로, 같은 이름의 MP4가 교체·재생성되어도 옛 VJS를 사용합니다. **수정:** 영상 내용 지문이 변경되면 해당 점수를 무효화하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:151`: trainer의 `batch_of`는 `n // batch_size`마다 새 permutation을 만들어 나머지 clip을 버립니다. `n=5, batch_size=2`에서도 epoch당 하나가 누락됩니다. **수정:** 이미 있는 `batch_of_v2`로 전환하고 sampler 버전을 resume 설정에 기록하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:177`: VideoPhy-2는 전체 목록 평가가 끝나야 CSV를 저장합니다(`VIDEOPHY2/inference.py:138`). 중단하면 해당 task에서 이미 평가한 영상도 모두 반복되어 헤더의 영상 단위 재개와 다릅니다. **수정:** 영상별 결과를 즉시 저장하고 재개 시 완료 항목을 제외하세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:96`: LoRA·`resume.pt`·학습 로그·곡선을 `ckpt/lora_ckpt/`에, 전처리 결과는 38행의 `datasets/`에 기록하여 요청한 `workdir/` 출력 경계를 벗어납니다. **수정:** 생성되는 체크포인트·캐시·로그를 `workdir/` 아래로 옮기세요.
+- **MAJOR** — `shells/common/physical_aware/B9.sh:49`: `B9_COND`에 `../../../../escaped`를 넣으면 결과 경로가 `workdir/` 밖으로 나갑니다. **수정:** 단일 디렉터리 이름만 허용하고 정규화된 출력 경로의 포함 관계를 검사하세요.
+- **MINOR** — `shells/online/physical_aware/_cfg.sh:16`: `DRY_RUN=1`에서도 `mkdir -p`를 실행하여 `${HOME}/tmp` 등을 생성합니다. **수정:** 디렉터리 생성에 `DRY_RUN` 검사를 적용하세요.
+- **MINOR** — `shells/online/physical_aware/run_B9.sh:21`, `shells/offline/physical_aware/run_B9.sh:21`: `_todo.sh`가 ROOT로 이동한 뒤 상대 경로 `$0`로 detach하므로, 스크립트 디렉터리에서 `DETACH=1 bash run_B9.sh`로 실행하면 자식이 파일을 찾지 못합니다. **수정:** 디렉터리 이동 전에 실행 스크립트의 절대 경로를 저장하세요.
+
+VERDICT: REVISE (0 CRITICAL, 10 MAJOR, 2 MINOR)

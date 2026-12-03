@@ -1,0 +1,11 @@
+파일 수정 없이 정적 검토와 메모리 내 CPU 검사를 수행했습니다. GPU 전체 학습은 실행하지 않았습니다.
+
+- **MAJOR** — [utils_local/physical_aware/b12_reuse.py:175](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_reuse.py:175): B9 재사용이 `cond.txt`만 비교하여 같은 경로의 teacher·학습 데이터가 바뀌어도 이전 결과를 채택합니다. **수정:** 학습 arm의 `conf.json.ident`를 현재 입력 지문과 대조하세요.
+- **MAJOR** — [utils_local/physical_aware/b12_pairs.py:116](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_pairs.py:116): pool의 생성·측정 지문을 검증하지 않아 같은 경로에서 교체된 Wan/V-JEPA 가중치와 이전 latent·VJS가 섞일 수 있습니다. **수정:** `gen_conf.json`과 VJS `source.json`의 지문을 현재 모델과 비교한 뒤 pool을 허용하세요.
+- **MAJOR** — [shells/common/physical_aware/B12.sh:61](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B12.sh:61): B11의 `VJS_SIGN`을 확인하지 않아 B11이 검증한 방향과 반대로 winner/loser를 정해도 선행 검사를 통과합니다. **수정:** `B12_VJS_SIGN`과 B11에서 검증한 부호의 일치를 강제하세요.
+- **MAJOR** — [utils_local/physical_aware/b12_reuse.py:192](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_reuse.py:192): 중단된 복사를 재개할 때 파일명·크기만 비교하여 PC 점수가 `0.9`에서 `0.1`로 바뀐 CSV도 동일하다고 판단하고 건너뜁니다. **수정:** 복사 시작 시 내용 해시를 기록하고 재개 시 검증하세요.
+- **MAJOR** — [shells/common/physical_aware/B12.sh:108](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B12.sh:108): 체크포인트·학습 로그·곡선은 `ckpt/`, `DATA`·`CACHE`는 `datasets/`에 기록되어 요청한 `workdir/` 출력 경계를 벗어납니다. **수정:** 학습 출력과 생성 캐시를 모두 `${RES_DIR}` 아래로 옮기세요.
+- **MINOR** — [utils_local/physical_aware/b12_train.py:108](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_train.py:108): CSV 마지막 행이 `2,`처럼 부분 기록되면 step 존재만 보고 복구를 생략하며 다음 행을 붙여 로그를 손상시킵니다. **수정:** 불완전한 마지막 행을 제거하고 `resume.pt`의 `row`로 복구한 뒤 append하세요.
+- **MINOR** — [shells/common/physical_aware/B12.sh:174](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B12.sh:174): `DRY_RUN=1`에서도 Python import를 실행하여 캐시가 없으면 `utils_local/**/__pycache__`에 파일을 씁니다. **수정:** 직접 실행하는 Python 검사에도 `PYTHONDONTWRITEBYTECODE=1` 또는 `-B`를 적용하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 2 MINOR)

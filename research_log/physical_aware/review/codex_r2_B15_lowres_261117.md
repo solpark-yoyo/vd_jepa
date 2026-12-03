@@ -1,0 +1,6 @@
+- [utils_local/physbench/vrepa_gen.py:283](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/vrepa_gen.py:283) — **MAJOR**: `output_type="np"`의 내부 후처리가 `±inf`를 0·1로 clamp하여 뒤의 `np.isfinite` 검사를 통과합니다. 수정: VAE decode 직후, clamp 이전 tensor에서 유한성을 검사하세요.
+- [shells/online/physical_aware/run_B15.sh:18](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B15.sh:18) — **MINOR**: 불러오는 `_cfg.sh`가 `DRY_RUN=1`에서도 `mkdir`을 호출하며, 기본 임시·GPU lock 경로도 `workdir/` 밖입니다. 수정: 경로를 `workdir/` 내부로 지정하고 디렉터리 생성을 `DRY_RUN` 조건으로 보호하세요.
+- [shells/online/physical_aware/run_B15.sh:16](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B15.sh:16) — **MINOR**: 기본값 설정 전에 `TODO_TITLE`을 만들어 실제 `320×480×25` 실행을 결과 JSON에 `480×720×49`로 기록합니다. 수정: `B15_H/W/T` 확정 후 제목을 조립하세요.
+- [shells/common/physical_aware/B15.sh:130](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B15.sh:130) — **MINOR**: `B15_B8_EVAL=""`로 대조를 끄더라도 생성되지 않았거나 이전 실행의 `*_per_prompt_check.json`을 이번 결과로 등록합니다. 수정: 이번 실행에서 대조를 수행했을 때만 해당 파일을 결과 목록에 넣으세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 3 MINOR)

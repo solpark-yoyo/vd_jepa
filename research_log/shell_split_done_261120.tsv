@@ -1,0 +1,195 @@
+move	shells/online/exp_main/lora_phys_gain/baselines/base_cogvideox.sh	shells/online/exp_main/_rows/baselines/base_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/base_wan.sh	shells/online/exp_main/_rows/baselines/base_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/base_wan21.sh	shells/online/exp_main/_rows/baselines/base_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/baseline_cogvideox.sh	shells/online/exp_main/_rows/baselines/baseline_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/baseline_wan.sh	shells/online/exp_main/_rows/baselines/baseline_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/baseline_wan21.sh	shells/online/exp_main/_rows/baselines/baseline_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_cogvideox.sh	shells/online/exp_main/_rows/baselines/pgml_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_cogvideox.sh	shells/online/exp_main/_rows/baselines/pgml_trans_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_wan.sh	shells/online/exp_main/_rows/baselines/pgml_trans_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_wan21.sh	shells/online/exp_main/_rows/baselines/pgml_trans_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_wan.sh	shells/online/exp_main/_rows/baselines/pgml_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/pgml_wan21.sh	shells/online/exp_main/_rows/baselines/pgml_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/physvid_wan21.sh	shells/online/exp_main/_rows/baselines/physvid_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/videorepa_cogvideox.sh	shells/online/exp_main/_rows/baselines/videorepa_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/videorepa_released_cogvideox.sh	shells/online/exp_main/_rows/baselines/videorepa_released_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/videorepa_wan.sh	shells/online/exp_main/_rows/baselines/videorepa_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/videorepa_wan21.sh	shells/online/exp_main/_rows/baselines/videorepa_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/baselines/wmreward_wan.sh	shells/online/exp_main/_rows/baselines/wmreward_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_cogvideox.sh	shells/online/exp_main/_rows/ours/aprx_vjs_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_wan.sh	shells/online/exp_main/_rows/ours/aprx_vjs_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_wan21.sh	shells/online/exp_main/_rows/ours/aprx_vjs_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_cogvideox.sh	shells/online/exp_main/_rows/ours/lpmc_trans_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_wan.sh	shells/online/exp_main/_rows/ours/lpmc_trans_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_wan21.sh	shells/online/exp_main/_rows/ours/lpmc_trans_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_draft_wan.sh	shells/online/exp_main/_rows/ours/vjs_draft_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_guidance_wan.sh	shells/online/exp_main/_rows/ours/vjs_guidance_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_infonce_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan21.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_wan.sh	shells/online/exp_main/_rows/ours/vjs_infonce_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_wan21.sh	shells/online/exp_main/_rows/ours/vjs_infonce_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_rw_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan21.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_wan.sh	shells/online/exp_main/_rows/ours/vjs_rw_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/ours/vjs_rw_wan21.sh	shells/online/exp_main/_rows/ours/vjs_rw_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/all_rows_cogvideox.sh	shells/online/exp_main/_all/all_methods_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/all_rows_wan.sh	shells/online/exp_main/_all/all_methods_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/all_rows_wan21.sh	shells/online/exp_main/_all/all_methods_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/bench_rows_cogvideox.sh	shells/online/exp_main/_all/extra_benches_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/bench_rows_wan.sh	shells/online/exp_main/_all/extra_benches_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/bench_rows_wan21.sh	shells/online/exp_main/_all/extra_benches_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/main_rows_wan21.sh	shells/online/exp_main/_all/main_table_wan21.sh
+move	shells/online/exp_main/lora_phys_gain/table_cogvideox.sh	shells/online/exp_main/_all/make_full_table_cogvideox.sh
+move	shells/online/exp_main/lora_phys_gain/table_wan.sh	shells/online/exp_main/_all/make_full_table_wan22.sh
+move	shells/online/exp_main/lora_phys_gain/table_wan21.sh	shells/online/exp_main/_all/make_full_table_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/base_cogvideox.sh	shells/offline/exp_main/_rows/baselines/base_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/base_wan.sh	shells/offline/exp_main/_rows/baselines/base_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/base_wan21.sh	shells/offline/exp_main/_rows/baselines/base_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/baseline_cogvideox.sh	shells/offline/exp_main/_rows/baselines/baseline_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/baseline_wan.sh	shells/offline/exp_main/_rows/baselines/baseline_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/baseline_wan21.sh	shells/offline/exp_main/_rows/baselines/baseline_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_cogvideox.sh	shells/offline/exp_main/_rows/baselines/pgml_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_cogvideox.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_wan.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_wan21.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_wan.sh	shells/offline/exp_main/_rows/baselines/pgml_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/pgml_wan21.sh	shells/offline/exp_main/_rows/baselines/pgml_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/physvid_wan21.sh	shells/offline/exp_main/_rows/baselines/physvid_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/videorepa_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/videorepa_official_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_official_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/videorepa_released_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_released_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/videorepa_wan.sh	shells/offline/exp_main/_rows/baselines/videorepa_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/videorepa_wan21.sh	shells/offline/exp_main/_rows/baselines/videorepa_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/baselines/wmreward_wan.sh	shells/offline/exp_main/_rows/baselines/wmreward_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_cogvideox.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_wan.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_wan21.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_cogvideox.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_wan.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_wan21.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_draft_wan.sh	shells/offline/exp_main/_rows/ours/vjs_draft_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_guidance_wan.sh	shells/offline/exp_main/_rows/ours/vjs_guidance_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_wan.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_rw_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_wan.sh	shells/offline/exp_main/_rows/ours/vjs_rw_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_rw_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/all_rows_cogvideox.sh	shells/offline/exp_main/_all/all_methods_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/all_rows_official.sh	shells/offline/exp_main/_all/official_all_models.sh
+move	shells/offline/exp_main/lora_phys_gain/all_rows_wan.sh	shells/offline/exp_main/_all/all_methods_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/all_rows_wan21.sh	shells/offline/exp_main/_all/all_methods_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/bench_rows_cogvideox.sh	shells/offline/exp_main/_all/extra_benches_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/bench_rows_wan.sh	shells/offline/exp_main/_all/extra_benches_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/bench_rows_wan21.sh	shells/offline/exp_main/_all/extra_benches_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/main_rows_wan21.sh	shells/offline/exp_main/_all/main_table_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/rest_rows_wan21.sh	shells/offline/exp_main/_all/main_table_rest_wan21.sh
+move	shells/offline/exp_main/lora_phys_gain/table_cogvideox.sh	shells/offline/exp_main/_all/make_full_table_cogvideox.sh
+move	shells/offline/exp_main/lora_phys_gain/table_wan.sh	shells/offline/exp_main/_all/make_full_table_wan22.sh
+move	shells/offline/exp_main/lora_phys_gain/table_wan21.sh	shells/offline/exp_main/_all/make_full_table_wan21.sh
+move	shells/online/exp_main/vjs_lora/cogvideox_vjs_loss_beats_videorepa.sh	shells/online/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh
+move	shells/online/exp_main/vjs_lora/contrastive_vjs_beats_single_vjs.sh	shells/online/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh
+move	shells/online/exp_main/vjs_lora/lora_arms_on_videophy_vp10.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_arms_on_videophy_vp10.sh
+move	shells/online/exp_main/vjs_lora/lora_keeps_fm_loss_on_probe.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_keeps_fm_loss_on_probe.sh
+move	shells/online/exp_main/vjs_lora/lora_ranks_hold_on_ref_benches.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh
+move	shells/online/exp_main/vjs_lora/loss_arms_eval_before_vjs.sh	shells/online/exp_main/phy_aware/vjs/baselines/loss_arms_eval_before_vjs.sh
+move	shells/online/exp_main/vjs_lora/motion_loss_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_lora/reward_loras_pgml_scores.sh	shells/online/exp_main/phy_aware/vjs/baselines/reward_loras_pgml_scores.sh
+move	shells/online/exp_main/vjs_lora/reward_loras_videophy_scores.sh	shells/online/exp_main/phy_aware/vjs/baselines/reward_loras_videophy_scores.sh
+move	shells/online/exp_main/vjs_lora/vjs_aux_loss_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_lora/vjs_dpo_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_lora/vjs_draft_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_lora/vjs_infonce_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_lora/vjs_infonce_lora_improves_phys.sh.new_layout	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh.new_layout
+move	shells/online/exp_main/vjs_lora/vjs_lora_improves_pgml_metrics.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh
+move	shells/online/exp_main/vjs_lora/vjs_loss_beats_videorepa.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh
+move	shells/online/exp_main/vjs_lora/vjs_reward_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh
+move	shells/online/exp_main/vjs_gen_rank/vjs_pair_verdict_is_valid.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh
+move	shells/online/exp_main/vjs_gen_rank/vjs_rank_agrees_pc_wmreward.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh
+move	shells/online/exp_main/vjs_gen_rank/vjs_ranks_gen_videos.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh
+move	shells/online/exp_main/vjs_gen_rank/vjs_triplets_agree_pc.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh
+move	shells/online/exp_main/bon_reward/vjs_bon_matches_wmreward_bon.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh
+move	shells/online/exp_main/bon_reward/wmreward_bon_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh
+move	shells/online/exp_main/cogvideox_repro/videorepa_official_reproduces.sh	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh
+move	shells/online/exp_main/cogvideox_repro/videorepa_official_reproduces_videophy2.sh	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces_videophy2.sh
+move	shells/offline/exp_main/vjs_lora/cogvideox_vjs_loss_beats_videorepa.sh	shells/offline/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh
+move	shells/offline/exp_main/vjs_lora/contrastive_vjs_beats_single_vjs.sh	shells/offline/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh
+move	shells/offline/exp_main/vjs_lora/motion_loss_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh
+move	shells/offline/exp_main/vjs_lora/vjs_aux_loss_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh
+move	shells/offline/exp_main/vjs_lora/vjs_dpo_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
+move	shells/offline/exp_main/vjs_lora/vjs_draft_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh
+move	shells/offline/exp_main/vjs_lora/vjs_lora_improves_pgml_metrics.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh
+move	shells/offline/exp_main/vjs_lora/vjs_loss_beats_videorepa.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh
+move	shells/offline/exp_main/vjs_lora/vjs_reward_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh
+move	shells/offline/exp_main/vjs_gen_rank/vjs_pair_verdict_is_valid.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh
+move	shells/offline/exp_main/vjs_gen_rank/vjs_rank_agrees_pc_wmreward.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh
+move	shells/offline/exp_main/vjs_gen_rank/vjs_ranks_gen_videos.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh
+move	shells/offline/exp_main/vjs_gen_rank/vjs_triplets_agree_pc.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh
+move	shells/offline/exp_main/bon_reward/vjs_bon_matches_wmreward_bon.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh
+move	shells/offline/exp_main/bon_reward/wmreward_bon_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh
+move	shells/offline/exp_main/cogvideox_repro/videorepa_official_reproduces.sh	shells/offline/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh
+edit	README.md	
+edit	research_log/ckpt_structure_261116.md	
+edit	research_log/physical_aware/LAYOUT_261118.md	
+edit	research_log/physical_aware/OFFLINE_RUNBOOK_261118.md	
+edit	research_log/physical_aware/config_wan22_online_offline_261118.md	
+edit	research_log/physical_aware/patches_261118/APPLY.md	
+edit	research_log/physical_aware/pending_B9_header_edit.md	
+edit	shells/README.md	
+edit	shells/offline/physical_aware/_cfg.sh	
+edit	shells/online/physical_aware/_cfg.sh	
+edit	shells/others/check/check_bench_protocol.sh	
+edit	shells/others/check/check_layout.sh	
+edit	shells/others/check/preflight_official.sh	
+edit	shells/others/check/smoke.sh	
+edit	shells/others/physical_aware/B15.sh	
+edit	shells/others/physical_aware/B9.sh	
+edit	shells/others/physical_aware/_front_cogvideox.sh	
+edit	shells/others/physical_aware/_front_wan.sh	
+edit	shells/others/physical_aware/cog_method.sh	
+edit	shells/others/physical_aware/physvid.sh	
+edit	shells/others/physical_aware/vjs_guidance.sh	
+edit	utils_local/check/migrate_workdir_261118.py	
+edit	utils_local/check/tests/common/test_front_wan.py	
+edit	utils_local/check/tests/common/test_front_wan_r1.py	
+edit	utils_local/check/tests/common/test_lora_data_layout_261119.py	
+edit	utils_local/check/tests/common/test_migrate_workdir_261118.py	
+edit	utils_local/check/tests/common/test_video_out.py	
+edit	utils_local/check/tests/lora_train/test_closed_network_fixes.py	
+edit	utils_local/check/tests/physbench/test_b15_layout.py	
+edit	utils_local/check/tests/physbench/test_b16_layout_guards.py	
+edit	utils_local/check/tests/physbench/test_b16_offline.py	
+edit	utils_local/check/tests/physbench/test_b16_online.py	
+edit	utils_local/check/tests/physbench/test_vrepa_gen_shared.py	
+edit	utils_local/check/tests/physical_aware/test_b13.py	
+edit	utils_local/check/tests/physical_aware/test_b20_b28.py	
+edit	utils_local/check/tests/physical_aware/test_layout_b11_b12_b19.py	
+edit	utils_local/check/tests/physical_aware/test_main_table.py	
+edit	utils_local/check/tests/physical_aware/test_videorepa_official_shell.py	
+edit	utils_local/check/tests/physical_aware/test_vjs_guidance.py	
+edit	utils_local/check/tests/test_check_bench_protocol.py	
+edit	utils_local/check/tests/test_check_layout.py	
+rmdir	shells/online/exp_main/vjs_lora	
+rmdir	shells/online/exp_main/vjs_gen_rank	
+rmdir	shells/online/exp_main/lora_phys_gain/ours	
+rmdir	shells/online/exp_main/lora_phys_gain/baselines	
+rmdir	shells/online/exp_main/lora_phys_gain	
+rmdir	shells/online/exp_main/cogvideox_repro	
+rmdir	shells/online/exp_main/bon_reward	
+rmdir	shells/offline/exp_main/vjs_lora	
+rmdir	shells/offline/exp_main/vjs_gen_rank	
+rmdir	shells/offline/exp_main/lora_phys_gain/ours	
+rmdir	shells/offline/exp_main/lora_phys_gain/baselines	
+rmdir	shells/offline/exp_main/lora_phys_gain	
+rmdir	shells/offline/exp_main/cogvideox_repro	
+rmdir	shells/offline/exp_main/bon_reward	

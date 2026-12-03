@@ -1,0 +1,15 @@
+- [run_items.sh:80](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:80) — **MAJOR**: 상속된 `ROOT`를 유지하므로 하위 shell이 shadow 대신 원본 코드·결과 폴더를 사용합니다. 수정: 자식 환경에 `ROOT="${D}"`를 명시적으로 설정하세요.
+- [make_shadow.sh:22](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/make_shadow.sh:22) — **MAJOR**: 일반 symlink에는 읽기 전용 보호가 없어 가중치·데이터·예제 원본에 쓰기가 그대로 전달됩니다. 수정: 입력을 읽기 전용으로 마운트하거나 독립 복사본으로 격리하세요.
+- [run_items.sh:80](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:80) — **MAJOR**: `DETACH=1`이 상속되면 하위 shell이 작업을 별도 세션에 남기고 exit 0을 반환하여, 완료 전 통과 처리되고 timeout·중단 감시에서도 벗어납니다. 수정: 자식 환경에 `DETACH=0`을 강제하세요.
+- [run_items.sh:71](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:71) — **MAJOR**: 재개 지문은 저장된 manifest와 명령 문자열만 사용하므로 실제 shadow 코드나 상속된 `SEED`가 바뀌어도 이전 `pass`를 재사용합니다. 수정: 실제 코드·관련 입력·실험 환경의 지문을 검증하고 변경 시 재실행하세요.
+- [run_items.sh:95](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:95) — **MAJOR**: `write_status` 실패를 무시하고 최종 집계도 hash를 검사하지 않아, 새 실행이 실패해도 남아 있는 과거 `pass`로 성공할 수 있습니다. 수정: 상태 저장 실패를 실행 실패로 전파하고 집계에서 현재 hash까지 확인하세요.
+- [check_ro.sh:14](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/check_ro.sh:14) — **MAJOR**: `find`의 오류를 숨기고 종료 코드를 무시하여 입력 경로 누락·접근 실패도 빈 결과면 exit 0으로 처리합니다. 수정: `find`·`mv`·결과 읽기 실패를 별도 오류로 반환하세요.
+- [check_ro.sh:14](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/check_ro.sh:14) — **MAJOR**: `-type f -newer`만으로는 삭제, symlink 변경, mtime을 보존한 덮어쓰기를 검출하지 못합니다. 수정: 시작 시 파일 목록·링크 대상·내용 지문을 저장하고 종료 시 비교하세요.
+- [gen_items_cpu.sh:14](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/gen_items_cpu.sh:14) — **MAJOR**: 의도적으로 비운 shadow의 `ckpt/lora_ckpt`를 원본 전체 manifest로 검사하여 정상 구성도 실패합니다. 기존 로그에서도 LoRA 70개 누락으로 exit 1이 확인됩니다. 수정: smoke 입력 checkpoint만 검사하는 manifest를 사용하세요.
+- [gen_items_cpu.sh:18](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/gen_items_cpu.sh:18) — **MAJOR**: 기본값 검사에 `SMOKE=0`을 지정하지 않아 부모가 `SMOKE=1`이면 기본·SMOKE 항목 모두 smoke 설정을 검사합니다. 수정: 기본 항목에 `SMOKE=0`을 명시하세요.
+- [run_items.sh:21](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:21) — **MAJOR**: 결과·상태·로그를 `${S}/eval`, `${S}/record`에, GPU 상태와 생성 명령의 임시 파일을 `${HOME}/tmp`에 기록하여 지정된 `workdir/` 경계를 벗어납니다. 수정: 결과·실행 상태·임시 경로를 `workdir/` 아래로 통일하세요.
+- [run_items.sh:83](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:83) — **MINOR**: polling 사이 종료된 작업은 시간 검사를 건너뛰므로 제한을 초과해도 통과합니다(`limit=1`, `POLL=2`에서 재현). 수정: 별도 timeout 감시로 제한 시간에 프로세스 그룹을 종료하세요.
+- [gen_items_gpu.sh:9](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/gen_items_gpu.sh:9) — **MINOR**: 항목 내부의 `IDLE_MIN=1`은 실행 전에 호출되는 부모 `wait_clear`에 적용되지 않아 기본 30분 대기가 유지됩니다. 수정: 해당 값을 `run_items.sh` 실행 환경에 전달하세요.
+- [run_items.sh:97](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:97) — **MINOR**: `DRY_RUN=1`이어도 INT·TERM 처리에서 `summary`를 호출하여 요약 파일을 씁니다. 수정: 신호 처리의 저장 동작에도 `DRY_RUN` 조건을 적용하세요.
+
+VERDICT: REVISE (0 CRITICAL, 10 MAJOR, 3 MINOR)

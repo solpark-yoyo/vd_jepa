@@ -1,0 +1,5 @@
+- **MAJOR** — [utils_local/lora_train/losses/aprx_vjs.py:61](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/losses/aprx_vjs.py:61): `JG.load_vjepa2()`가 Flash·memory-efficient SDPA를 전역으로 꺼 CogVideoX도 math attention을 사용합니다. 현재 PyTorch 2.5.1의 [선택 순서](https://github.com/pytorch/pytorch/blob/v2.5.1/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp#L61-L70)에서는 공식 해상도의 attention 행렬 하나만 약 56.5 GiB여서 OOM을 유발합니다. **수정:** CogVideoX 경로에서는 로드 후 SDPA 설정을 복원하고 JEPA 미분 구간에만 math backend를 적용하세요.
+- **MAJOR** — [utils_local/lora_train/cogvideox.py:355](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/cogvideox.py:355): `batch_of()`가 매 epoch의 나머지 clip을 버립니다(CPU 재현: clip 5개·batch 2이면 4개만 사용). 마지막 batch를 유지하는 공식 VideoREPA와 학습 표본 처리가 다릅니다. **수정:** CogVideoX에만 나머지 batch를 보존하는 sampler를 적용하고 resume 지문에 버전을 기록하세요.
+- **MINOR** — [utils_local/jepa_reward/gen.py:226](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/gen.py:226): `--batch_size -1`이면 생성 루프를 전부 건너뛰면서 `[Done]`과 종료코드 0을 반환합니다. **수정:** 출력 파일을 쓰기 전에 `batch_size >= 1`을 검사하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

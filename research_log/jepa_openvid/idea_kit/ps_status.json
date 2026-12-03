@@ -1,0 +1,33 @@
+{
+  "stage": "prepared",
+  "rank_label": "USER_REQUEST",
+  "refined_by_idea_discovery": false,
+  "refine": "no /idea-discovery or /research-refine-pipeline: the idea is the 2026-11-05 meeting question and the user's request of 2026-11-13; plan written in the ARIS /experiment-plan format (refine-logs/EXPERIMENT_PLAN.md)",
+  "code_review": "not_run",
+  "code_review_detail": "no Codex review (Codex is used only when the researcher asks). On the online server (2026-11-14, CPU) the pure-torch V-JEPA 2 with the real ViT-L weights gave the same model input and embedding (max|diff| 0) in env vd (python 3.10, torch 2.5.1) and in the image vd-motion-loss:t35-v41 (python 3.13, torch 2.9.0), equal to the official transformers 4.57.6 classes. Unit tests (v1.4): env vd 29 passed; outside the server python 3.10 + torch 2.9.0 (the H100 target) 27 passed + 2 skipped (29 passed with transformers 4.57.6), and the idea folder ran smoke -> M0 -> M3 with a tiny random model (M0 reference made with python 3.10 + torch 2.5.1: model input and embedding max|diff| 0)",
+  "smoke": "pass",
+  "smoke_detail": "2026-11-14 14:36 KST, inside the run image aris-ps-run_20261114_jepa:h100 (ps/in_image.sh bash RUN.sh smoke, as ps/stage_a.sh 3.6; python 3.10.12, torch 2.9.0+cu126): 27 passed, 2 skipped (the 2 compare with transformers >= 4.53, which the image does not have). The first try in that image (13:5x KST, code v1.3) failed: /root/.local/bin/env in the H100 base image is uv's PATH script, so `env X=1 cmd` ran nothing; v1.4 uses a bash function instead and the tests run with that env first on PATH. Earlier (13:16 KST) the fallback image vd-motion-loss:t35-v41 passed too (26 passed, 2 skipped, code v1.3)",
+  "smoke_in_image": "pass",
+  "env": "BUILD",
+  "env_detail": "TARGET_SERVER H100 (ps/config.env default): base junwha/ddiff-base:cu12.4.1-py3.10-torch-251214, python 3.10 / torch 2.9.0+cu126, no ready image -> run image aris-ps-run_20261114_jepa:h100 built FROM the base on 2026-11-14 (ps/stage_a.sh 3.5-3.6 steps: make_dockerfile, docker_delta build, smoke in the image, docker_delta diff -> runs/run_20261114_jepa/env/h100/aris-ps-run_20261114_jepa-h100.ddiff.tar.gz, 131,833,250 bytes, not uploaded). It adds av 17.1.0, safetensors 0.8.0, pytest 9.2.0 to the base. env/ENV_CHECK.json (base package list made by ps/snapshot_image.sh): MISSING_ONLY, missing av and pytest (both in the run image), no conflict. requirements.txt: numpy, av, safetensors, pillow, pytest. On B300 the ready image vd-motion-loss:t35-v41 has all of them",
+  "target_server": "H100",
+  "image": "aris-ps-run_20261114_jepa:h100",
+  "ckpts": [
+    "ParkSol/ori_vd_jepa"
+  ],
+  "ckpt_missing": [],
+  "data_missing": [
+    {
+      "source": "nkp37/OpenVid-1M",
+      "kind": "dataset",
+      "note": "the first 1,000 clips of the seed-0 sample list (00_sample.sh) and the list itself, placed at $PS_DATA_ROOT/openvid_jepa_sample/{<video>, sample_seed=0.csv}. On the online server (vd/ori_vd_0/datasets/openvid/jepa_sample/) since 2026-11-14: 1,000 of 556,941 eligible rows, all 1,000 clips fetched with shells/jepa_score/online/00b_fetch.sh (10.09 GB, failed 0, size and CRC32 checked, sha256 per clip in research_log/jepa_openvid/fetch/fetch_log.csv); census there: missing 0, unreadable 0, shorter than one T=16 window 0, more than 8 bits 0. Not on the offline server yet"
+    }
+  ],
+  "references": "configs/ref_made.npz (made clip) and configs/ref_clip0.npz (first sample clip cdUTLkNc0po_1_0to1022.mp4, 1280x720; sha256 1f1c9f95d7604ce7ab1978bd36b2bac19360ef0dbf03933adb1c7bf2a2163138) are in, both made 2026-11-14 in env vd (python 3.10, torch 2.5.1) on CPU with the real weights; for ref_clip0 the official transformers 4.57.6 classes gave the same tokens (max|diff| 0)",
+  "dropped": [],
+  "spec_amendments": [
+    "clip numbers of M1-M3 are scaled by one factor when the projection from the M0 timing exceeds 95 % of the GPU hours left under the cap (results/budget.json, fixed once M1-M3 have started; 0 clips = no start); set by the code author, not yet confirmed by the user"
+  ],
+  "est_gpu_hours": null,
+  "est_gpu_hours_detail": "not known until M0 measures the seconds per clip on the target GPU; the clip-number rule keeps M1-M3 within 95 % of the GPU hours left under B_MAX_GPU_HOURS_PER_IDEA (48)"
+}

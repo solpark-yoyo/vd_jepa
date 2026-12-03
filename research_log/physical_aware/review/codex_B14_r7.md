@@ -1,0 +1,6 @@
+- [shells/common/physical_aware/B14.sh:101](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:101) — **MAJOR**: 공유 latent의 `stems`만 검사하므로, 다른 실행이 같은 stem의 caption·모델을 바꾸면 다른 데이터로 조용히 학습합니다. **수정:** 입력 지문별로 cache를 분리하고 lock 안에서 `clips`·`src`·`model_id`도 검증하세요.
+- [shells/common/physical_aware/B14.sh:55](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:55) — **MAJOR**: `LD`가 `ckpt/` 아래라 checkpoint뿐 아니라 `train_log.csv`·`loss_curve.*`도 `workdir/` 밖에 기록됩니다. **수정:** B14 학습 출력 경로를 `${RES_DIR}/record/` 아래로 옮기세요.
+- [shells/online/physical_aware/run_B14.sh:20](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B14.sh:20) — **MINOR**: source하는 `_cfg.sh:16`의 무조건적인 `mkdir` 때문에 `DRY_RUN=1`에서도 임시 디렉터리를 생성할 수 있습니다. **수정:** 해당 디렉터리 생성을 `DRY_RUN != 1` 조건으로 감싸세요.
+- [shells/common/physical_aware/B14.sh:18](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:18) — **MINOR**: `_todo.sh`가 ROOT로 이동한 뒤 상대경로 `$0`으로 detach하므로, 스크립트 디렉터리에서 `DETACH=1 bash run_B14.sh`를 실행하면 자식 프로세스가 스크립트를 찾지 못합니다. **수정:** 디렉터리 이동 전에 실행 파일의 절대경로를 저장해 재실행하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

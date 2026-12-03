@@ -1,0 +1,6 @@
+- **MAJOR** — [utils_local/physical_aware/b9_table.py:63](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:63): arm 간 `gen_conf.json`·`condition.json`을 확인하지 않아 `nfe`·`max_frames`가 다른 결과도 `예`로 판정합니다. **수정:** 비교 전에 LoRA 차이를 제외한 생성 조건과 지표별 측정 조건의 일치를 검증하세요.
+- **MAJOR** — [utils_local/physical_aware/b9_table.py:160](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:160): shell 머리말·`TODO_CRITERION`에 없는 `n_up > n_down` 조건이 추가됩니다. PC 차이가 `+0.9`인 2짝과 `−0.01`인 18짝은 평균·p 조건을 만족해도 코드에서는 탈락합니다. **수정:** online/offline shell의 판정 기준에도 상승 짝 우세 조건을 명시하세요.
+- **MAJOR** — [utils_local/physical_aware/b9_table.py:234](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:234): `--out_dir`와 `--cond_dir`의 출력 경로를 제한하지 않아 `workdir/` 밖에도 결과를 생성·덮어쓸 수 있습니다. **수정:** 쓰기 전에 실제 출력 경로가 ROOT의 `workdir/` 내부인지 검증하세요.
+- **MINOR** — [utils_local/physical_aware/b9_table.py:232](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:232): `B9_pairs.csv`는 `valid_frac` 필터를 적용하지 않아 표에서 제외된 `u_mag`·LPMC·PGML 차이를 유효한 값처럼 내보냅니다. **수정:** 표와 동일한 필터를 적용하거나 지표별 포함 여부를 CSV에 기록하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

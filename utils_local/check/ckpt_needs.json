@@ -1,0 +1,114 @@
+{
+ "original_ckpt/vjepa2-vitl-fpc64-256": {
+  "source": "HF facebook/vjepa2-vitl-fpc64-256 (사본: HF ParkSol/ori_vd_jepa 의 ckpt/original_ckpt/vjepa2-vitl-fpc64-256)",
+  "needed_by": [
+   "B1",
+   "B2",
+   "M0",
+   "M1",
+   "M2",
+   "M3",
+   "jepa_openvid/01_measure",
+   "jepa_openvid/02_topk",
+   "imagenet64/01_measure"
+  ],
+  "optional": [
+   "original/",
+   "notebook",
+   "README.md",
+   ".gitattributes"
+  ],
+  "note": "코드가 읽는 것: model.safetensors, config.json, video_preprocessor_config.json. optional 은 읽지 않음 (빼고 복사해도 됨; original/model.pth = 원 PyTorch ckpt 5.1 GB). B2 는 B1 의 sv/ 만 읽지만 B1 이 가중치를 씀"
+ },
+ "original_ckpt/evaluator/phyeval/videocon_physics": {
+  "source": "HF videophysics/videocon_physics (VideoPhy, ICLR 2025 평가기 VideoCon-Physics; MIT)",
+  "needed_by": [
+   "B8",
+   "B9",
+   "B15"
+  ],
+  "note": "B8: VD 물리 타당성 평가기. utils_local/third_party/VideoREPA/evaluation/videophy 의 공식 script 가 읽음 (utils_local/physbench/videophy_eval.py)"
+ },
+ "original_ckpt/evaluator/phyeval/videophy_2_auto": {
+  "source": "HF videophysics/videophy_2_auto (VideoPhy-2, ICLR 2026 AutoRater; MIT)",
+  "needed_by": [
+   "B8",
+   "B9",
+   "B15"
+  ],
+  "note": "B8: VideoPhy-2 평가 (evaluation/VIDEOPHY2/inference.py)"
+ },
+ "original_ckpt/baselines/videorepa/teacher/VideoMAEv2": {
+  "source": "HF OpenGVLab/VideoMAE2 distill/vit_b_k710_dl_from_giant.pth (Apache-2.0)",
+  "needed_by": [
+   "B9"
+  ],
+  "note": "B9 repa_lora (VideoREPA TRD loss, Wan2.2 위 재현 학습) 의 teacher. VideoREPA README 가 지정한 파일. baseline 방법의 재료라 ckpt/baselines/<method>/ 아래 (사용자 2026-11-16)"
+ },
+ "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers": {
+  "source": "HF Wan-AI/Wan2.2-TI2V-5B-Diffusers (4090: vd_pgml/ori_vd_pgml_0/ckpt/original_ckpt/Wan2.2-TI2V-5B-Diffusers 를 복사, 2026-11-16)",
+  "needed_by": [
+   "B3",
+   "B3b",
+   "B3c",
+   "B4",
+   "B5",
+   "B9"
+  ],
+  "optional": [
+   "assets/",
+   "examples/",
+   "README.md",
+   ".gitattributes"
+  ],
+  "note": "우리 바탕 모델 (ours/). 생성·학습 backbone. H100 에도 같은 자리에 넣음"
+ },
+ "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32": {
+  "source": "EvalCrafter 공식 평가 모델 (HF openai/clip-vit-base-patch32 = EvalCrafter checkpoints/clip-vit-base-patch32). 4090: vd_pgml/ori_vd_pgml_0/ckpt/original_ckpt/EvalCrafter-extra/clip-vit-base-patch32 에서 .cache 빼고 복사 (2026-11-17); pytorch_model.bin 은 EvalCrafter-Models/clip_vit_base_patch32_pytorch_model.bin 과 sha256 같음 (a6308213…)",
+  "needed_by": [
+   "B5",
+   "B9"
+  ],
+  "note": "PGML 식 지표 (utils_local/physical_aware/b5_metrics.py) 의 CLIP Temporal·CLIP text. EvalCrafter metrics/Scores_with_CLIP/Scores_with_CLIP.py 의 CLIPModel/AutoTokenizer.from_pretrained(checkpoints/clip-vit-base-patch32) 와 같은 파일. 코드가 읽는 것: config.json, pytorch_model.bin, tokenizer 파일 (merges.txt, vocab.json, tokenizer.json, tokenizer_config.json, special_tokens_map.json). preprocessor_config.json 은 안 읽음 (EvalCrafter 처럼 정규화 없는 입력)"
+ },
+ "original_ckpt/ours/CogVideoX-5b": {
+  "source": "HF zai-org/CogVideoX-5b @ 8fc5b281006c (VideoREPA 논문 바탕 모델; CogVideoX LICENSE)",
+  "needed_by": [
+   "B15"
+  ],
+  "optional": [
+   "README.md",
+   "README_zh.md",
+   "LICENSE",
+   "configuration.json",
+   ".gitattributes"
+  ],
+  "note": "B15: VideoREPA 공식 inference (utils_local/physbench/vrepa_gen.py) 가 읽음: model_index.json, scheduler/, text_encoder/, tokenizer/, transformer/, vae/"
+ },
+ "original_ckpt/baselines/videorepa/released/VideoREPA_5B": {
+  "source": "HF aHapBean/VideoREPA @ 5438a0208c97, VideoREPA_5B/ 만 (작가 공개 LoRA, rank 128; Apache-2.0)",
+  "needed_by": [
+   "B15"
+  ],
+  "note": "B15: CogVideoX-5b 에 fuse (lora_scale = 64/128, 공식 inference/generate.py)"
+ },
+ "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14": {
+  "source": "HF openai/clip-vit-large-patch14 @ 32bd64288804d66eefd0ccbe215aa642df71cc41 (이 서버 ~/.cache/huggingface/hub 사본을 복사, 다시 받지 않음)",
+  "needed_by": [],
+  "note": "PhyGenBench 용으로 ~/.cache 에서 복사한 사본. 지금 code 는 읽지 않음 (같은 snapshot 이 hf_hub 안에 있음); 지울지는 사용자 결정"
+ },
+ "original_ckpt/evaluator/phyeval/phygenbench/hf_hub": {
+  "source": "HF cache 구조 (vd_pgml 에서 옮김, 사용자 지시 2026-11-18): openai/clip-vit-large-patch14, openai/clip-vit-large-patch14-336, zhiqiulin/clip-flant5-xxl, google/flan-t5-xxl (config·tokenizer 만), lmms-lab/llava-next-interleave-qwen-7b-dpo, google/siglip-so400m-patch14-384, OpenGVLab/InternVideo2-Stage2_1B-224p-f4, bert-large-uncased",
+  "needed_by": [
+   "physical_aware_eval/phygenbench"
+  ],
+  "note": "utils_local/physbench/phygenbench_eval.py 가 HF_HUB_CACHE·HF_HUB_OFFLINE=1 로 읽음"
+ },
+ "original_ckpt/baselines/physvid/released": {
+  "source": "HF 5aurabhpathak/physvid @ 4a48e99d80f8 의 physvid.pt (PhysVid CVPR 2026 공식 모델, 21,470,896,352 B) + HF DAMO-NLP-SG/VideoLLaMA3-7B @ d5b763e36886 (PhysVid 추론용 VLM, 사용자 승인 다운로드 2026-11-18). revision·sha256 은 각 SOURCE.json",
+  "needed_by": [
+   "physical_aware_eval/physvid"
+  ],
+  "note": "PhysVid 추론 (shells/others/physical_aware/physvid.sh, baselines/physvid_wan21.sh) 이 읽음: physvid.pt + VideoLLaMA3-7B/ (config·processor·safetensors 4 shard). Wan2.1-T2V-1.3B (원본)·Wan2.1-T2V-1.3B-Diffusers (변환본) 는 사용자 지정으로 PC·폐쇄망에 전송하지 않음 (폐쇄망에 이미 있음, 거기서 shells/others/check/convert_wan21_diffusers.sh) 라 manifest 에 넣지 않음"
+ }
+}

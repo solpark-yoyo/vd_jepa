@@ -1,0 +1,304 @@
+move	shells/_common.sh	shells/others/_common.sh
+move	shells/_paths.sh	shells/others/_paths.sh
+move	shells/_runtime_env.sh	shells/others/_runtime_env.sh
+edit	CLAUDE.md	
+edit	README.md	
+edit	env/README.md	
+edit	env/load.sh	
+edit	research_log/ckpt_structure_261106.md	
+edit	research_log/ckpt_structure_261116.md	
+edit	research_log/physical_aware/LAYOUT_261118.md	
+edit	research_log/physical_aware/LOOP_RESULTS.md	
+edit	research_log/physical_aware/ONLINE_RESULTS.md	
+edit	research_log/physical_aware/QUICKSTART_H100.md	
+edit	research_log/physical_aware/TODO_LIST_261124.md	
+edit	research_log/physical_aware/TODO_LIST_B.md	
+edit	research_log/physical_aware/layout_rule_draft_261118.md	
+edit	research_log/physical_aware/pending_B9_header_edit.md	
+edit	shells/README.md	
+edit	shells/offline/exp_add/vjs_phy/aprx_vjs_matches_full_vjs.sh	
+edit	shells/offline/exp_add/vjs_phy/aprx_vjs_separates_phys.sh	
+edit	shells/offline/exp_add/vjs_phy/full_vjs_measurable_intphys.sh	
+edit	shells/offline/exp_add/vjs_phy/full_vjs_separates_phys.sh	
+edit	shells/offline/exp_add/vjs_phy/jsgd_aprx_vjs_separates_phys.sh	
+edit	shells/offline/exp_add/vjs_phy/lowvram_vjs_matches_full_vjs.sh	
+edit	shells/offline/exp_add/vjs_phy/tuned_aprx_vjs_matches_full_vjs.sh	
+edit	shells/offline/exp_main/_all/all_methods_cogvideox.sh	
+edit	shells/offline/exp_main/_all/all_methods_wan21.sh	
+edit	shells/offline/exp_main/_all/all_methods_wan22.sh	
+edit	shells/offline/exp_main/_all/extra_benches_cogvideox.sh	
+edit	shells/offline/exp_main/_all/extra_benches_wan21.sh	
+edit	shells/offline/exp_main/_all/extra_benches_wan22.sh	
+edit	shells/offline/exp_main/_all/main_table_wan21.sh	
+edit	shells/offline/exp_main/_all/make_full_table_cogvideox.sh	
+edit	shells/offline/exp_main/_all/make_full_table_wan21.sh	
+edit	shells/offline/exp_main/_all/make_full_table_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/base_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/base_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/base_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/baseline_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/baseline_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/baseline_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_trans_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_trans_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_trans_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/pgml_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/physvid_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/videorepa_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/videorepa_official_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/videorepa_released_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/baselines/videorepa_wan21.sh	
+edit	shells/offline/exp_main/_rows/baselines/videorepa_wan22.sh	
+edit	shells/offline/exp_main/_rows/baselines/wmreward_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/aprx_vjs_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/aprx_vjs_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/aprx_vjs_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/lpmc_trans_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/lpmc_trans_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/lpmc_trans_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_draft_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_guidance_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_infonce_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_wan21.sh	
+edit	shells/offline/exp_main/_rows/ours/vjs_rw_wan22.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh	
+edit	shells/offline/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh	
+edit	shells/offline/physical_aware/_cfg.sh	
+edit	shells/online/exp_add/vjs_phy/aprx_vjs_matches_full_vjs.sh	
+edit	shells/online/exp_add/vjs_phy/aprx_vjs_separates_phys.sh	
+edit	shells/online/exp_add/vjs_phy/aprx_vjs_separates_phys_main_all.sh	
+edit	shells/online/exp_add/vjs_phy/full_vjs_measurable_intphys.sh	
+edit	shells/online/exp_add/vjs_phy/full_vjs_separates_phys.sh	
+edit	shells/online/exp_add/vjs_phy/jsgd_aprx_vjs_separates_phys.sh	
+edit	shells/online/exp_add/vjs_phy/lowvram_vjs_matches_full_vjs.sh	
+edit	shells/online/exp_add/vjs_phy/tuned_aprx_vjs_matches_full_vjs.sh	
+edit	shells/online/exp_main/_all/extra_benches_cogvideox.sh	
+edit	shells/online/exp_main/_all/extra_benches_wan21.sh	
+edit	shells/online/exp_main/_all/extra_benches_wan22.sh	
+edit	shells/online/exp_main/_all/make_full_table_cogvideox.sh	
+edit	shells/online/exp_main/_all/make_full_table_wan21.sh	
+edit	shells/online/exp_main/_all/make_full_table_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/base_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/base_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/base_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/baseline_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/baseline_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/baseline_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_trans_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_trans_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_trans_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/pgml_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/physvid_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/videorepa_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/videorepa_released_cogvideox.sh	
+edit	shells/online/exp_main/_rows/baselines/videorepa_wan21.sh	
+edit	shells/online/exp_main/_rows/baselines/videorepa_wan22.sh	
+edit	shells/online/exp_main/_rows/baselines/wmreward_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/aprx_vjs_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/aprx_vjs_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/aprx_vjs_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/lpmc_trans_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/lpmc_trans_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/lpmc_trans_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_draft_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_guidance_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_infonce_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_wan21.sh	
+edit	shells/online/exp_main/_rows/ours/vjs_rw_wan22.sh	
+edit	shells/online/exp_main/phy_aware/vjs/baselines/lora_keeps_fm_loss_on_probe.sh	
+edit	shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh	
+edit	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh	
+edit	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces_videophy2.sh	
+edit	shells/online/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh.new_layout	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh	
+edit	shells/online/physical_aware/_cfg.sh	
+edit	shells/others/check/check_bench_protocol.sh	
+edit	shells/others/check/check_layout.sh	
+edit	shells/others/check/ckpt_check.sh	
+edit	shells/others/check/codex_review.sh	
+edit	shells/others/check/convert_wan21_diffusers.sh	
+edit	shells/others/check/count_openvid_clips.sh	
+edit	shells/others/check/env_check.sh	
+edit	shells/others/check/gpu_wait.sh	
+edit	shells/others/check/gpu_yield.sh	
+edit	shells/others/check/image_smoke.sh	
+edit	shells/others/check/migrate_workdir_261118.sh	
+edit	shells/others/check/migrate_workdir_261119.sh	
+edit	shells/others/check/monitor.sh	
+edit	shells/others/check/preflight_official.sh	
+edit	shells/others/check/pytest.sh	
+edit	shells/others/check/rename_shells_261120.sh	
+edit	shells/others/check/run_B16_memtest.sh	
+edit	shells/others/check/run_B16_smoke.sh	
+edit	shells/others/check/run_check.sh	
+edit	shells/others/check/smoke.sh	
+edit	shells/others/exp_main/imagenet64/_cfg.sh	
+edit	shells/others/exp_main/jepa_openvid/00_sample.sh	
+edit	shells/others/exp_main/jepa_openvid/00b_fetch.sh	
+edit	shells/others/exp_main/jepa_openvid/04_analyze.sh	
+edit	shells/others/exp_main/jepa_openvid/_cfg.sh	
+edit	shells/others/exp_main/jepa_openvid/_milestone.sh	
+edit	shells/others/exp_main/jepa_openvid/_run_main.sh	
+edit	shells/others/exp_main/jepa_openvid/run_M0.sh	
+edit	shells/others/exp_main/jepa_openvid/run_M1.sh	
+edit	shells/others/exp_main/jepa_openvid/run_M2.sh	
+edit	shells/others/exp_main/jepa_openvid/run_M3.sh	
+edit	shells/others/exp_main/physical_aware/_todo.sh	
+edit	shells/others/exp_main/physical_aware/online/run_B1.sh	
+edit	shells/others/exp_main/physical_aware/online/run_B2.sh	
+edit	shells/others/exp_main/physical_aware/run_B1.sh	
+edit	shells/others/exp_main/physical_aware/run_B2.sh	
+edit	shells/others/exp_main/physical_aware/run_B3.sh	
+edit	shells/others/exp_main/physical_aware/run_B4.sh	
+edit	shells/others/physical_aware/B12.sh	
+edit	shells/others/physical_aware/B13.sh	
+edit	shells/others/physical_aware/B14.sh	
+edit	shells/others/physical_aware/B15.sh	
+edit	shells/others/physical_aware/B17.sh	
+edit	shells/others/physical_aware/B20.sh	
+edit	shells/others/physical_aware/B21.sh	
+edit	shells/others/physical_aware/B24.sh	
+edit	shells/others/physical_aware/B28.sh	
+edit	shells/others/physical_aware/B9.sh	
+edit	shells/others/physical_aware/B_pending.sh	
+edit	shells/others/physical_aware/_b20_frame.sh	
+edit	shells/others/physical_aware/_b9_dirs.sh	
+edit	shells/others/physical_aware/_front_cogvideox.sh	
+edit	shells/others/physical_aware/_front_wan.sh	
+edit	shells/others/physical_aware/_gpu_pool.sh	
+edit	shells/others/physical_aware/_make_table.sh	
+edit	shells/others/physical_aware/_todo.sh	
+edit	shells/others/physical_aware/_train_scale.sh	
+edit	shells/others/physical_aware/bench_all.sh	
+edit	shells/others/physical_aware/cog_method.sh	
+edit	shells/others/physical_aware/physvid.sh	
+edit	shells/others/physical_aware/vjs_guidance.sh	
+edit	utils_local/check/migrate_workdir_261118.py	
+edit	utils_local/check/migrate_workdir_261119.py	
+edit	utils_local/check/tests/common/test_front_wan.py	
+edit	utils_local/check/tests/common/test_lora_data_layout_261119.py	
+edit	utils_local/check/tests/common/test_migrate_workdir_261118.py	
+edit	utils_local/check/tests/common/test_migrate_workdir_261119.py	
+edit	utils_local/check/tests/jepa_score/test_jepa_video.py	
+edit	utils_local/check/tests/lora_train/test_b9_wd_layout.py	
+edit	utils_local/check/tests/lora_train/test_closed_network_fixes.py	
+edit	utils_local/check/tests/physbench/test_b16_layout_guards.py	
+edit	utils_local/check/tests/physical_aware/test_b20_b28.py	
+edit	utils_local/check/tests/physical_aware/test_main_table.py	
+edit	utils_local/check/tests/physical_aware/test_physical_aware.py	
+drop_stub	shells/check/check_bench_protocol.sh	shells/others/check/check_bench_protocol.sh
+drop_stub	shells/check/check_layout.sh	shells/others/check/check_layout.sh
+drop_stub	shells/check/ckpt_check.sh	shells/others/check/ckpt_check.sh
+drop_stub	shells/check/codex_review.sh	shells/others/check/codex_review.sh
+drop_stub	shells/check/env_check.sh	shells/others/check/env_check.sh
+drop_stub	shells/check/gpu_wait.sh	shells/others/check/gpu_wait.sh
+drop_stub	shells/check/gpu_yield.sh	shells/others/check/gpu_yield.sh
+drop_stub	shells/check/image_smoke.sh	shells/others/check/image_smoke.sh
+drop_stub	shells/check/migrate_workdir_261118.sh	shells/others/check/migrate_workdir_261118.sh
+drop_stub	shells/check/monitor.sh	shells/others/check/monitor.sh
+drop_stub	shells/check/pytest.sh	shells/others/check/pytest.sh
+drop_stub	shells/check/run_check.sh	shells/others/check/run_check.sh
+drop_stub	shells/check/smoke.sh	shells/others/check/smoke.sh
+drop_stub	shells/common/physical_aware/B1.sh	shells/others/physical_aware/B1.sh
+drop_stub	shells/common/physical_aware/B10.sh	shells/others/physical_aware/B10.sh
+drop_stub	shells/common/physical_aware/B11.sh	shells/others/physical_aware/B11.sh
+drop_stub	shells/common/physical_aware/B12.sh	shells/others/physical_aware/B12.sh
+drop_stub	shells/common/physical_aware/B13.sh	shells/others/physical_aware/B13.sh
+drop_stub	shells/common/physical_aware/B14.sh	shells/others/physical_aware/B14.sh
+drop_stub	shells/common/physical_aware/B15.sh	shells/others/physical_aware/B15.sh
+drop_stub	shells/common/physical_aware/B17.sh	shells/others/physical_aware/B17.sh
+drop_stub	shells/common/physical_aware/B2.sh	shells/others/physical_aware/B2.sh
+drop_stub	shells/common/physical_aware/B3b.sh	shells/others/physical_aware/B3b.sh
+drop_stub	shells/common/physical_aware/B3c.sh	shells/others/physical_aware/B3c.sh
+drop_stub	shells/common/physical_aware/B5.sh	shells/others/physical_aware/B5.sh
+drop_stub	shells/common/physical_aware/B6.sh	shells/others/physical_aware/B6.sh
+drop_stub	shells/common/physical_aware/B9.sh	shells/others/physical_aware/B9.sh
+drop_stub	shells/common/physical_aware/B_reward.sh	shells/others/physical_aware/B_reward.sh
+drop_stub	shells/common/physical_aware/_b9_dirs.sh	shells/others/physical_aware/_b9_dirs.sh
+drop_stub	shells/common/physical_aware/_front_cogvideox.sh	shells/others/physical_aware/_front_cogvideox.sh
+drop_stub	shells/common/physical_aware/_front_wan.sh	shells/others/physical_aware/_front_wan.sh
+drop_stub	shells/common/physical_aware/_make_table.sh	shells/others/physical_aware/_make_table.sh
+drop_stub	shells/common/physical_aware/_paths.sh	shells/others/physical_aware/_paths.sh
+drop_stub	shells/common/physical_aware/_todo.sh	shells/others/physical_aware/_todo.sh
+drop_stub	shells/exp_main/imagenet64/01_measure.sh	shells/others/exp_main/imagenet64/01_measure.sh
+drop_stub	shells/exp_main/imagenet64/02_topk.sh	shells/others/exp_main/imagenet64/02_topk.sh
+drop_stub	shells/exp_main/imagenet64/_cfg.sh	shells/others/exp_main/imagenet64/_cfg.sh
+drop_stub	shells/exp_main/jepa_openvid/00_sample.sh	shells/others/exp_main/jepa_openvid/00_sample.sh
+drop_stub	shells/exp_main/jepa_openvid/00b_fetch.sh	shells/others/exp_main/jepa_openvid/00b_fetch.sh
+drop_stub	shells/exp_main/jepa_openvid/01_measure.sh	shells/others/exp_main/jepa_openvid/01_measure.sh
+drop_stub	shells/exp_main/jepa_openvid/02_topk.sh	shells/others/exp_main/jepa_openvid/02_topk.sh
+drop_stub	shells/exp_main/jepa_openvid/04_analyze.sh	shells/others/exp_main/jepa_openvid/04_analyze.sh
+drop_stub	shells/exp_main/jepa_openvid/_cfg.sh	shells/others/exp_main/jepa_openvid/_cfg.sh
+drop_stub	shells/exp_main/jepa_openvid/_milestone.sh	shells/others/exp_main/jepa_openvid/_milestone.sh
+drop_stub	shells/exp_main/jepa_openvid/_run_main.sh	shells/others/exp_main/jepa_openvid/_run_main.sh
+drop_stub	shells/exp_main/jepa_openvid/run_M0.sh	shells/others/exp_main/jepa_openvid/run_M0.sh
+drop_stub	shells/exp_main/jepa_openvid/run_M1.sh	shells/others/exp_main/jepa_openvid/run_M1.sh
+drop_stub	shells/exp_main/jepa_openvid/run_M2.sh	shells/others/exp_main/jepa_openvid/run_M2.sh
+drop_stub	shells/exp_main/jepa_openvid/run_M3.sh	shells/others/exp_main/jepa_openvid/run_M3.sh
+drop_stub	shells/exp_main/physical_aware/_cfg.sh	shells/others/exp_main/physical_aware/_cfg.sh
+drop_stub	shells/exp_main/physical_aware/_todo.sh	shells/others/exp_main/physical_aware/_todo.sh
+drop_stub	shells/exp_main/physical_aware/online/run_B1.sh	shells/others/exp_main/physical_aware/online/run_B1.sh
+drop_stub	shells/exp_main/physical_aware/online/run_B2.sh	shells/others/exp_main/physical_aware/online/run_B2.sh
+drop_stub	shells/exp_main/physical_aware/run_B1.sh	shells/others/exp_main/physical_aware/run_B1.sh
+drop_stub	shells/exp_main/physical_aware/run_B2.sh	shells/others/exp_main/physical_aware/run_B2.sh
+drop_stub	shells/exp_main/physical_aware/run_B3.sh	shells/others/exp_main/physical_aware/run_B3.sh
+drop_stub	shells/exp_main/physical_aware/run_B4.sh	shells/others/exp_main/physical_aware/run_B4.sh
+rmdir	shells/exp_main/physical_aware/online	
+rmdir	shells/exp_main/physical_aware	
+rmdir	shells/exp_main/jepa_openvid	
+rmdir	shells/exp_main/imagenet64	
+rmdir	shells/exp_main	
+rmdir	shells/common/physical_aware	
+rmdir	shells/common	
+rmdir	shells/check	

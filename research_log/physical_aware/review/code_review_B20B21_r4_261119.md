@@ -1,0 +1,7 @@
+- **MAJOR** — [utils_local/physical_aware/b20_rank.py:95](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b20_rank.py:95): 지문과 VJS가 모두 없어도 `--check_only 1`이 성공하여 B21이 새 영상에 과거 순위를 사용할 수 있습니다. **수정:** 기존 지문·VJS의 완전성을 요구하고 `b20_rank_conf.json`의 지문까지 대조하세요.
+- **MAJOR** — [utils_local/physical_aware/b21_corr.py:190](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b21_corr.py:190): 결측 후 관측값은 상위 2개·하위 1개인데 순열은 양쪽 2개씩 비교할 수 있습니다. 실제로 관측 차이 `3.5`, 순열 최대 `3.0`인데 `p≈0.005`가 나왔습니다. **수정:** 관측값과 순열에서 동일한 선택·결측 처리 규칙을 적용하세요.
+- **MAJOR** — [utils_local/physbench/videophy_eval.py:70](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:70): 마지막 개행까지만 자르면 공식 VideoPhy의 여러 줄 caption 안에 잘린 CSV 레코드가 남아, 재개 후 추가한 정상 점수까지 읽지 못합니다. **수정:** 공식 출력을 임시 파일로 받고 완전한 CSV 레코드만 `tmp → rename`으로 병합하세요.
+- **MINOR** — [utils_local/physbench/videophy_eval.py:90](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:90): 평가기 subprocess가 SIGTERM으로 종료되어도 반환값 `-15`를 일반 오류인 exit `1`로 바꿔 shell이 `"중단"` 대신 `"실패"`를 기록합니다. **수정:** 신호 종료를 `128 + signal`로 전달하세요.
+- **MINOR** — [shells/others/physical_aware/_b20_frame.sh:22](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/_b20_frame.sh:22): `wd_method_dir`에 설정을 넘기지 않아 지정된 `<k=v>` 계층 없이 `vjs_rank/{results,eval,record}`에 저장합니다. **수정:** 생성·VJS 설정을 경로 helper의 `k=v` 인자로 전달하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

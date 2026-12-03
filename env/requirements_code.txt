@@ -1,0 +1,8 @@
+# top-level third-party imports of utils_local/jepa_score (v1.4) and utils_local/todo261105; torch is not listed (the base image provides it)
+# transformers and torchvision are NOT needed: V-JEPA 2 and its preprocessing are plain torch in vjepa2_torch.py
+# (when transformers >= 4.53 is installed, two unit tests also compare with it)
+numpy
+av
+safetensors
+pillow
+pytest

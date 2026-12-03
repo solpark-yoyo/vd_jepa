@@ -1,0 +1,11 @@
+- **MAJOR** — [utils_local/jepa_score/measure.py:124](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:124): 재개 조건에 `data_root`가 없고 모델은 basename만 비교하므로, 다른 데이터·체크포인트의 기존 점수를 재사용하거나 섞습니다. **수정:** 데이터 식별자와 가중치·config·전처리 설정의 fingerprint를 조건에 포함하세요.
+- **MAJOR** — [utils_local/jepa_score/measure.py:116](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:116): `a/b.mp4`와 `a__b.mp4`가 같은 파일명으로 변환되어 `sv/`, `emb/` 결과를 덮어씁니다. **수정:** 전체 상대 경로의 해시 또는 충돌 없는 인코딩을 사용하세요.
+- **MAJOR** — [utils_local/jepa_score/videos.py:124](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/videos.py:124): 조기 EOF에서 누락 프레임을 마지막으로 수집한 프레임으로 대체하면서 `meta["frames"]`에는 원래 인덱스를 기록해, 실제 입력과 기록이 달라집니다. **수정:** 요청한 프레임이 누락되면 디코딩 실패로 처리하세요.
+- **MAJOR** — [utils_local/jepa_score/videos.py:81](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/videos.py:81): `stream.frames`가 없으면 packet 수를 frame 수로 사용하지만 둘의 일대일 대응은 보장되지 않아 샘플링 인덱스가 틀릴 수 있습니다. [PyAV 문서](https://pyav.org/docs/stable/api/packet.html) **수정:** fallback에서는 디코더 flush를 포함한 실제 출력 프레임 수를 세세요.
+- **MAJOR** — [utils_local/jepa_score/measure.py:375](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:375): 모든 영상이 디코딩에 실패해도 실패 항목을 `done`에 더하고 `completed`·종료 코드 `0`을 반환합니다. **수정:** 유한 점수의 완료 수와 시도 수를 분리하고, 미완료 항목이 있으면 성공 종료하지 마세요.
+- **MINOR** — [utils_local/jepa_score/measure.py:207](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:207): CSV의 중복 ID를 그대로 분할하고 `todo`를 한 번만 계산해 같은 영상을 반복 측정하며, 서로 다른 shard가 같은 저장 파일을 사용할 수도 있습니다. **수정:** shard 분할 전에 ID 중복을 거부하거나 순서를 유지하며 제거하세요.
+- **MINOR** — [utils_local/jepa_score/measure.py:190](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:190), [utils_local/jepa_score/videos.py:258](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/videos.py:258): `--out`·`--json_out`의 경계를 검사하지 않아 `../outside` 등 `workdir/` 밖에도 결과를 씁니다. **수정:** 쓰기 전에 symlink를 해석한 출력 경로가 `ROOT/workdir/` 내부인지 검증하세요.
+
+CPU 합성 모델의 Jacobian은 `autograd` 기준과 일치했습니다. 공식 HF 클래스의 실행 대조는 읽기 전용 환경의 임시 디렉터리 제한으로 완료하지 못했습니다.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 2 MINOR)

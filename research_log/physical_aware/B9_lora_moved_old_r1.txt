@@ -1,0 +1,4 @@
+# 2026-11-17 옛 형식 (Codex r1 수정 전) B9 online LoRA → 같은 위치 seed=0_old_r1 (사용자 결정). 지우지 않음.
+./ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0 -> ./ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1 files 7/7 bytes 386067269/386067269 OK
+./ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0 -> ./ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1 files 7/7 bytes 386054726/386054726 OK
+./baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0 -> ./baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1 files 8/8 bytes 588543535/588543535 OK

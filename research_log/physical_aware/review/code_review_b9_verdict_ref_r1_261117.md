@@ -1,0 +1,6 @@
+- [utils_local/physical_aware/b9_table.py:278](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:278) — **MAJOR**: `b12_table.py`가 새 인자를 전달하지 않아 기존 `vjs_dpo − base` 판정이 `− videorepa`로 바뀝니다. 동일 데이터에서 기존 기준 `예`, 실제 결과 `아니오`를 재현했습니다. 수정: B12 호출에서 기존 규칙에 맞는 `--verdict_ref base`를 명시하십시오.
+- [utils_local/physical_aware/b9_table.py:296](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:296) — **MAJOR**: 판정 대상 arm이 `--refs`에도 있으면 순서에 따라 필수 비교가 삭제됩니다. `--refs videorepa,aprx_vjs_loss`에서는 `판단 불가`, 역순에서는 `예`가 나옵니다. 수정: `(판정 arm, verdict_ref)` 비교는 기준끼리의 중복 제거에서 제외하십시오.
+- [shells/common/physical_aware/B9.sh:216](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B9.sh:216) — **MAJOR**: VideoREPA 대비 수치를 `− base`로 기록하며, online/offline shell 머리말과 `TODO_CRITERION`도 여전히 `aprx_vjs_loss − base` 규칙입니다. 수정: 요약은 `d["ref"]`를 사용하고 머리말·기록 기준을 새 전체 판정 규칙과 일치시키십시오.
+- [utils_local/physical_aware/b9_table.py:350](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b9_table.py:350) — **MINOR**: 재실행 중 `plot()`이 실패하면 이전 `B9_table.png`가 남아 새 CSV·JSON과 다른 결과를 보여줍니다. 수정: 그림 생성 실패 시 이전 PNG를 제거하고 출력 목록에서도 제외하십시오.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

@@ -1,0 +1,6 @@
+- [utils_local/jepa_reward/wan.py:120](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/wan.py:120) **MAJOR** — `file_fp`가 앞뒤 1 MiB만 해시하여 중간 가중치 변경을 놓치면, 다른 checkpoint에서도 기존 학습을 재개하거나 완료된 LoRA를 재사용합니다. **수정:** 전체 파일의 streaming SHA-256으로 동일성을 검사하세요.
+- [utils_local/jepa_reward/reward.py:42](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/reward.py:42) **MAJOR** — `len(logits) * x`가 나눗셈 전에 overflow합니다. reward `[-1, 1]`, `beta=1/709.5`에서 정상 가중치 `[0, 2]` 대신 `[0, inf]`가 저장됩니다. **수정:** 항상 최댓값을 뺀 softmax를 사용하고 최종 가중치의 유한성을 검증하세요.
+- [utils_local/jepa_reward/wan.py:69](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/wan.py:69) **MAJOR** — 완료 JSON을 직접 덮어쓰므로 저장 중 중단되면, 정상 `resume.pt`가 있어도 `train.py:96`의 `JSONDecodeError` 때문에 재개하지 못합니다. **수정:** JSON도 임시 파일에서 원자적으로 교체하고 손상된 완료 메타데이터는 `resume.pt`로 복구하세요.
+- [utils_local/jepa_reward/train.py:155](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/train.py:155) **MINOR** — checkpoint 교체 후 CSV 기록 전에 중단되면 재개 시 해당 step의 로그가 영구 누락되어 loss 통계가 불완전해집니다. **수정:** step의 로그 값도 checkpoint에 저장하고 재개 시 누락 행을 복구하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

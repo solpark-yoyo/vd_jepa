@@ -1,0 +1,4 @@
+- **MAJOR** — [utils_local/physical_aware/b11_pairs.py:293](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_pairs.py:293): 같은 영상을 공유하는 짝들을 독립 표본으로 이항 검정해 유의성을 과대평가합니다. 재현 사례에서 일치 `73/120`, top-vs-bottom `13/20`이면 이항 p=`0.0221`로 `예`지만, 정확한 prompt 내 순열검정 p는 `0.0571`입니다. **수정:** 순열검정 p를 최종 판정에 사용하고 shell 기준과 `test_verdict_rules`를 함께 변경하세요.
+- **MINOR** — [utils_local/physical_aware/b11_pairs.py:406](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_pairs.py:406): `MPLCONFIGDIR`를 지정하지 않아 최초 그림 생성 시 `~/.config/matplotlib`, `~/.cache/matplotlib` 등에 디렉터리·폰트 캐시를 생성하여 `workdir/` 밖에 씁니다. **수정:** `matplotlib` import 전에 `MPLCONFIGDIR`를 해당 실행의 `workdir/.../record/.mplconfig`로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

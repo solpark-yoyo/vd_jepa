@@ -1,0 +1,12 @@
+move	shells/online/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	shells/online/exp_add/vjs_phy/_gen_rank_stage.sh
+move	shells/online/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	shells/online/exp_add/vjs_phy/_rank_corr_stage.sh
+move	shells/offline/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	shells/offline/exp_add/vjs_phy/_gen_rank_stage.sh
+move	shells/offline/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	shells/offline/exp_add/vjs_phy/_rank_corr_stage.sh
+edit	research_log/offline_smoke_after_cleanup_261120.md	
+edit	research_log/physical_aware/TODO_LIST_261124_gt.superseded.md	
+edit	research_log/physical_aware/gt_check_261120.md	
+edit	shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh	
+edit	shells/others/physical_aware/gen_rank_body.sh	
+edit	shells/others/physical_aware/gen_rank_corr_body.sh	
+edit	shells/others/physical_aware/vjs_triplets_body.sh	
+edit	utils_local/check/tests/physical_aware/test_b20_b28.py	

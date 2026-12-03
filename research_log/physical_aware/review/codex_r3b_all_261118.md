@@ -1,0 +1,17 @@
+- **MAJOR** — `shells/others/physical_aware/_make_table.sh:24`: `SETTING=vp344_seed7_480x832x81`을 지정해도 다른 벤치마크는 `vp2_10_seed42`, `pgb10_seed42`를 읽어 서로 다른 조건의 점수를 결합합니다. **수정:** 모든 벤치마크의 seed·prompt 수를 확정된 `SETTING`에서 일관되게 도출하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:17`: `PROMPTS`를 무시하므로 사용자가 지정한 평가 파일 대신 기본 VideoPhy 파일로 생성·평가합니다. **수정:** `PROMPTS`를 우선 적용하고 `EVAL_SET`과 목록 길이를 검증하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:16`: offline 기본 warmup이 20인데 비교 대상 B16은 100이어서 loss 외에 학습률 스케줄도 달라집니다. **수정:** offline warmup 기본값을 B16과 통일하세요.
+- **MAJOR** — `shells/others/physical_aware/_wan21_env.sh:13`: offline 학습은 앞 81프레임이지만 상속된 VJS 설정은 `JT=16`, stride 6으로 최대 95번 프레임까지 사용하여 학습 구간 밖의 내용으로 reward·split을 결정합니다. **수정:** VJS 구간을 학습 프레임 안으로 제한하고 B18에도 같은 설정을 전달하세요.
+- **MAJOR** — `shells/others/physical_aware/_make_table.sh:30`: CogVideoX의 VideoPhy-2 결과는 긴 생성 prompt와 짧은 평가 caption을 사용하는데, 호출한 `main_table`은 `gen/list.csv`와 평가 caption의 완전 일치를 요구해 표 생성이 실패합니다. **수정:** 평가 목록 검증은 `captions.csv`를 사용하고 생성 prompt 검증을 분리하세요.
+- **MAJOR** — `shells/others/physical_aware/bench_all.sh:23`: LoRA rank를 Wan 16, CogVideoX 128·alpha 64로 고정하여 다른 설정으로 학습한 정상적인 LoRA의 벤치마크 생성이 실패합니다. **수정:** 각 행의 LoRA 메타데이터에서 rank·alpha를 읽으세요.
+- **MAJOR** — `shells/others/physical_aware/bench_all.sh:26`: `EVAL_SET`을 무시하고 online은 항상 `vp10`, offline은 항상 `vp344` 결과를 찾아 사용자 지정 평가 결과를 누락하거나 이전 실행을 선택합니다. **수정:** method 실행과 동일한 `EVAL_SET`으로 `VP_SETTING`을 구성하세요.
+- **MAJOR** — `shells/others/physical_aware/bench_all.sh:48`: PhysVid는 항상 81프레임을 생성하지만 `GEN_T`로 바꾼 `TT`를 결과 setting에 사용하여 실제 길이와 다른 조건으로 기록합니다. **수정:** PhysVid에서는 `TT=81`을 검증하고 다른 값은 생성 전에 거부하세요.
+- **MAJOR** — `shells/others/physical_aware/_smoke_env.sh:7`: `STEPS=1`이면 B14의 유일한 기록은 초기 LoRA의 `d=0`이므로 기본 `B14_GATE=d`가 반드시 실패하여 smoke 실행이 생성·평가까지 도달하지 못합니다. **수정:** smoke 실행에는 `B14_GATE=none`을 적용하세요.
+- **MAJOR** — `shells/online/physical_aware/run_B18.sh.new_layout:164`, `shells/others/physical_aware/physvid.sh:27`: VideoPhy-2를 평가하지 않아도 해당 체크포인트를 필수로 검사하며, B18은 일반 `vjs_infonce`만 선택해도 shuffle 점수를 요구합니다. **수정:** 선택한 평가기·arm이 실제 사용하는 입력만 검사하세요.
+- **MAJOR** — `shells/others/check/gpu_yield.sh:14`: `DRY_RUN` 검사 전에 디렉터리·상태 파일·로그를 쓰고 마지막 관측 시각까지 갱신하여 다른 실행의 대기 시간에 영향을 줍니다. **수정:** 모든 쓰기를 `DRY_RUN!=1`로 보호하고 상태·로그 경로를 `workdir/` 아래로 옮기세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:51`, `shells/others/physical_aware/B14.sh:42`, `shells/online/physical_aware/run_B18.sh.new_layout:79`: 생성한 latent·manifest를 `workdir/` 밖의 `datasets/physical_aware/aux_latents/`에 기록합니다. **수정:** `wd_data … latents …`로 출력 위치를 통일하고 모든 소비 경로를 함께 변경하세요.
+- **MAJOR** — `shells/others/physical_aware/_front_cogvideox.sh:51`: smoke 설정은 `B16_GEN_STEPS=2`를 전달하지만 offline B16은 `B16_COG_STEPS`를 읽으므로 실제 생성은 50 step으로 남습니다. **수정:** offline 분기에 `B16_COG_STEPS=2`도 전달하세요.
+- **MINOR** — `shells/others/physical_aware/B9.sh:215`: `--log_dir`가 없어 학습 로그가 `ckpt/lora_ckpt/`에 생성되고, 222행의 plotting도 그곳에 결과물을 씁니다. **수정:** `--log_dir "${TR}"`를 전달하고 plotting 입력도 `${TR}/train_log.csv`로 변경하세요.
+- **MINOR** — `shells/others/physical_aware/B9.sh:41`, `shells/others/physical_aware/B14.sh:33`: here-string용 임시 파일 생성이 실패하면 빈 `ARMS`로 계속 진행하여 학습을 건너뛰고 성공 종료할 수 있습니다. **수정:** 임시 파일이 필요 없는 배열 파싱을 사용하고 파싱 실패·빈 arm 목록을 즉시 오류 처리하세요.
+
+VERDICT: REVISE (0 CRITICAL, 13 MAJOR, 2 MINOR)

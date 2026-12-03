@@ -1,0 +1,7 @@
+- **MAJOR** — `shells/offline/exp_main/lora_phys_gain/all_rows_wan.sh:32`: `baseline`과 `wmreward`가 같은 병렬 작업군에 들어가므로, baseline 생성 완료 전에 `wmreward`의 `check_base`가 실행되어 실패할 수 있습니다. **수정:** baseline 완료를 확인한 다음 별도 단계에서 `wmreward`를 실행하세요.
+- **MAJOR** — `utils_local/check/split_vs_shells_261120.py:25`: 모든 VJS 비교에 포함되는 `vjs_guidance`가 공통 `EVAL_SET`·`GEN_*`·`NFE`를 무시합니다. DRY_RUN에서 `vp10/256×448×17/NFE=2`를 지정해도 `vp344/704×1280×121/NFE=50`으로 실행되어 비교 조건이 달라지고 표에서 누락될 수 있습니다. **수정:** guidance도 공통 생성 설정을 적용하고 wrapper에서 조건 일치를 검증하세요.
+- **MAJOR** — `shells/offline/exp_main/lora_phys_gain/all_rows_wan.sh:22`: `needs_train()`이 추가된 `vjs_guidance`·`wmreward`를 학습 방법으로 판정하여, 추론 전용 `ONLY` 실행도 OpenVid 목록·latent 준비를 수행하고 데이터가 없으면 중단됩니다. **수정:** 두 방법을 학습 불필요 목록에 추가하세요.
+- **MINOR** — `utils_local/check/flatten_shells_top_261120.py:81`: 재실행 시 자체 기록인 `shell_flatten_done_261120.tsv`까지 치환하여 `move shells/_common.sh → shells/others/_common.sh`를 동일 경로 간 이동으로 바꿉니다. **수정:** `DONE`을 참조 수정 대상에서 제외하세요.
+- **MINOR** — `utils_local/check/check_layout.py:194`: `shells/` 최상위 항목을 검사하지 않아 금지된 `check/`, `common/`, `exp_main/`, 낱 shell이 남아도 위반 0건으로 종료합니다. **수정:** 최상위 허용 목록을 검사하고 나머지는 `bad`에 추가하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

@@ -1,0 +1,3 @@
+- [utils_local/lora_train/losses/aprx_vjs.py:82](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/losses/aprx_vjs.py:82) — **MAJOR**: `wan_decode_vjp`가 causal cache의 gradient를 끊어 이후 프레임에서 이전 latent로 전달되는 미분을 누락합니다. 공식 Wan decoder 축소 재현에서 이전 latent의 gradient norm이 `10.89, 7.79`에서 모두 `0`이 되어, `vjs_draft`를 포함한 두 loss가 명시한 목적함수와 다른 gradient로 학습됩니다. **수정:** cache의 시간축 의존성을 유지하고 모든 관련 latent에 gradient를 누적하는 decode VJP를 사용하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 0 MINOR)

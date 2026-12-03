@@ -1,0 +1,14 @@
+#!/bin/bash
+# all_methods_cogvideox
+# run_all
+# CogVideoX-5B 의 모든 method 를 차례로 → 벤치마크별 평가 → 표 (online). 끊기면 같은 명령 (끝난 단계는 각 shell 이 건너뜀).
+# Run: bash shells/online/exp_main/_all/all_methods_cogvideox.sh     아주 짧게: SMOKE=1 … (method 당 최대 SMOKE_MAX_MIN 분, 기본 15)     Dry-run: DRY_RUN=1 …     일부만: ONLY="base vjs_rw"
+D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; FAILED=(); TO=(); [[ "${SMOKE:-0}" == 1 ]] && TO=(timeout "${SMOKE_MAX_MIN:-15}m")
+for s in baselines/baseline baselines/videorepa_released baselines/base baselines/videorepa baselines/pgml baselines/pgml_trans ours/aprx_vjs ours/vjs_rw ours/vjs_rw_temporal ours/lpmc_trans ours/vjs_infonce ours/vjs_infonce_temporal; do
+  n="${s##*/}"; [[ -z "${ONLY:-}" || " ${ONLY} " == *" ${n} "* ]] || continue
+  echo "===== ${n}"; "${TO[@]}" bash "${D}/../_rows/${s}_cogvideox.sh" || { rc=$?; [[ ${rc} == 130 ]] && { echo "[all] 중단 (같은 명령으로 이어서)"; exit 130; }; FAILED+=("${n}"); }
+done
+bash "${D}/extra_benches_cogvideox.sh" || { rc=$?; [[ ${rc} == 130 ]] && exit 130; FAILED+=(bench); }
+[[ "${ALL_SKIP_TABLE:-0}" == 1 ]] || bash "${D}/make_full_table_cogvideox.sh" || FAILED+=(table)
+(( ${#FAILED[@]} == 0 )) || { echo "[all] 실패: ${FAILED[*]} (같은 명령으로 다시)"; exit 1; }
+echo "[Done] run_all_cogvideox (online)"

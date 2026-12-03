@@ -1,0 +1,6 @@
+- [utils_local/physical_aware/b12_train.py:108](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_train.py:108) — **MAJOR**: 전역 BF16 `autocast`가 Wan의 FP32 유지 대상인 `time_embedder`까지 낮은 정밀도로 계산하여 학습/reference와 생성용 `WanPipeline`의 계산이 달라집니다. **수정:** FP32 모듈의 autocast를 끄고 학습·생성의 정밀도 경로를 일치시키세요.
+- [utils_local/physical_aware/b12_train.py:67](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_train.py:67) — **MAJOR**: `wan.ckpt_fp`는 크기·앞뒤 1 MiB·HF metadata만 확인하므로 중간 가중치 변경을 놓칩니다. 이 경우 다른 reference로 재개하거나 이전 LoRA를 완료로 오인합니다. **수정:** 실제 가중치 전체의 SHA-256을 resume 식별자에 사용하세요.
+- [utils_local/physical_aware/b12_train.py:130](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_train.py:130) — **MINOR**: `resume.pt` 교체 후 CSV 기록 전에 중단되면 해당 step의 로그가 영구 누락되고, 재개 시에도 복구되지 않습니다. **수정:** 체크포인트에 로그 행도 저장하고 재개 시 step 기준으로 복원하세요.
+- [utils_local/physical_aware/b12_train.py:132](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b12_train.py:132) — **MINOR**: 실제 목적함수는 DPO뿐인데 `terms="base dpo"` 때문에 그래프가 `total = base + λ·dpo`로 표시되고, DPO gradient norm도 `gnorm_base`에 기록됩니다. **수정:** DPO 전용 로그 의미를 정의하여 `total=DPO`, `gnorm_aux=gn`으로 기록·표시하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

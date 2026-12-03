@@ -1,0 +1,13 @@
+- **MAJOR** — `shells/others/physical_aware/_b9_dirs.sh:45`, `shells/others/physical_aware/cog_method.sh:34`: RW 캐시 이름에 원본 영상 지문이 없어 같은 경로의 영상을 교체해도 이전 VJS를 재사용합니다. **수정:** 영상·manifest `src` 지문을 캐시 식별자에 포함하고 재사용 전에 검증하세요.
+- **MAJOR** — `utils_local/lora_train/rw_weights.py:74`: `condition.json`이 없어도 검증을 통과하며, `source.json`의 모델·데이터 출처도 비교하지 않아 서로 다른 측정값을 차분할 수 있습니다. **수정:** 양쪽 측정 조건을 필수화하고 모델·데이터 출처 지문도 비교하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:85`: InfoNCE의 `JT`·`JS`를 바꾸면 기존 폴더의 split을 먼저 덮어쓴 뒤 trainer가 설정 불일치로 중단하여 기존 학습 기록이 훼손됩니다. **수정:** 해당 설정을 폴더 식별자에 포함하고 새 split은 임시 저장·비교 후 확정하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:42`: `pytorch_model.bin`을 강제하여 `preflight_official.sh`를 통과하는 정상적인 safetensors 전용 평가기에서도 실행이 중단됩니다. **수정:** 평가기가 지원하는 가중치 형식을 공통 검사로 확인하세요.
+- **MAJOR** — `shells/_common.sh:44`: `detach_if_requested`는 `DRY_RUN=1 DETACH=1`에서도 디렉터리·로그·PID 파일을 만들고 자식 프로세스를 실행합니다. **수정:** 쓰기와 detach 전에 `DRY_RUN`이면 반환하세요.
+- **MINOR** — `shells/others/physical_aware/B9.sh:51`, `shells/others/physical_aware/B9.sh:233`: 기본 latent 출력은 `datasets/`에, 학습 로그·곡선은 `--log_dir` 누락으로 `ckpt/`에 기록됩니다. **수정:** latent는 `wd_data` 아래로 옮기고 로그는 `--log_dir "${TR}"`로 직접 저장하세요.
+- **MINOR** — `shells/offline/main_results/physical_aware/preflight_official.sh:50`: “파일 쓰기 없음”이라는 설명과 달리 `_runtime_env.sh`를 불러 HOME·캐시·임시 디렉터리를 생성합니다. **수정:** preflight에서는 환경 보정의 디렉터리 생성을 비활성화하세요.
+- **MINOR** — `shells/offline/main_results/physical_aware/preflight_official.sh:121`: `MODELS=wan21`이어도 121-frame 데이터까지 요구하여 Wan2.1에 충분한 데이터가 검사에서 탈락합니다. **수정:** 선택한 모델의 학습 frame 수만 검사하세요.
+- **MINOR** — `shells/others/physical_aware/_train_scale.sh:23`: `CLIPS=50 NEG=0.14 BATCH=4 NNEG=1`에서 부동소수점 올림으로 14 step을 산출하지만 실제 split·trainer는 15 step입니다. **수정:** `b18_report.n_neg_of`와 동일한 계산을 재사용하세요.
+- **MINOR** — `shells/online/physical_aware/run_B18.sh.new_layout:164`: 인용되지 않은 명령 치환이 manifest·shuffle 경로를 공백에서 분리하여 공백이 있는 ROOT에서 입력 검사가 실패합니다. **수정:** 조건부 경로를 배열에 추가하고 `"${배열[@]}"`로 순회하세요.
+- **MINOR** — `shells/offline/main_results/physical_aware/run_all_wan21.sh:10`, `shells/offline/main_results/physical_aware/run_all_wan.sh:10`, `shells/offline/main_results/physical_aware/run_main_wan21.sh:10`, `shells/offline/main_results/physical_aware/run_all_cogvideox.sh:10`: 부모 실행 셸에 `pipefail`이 없으며 자식 셸의 설정도 전파되지 않습니다. **수정:** 네 진입점에 `set -o pipefail`을 추가하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 6 MINOR)

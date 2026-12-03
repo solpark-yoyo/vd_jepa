@@ -1,0 +1,16 @@
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:63`: motion 계열과 `vjs_rw_temporal`은 `batch_size=1`로 고정되어, 자동 모드의 batch 4·16,000 step 표기와 달리 64,000 clip에서 64,000 step을 수행합니다. **수정:** 실제 batch와 계산된 step을 학습 인자·폴더·기록에 일관되게 적용하세요.
+- **MAJOR** — `shells/others/physical_aware/B14.sh:147`: 전체 stem 목록을 단일 인자로 전달하여 64,000 clip 규모에서 `Argument list too long`으로 학습이 실패합니다. **수정:** CSV 경로와 clip 수만 전달하고 Python 내부에서 manifest를 비교하세요.
+- **MAJOR** — `shells/others/physical_aware/B14.sh:137`: `lazy_data=1`의 `conf.data`는 `{n, sha}` 형식인데 쉼표로 연결한 stem 문자열과 비교하여 정상 학습도 실패 처리합니다. **수정:** lazy 형식에서는 동일한 `stems_key`로 검증하세요.
+- **MAJOR** — `shells/online/physical_aware/run_B18.sh.new_layout:305`: `method@setting`을 전달하지만 `b18_report`는 이를 해석하지 않고 기존 `eval_dir`로 처리하므로 표·판정 단계가 실패합니다. **수정:** 보고서에 새 layout 해석을 구현하고 benchmark별 평가 경로를 분리하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:193`, `shells/others/physical_aware/cog_method.sh:56`: 측정기는 모든 shard의 완료 항목을 건너뛰지만 병합은 현재 shard 수의 파일만 읽어, GPU 수를 바꿔 재개하면 기존 점수가 누락됩니다. **수정:** 기존 통합본과 모든 shard를 ID 기준으로 병합하고 전체 목록의 완전성을 확인하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:186`, `shells/others/physical_aware/cog_method.sh:49`: 병렬 method들이 같은 RW 디렉터리의 `list.csv.tmp`와 측정 기록을 동시에 갱신하여 rename 충돌이 발생할 수 있습니다. **수정:** 공유 RW 준비 구간에 캐시별 lock을 적용하고 준비된 결과는 읽기만 하세요.
+- **MAJOR** — `shells/offline/main_results/physical_aware/run_main_wan21.sh:14`, `shells/offline/main_results/physical_aware/run_all_wan.sh:14`, `shells/offline/main_results/physical_aware/run_all_wan21.sh:14`, `shells/offline/main_results/physical_aware/run_all_cogvideox.sh:15`: `TRAIN_SCALE=fixed`에서도 InfoNCE의 `STEPS`를 덮어씁니다(`CLIPS=8 BATCH=4 STEPS=200` → 3). **수정:** 자동 규모 모드에서만 `infonce_steps`를 적용하세요.
+- **MAJOR** — `shells/others/physical_aware/_train_scale.sh:9`, `shells/others/physical_aware/cog_method.sh:11`: Python을 conda 경로로 고정하여 문서화된 H100 이미지의 Python 선택 로직을 우회하고 기본 실행이 실패합니다. **수정:** `_common.sh`의 `pick_python` 결과를 공통으로 사용하세요.
+- **MAJOR** — `shells/others/physical_aware/_train_scale.sh:36`: 한 shard가 실패하면 나머지를 종료·회수하지 않고 반환하여 GPU 작업과 출력 쓰기가 계속됩니다(`B9.sh:192`, `cog_method.sh:55`도 동일). **수정:** 실패 시 나머지 작업을 종료하고 모두 `wait`한 뒤 반환하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:190`, `shells/others/physical_aware/cog_method.sh:53`: GPU를 하나만 지정하면 해당 GPU 번호를 적용하지 않아 `GPUS=2`도 기본 GPU에서 VJS를 측정합니다. **수정:** 단일 shard 분기에도 지정한 `CUDA_VISIBLE_DEVICES`를 적용하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:51`, `shells/others/physical_aware/B14.sh:42`: 기본 latent 출력이 `datasets/physical_aware/aux_latents/`여서 직접 실행이나 fixed 모드에서 `workdir/` 밖을 씁니다. **수정:** 기본 캐시 경로를 `wd_data` 아래로 변경하세요.
+- **MINOR** — `shells/others/physical_aware/B9.sh:226`: `--log_dir`가 없어 학습 로그와 loss 곡선을 `ckpt/lora_ckpt/`에 생성하며, 이후 복사해도 원본은 남습니다. **수정:** `--log_dir "${TR}"`를 전달하고 plotting·중단 확인도 해당 경로를 사용하세요.
+- **MINOR** — `shells/others/physical_aware/_gpu_pool.sh:13`: FIFO와 상태 파일을 기본적으로 `${HOME}/tmp`에 생성합니다. **수정:** pool 임시 디렉터리를 `workdir/` 내부에 두세요.
+- **MINOR** — `shells/others/physical_aware/_train_scale.sh:32`: latent 준비에는 bytecode 쓰기 금지가 없어 소스 디렉터리에 `__pycache__`를 생성할 수 있습니다. **수정:** `PYTHONDONTWRITEBYTECODE=1`을 전달하세요.
+
+VERDICT: REVISE (0 CRITICAL, 11 MAJOR, 3 MINOR)

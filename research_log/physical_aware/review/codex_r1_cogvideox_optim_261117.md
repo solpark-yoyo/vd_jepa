@@ -1,0 +1,9 @@
+- **MAJOR** — `utils_local/lora_train/cogvideox.py:201`: 공식 경로는 Accelerate가 `betas`를 전달하지 않아 AdamW 기본 `beta2=0.999`를 사용하지만, backend는 `0.95`로 학습합니다. 수정: 실제 공식 설정에 맞추고 `test_cogvideox_backend.py:256`의 기대값도 수정하세요. ([DeepSpeed 구현](https://github.com/deepspeedai/DeepSpeed/blob/v0.16.9/deepspeed/runtime/engine.py))
+- **MAJOR** — `shells/offline/main_results/run_B16_memtest.sh:29`: 설정별 LoRA 폴더는 달라도 `record/train_log.csv`는 공유하므로, 3-step → 5-step → 3-step 재실행 시 완료된 학습을 건너뛰고 다른 실행의 peak로 판정합니다. 수정: 기록·판정 경로도 `HP`별로 분리하고 설정과 완료 step을 검증하세요.
+- **MAJOR** — `shells/online/physical_aware/run_B16_smoke.sh:27`, `utils_local/lora_train/train.py:52`: 기본 2-step에서는 `warmup_decay_lr(0)`과 `(1)`이 모두 0이어서 LoRA가 전혀 학습되지 않아도 완료됩니다. 수정: CogVideoX smoke를 최소 3-step으로 실행하고 LoRA 가중치 변화를 확인하세요.
+- **MAJOR** — `utils_local/lora_train/cogvideox.py:407`: 사용하는 `batch_of`는 `n // batch_size`마다 epoch를 바꿔 나머지 샘플을 누락합니다(`n=5, batch_size=2`이면 매 epoch 1개 누락). 수정: CogVideoX에는 공식 DataLoader처럼 마지막 불완전 batch를 유지하는 결정적 sampler를 적용하세요.
+- **MAJOR** — `shells/offline/main_results/run_B16.sh:151`, `shells/offline/main_results/run_B16_memtest.sh:35`, `shells/online/physical_aware/run_B16_smoke.sh:39`: LoRA·`resume.pt`·설정 파일을 `workdir/` 밖의 `ckpt/lora_ckpt/`에 기록합니다. 수정: 세 shell의 학습 출력과 생성 시 참조 경로를 `workdir/` 아래로 옮기세요.
+- **MAJOR** — `utils_local/lora_train/train.py:209`: 기본 REPA cache가 입력 `--data` 아래에 생성되어, 데이터가 `datasets/`에 있으면 해당 폴더에 쓰기가 발생합니다. 수정: CogVideoX의 기본 teacher cache를 `workdir/` 아래로 지정하세요.
+- **MINOR** — `utils_local/lora_train/train.py:317`: 호출하는 `_plot_loss`는 PNG·JSON을 직접 덮어써 중단 시 손상될 수 있고, 마지막 step 이후 재개하면 복구하지 않습니다. 수정: plot도 tmp → rename으로 저장하고 완료 재개 시 손상·누락 여부를 확인하세요.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 1 MINOR)

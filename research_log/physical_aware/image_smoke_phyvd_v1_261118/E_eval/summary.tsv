@@ -1,0 +1,7 @@
+2026-11-19 01:20:16	videophy_videophy2	done	0	14406
+2026-11-19 01:24:04	videophy2_phygenbench	vram_limit	137	21011
+2026-11-19 01:32:49	videophy2_phygenbench	vram_limit	137	23207
+2026-11-19 01:36:57	videophy2_only	vram_limit	137	23047
+2026-11-19 01:45:18	phygenbench_only	vram_limit	137	24135
+2026-11-19 07:33:22	videophy2_only	done	0	14400
+2026-11-19 07:40:09	phygenbench_only	vram_limit	137	22406

@@ -1,0 +1,141 @@
+old	new	id	name	reason
+shells/online/exp_main/lora_phys_gain/baselines/base_cogvideox.sh	shells/online/exp_main/_rows/baselines/base_cogvideox.sh	main	baseline base (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/base_wan.sh	shells/online/exp_main/_rows/baselines/base_wan22.sh	main	baseline base (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/base_wan21.sh	shells/online/exp_main/_rows/baselines/base_wan21.sh	main	baseline base (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/baseline_cogvideox.sh	shells/online/exp_main/_rows/baselines/baseline_cogvideox.sh	main	baseline baseline (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/baseline_wan.sh	shells/online/exp_main/_rows/baselines/baseline_wan22.sh	main	baseline baseline (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/baseline_wan21.sh	shells/online/exp_main/_rows/baselines/baseline_wan21.sh	main	baseline baseline (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_cogvideox.sh	shells/online/exp_main/_rows/baselines/pgml_cogvideox.sh	main	baseline pgml (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_cogvideox.sh	shells/online/exp_main/_rows/baselines/pgml_trans_cogvideox.sh	main	baseline pgml_trans (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_wan.sh	shells/online/exp_main/_rows/baselines/pgml_trans_wan22.sh	main	baseline pgml_trans (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_trans_wan21.sh	shells/online/exp_main/_rows/baselines/pgml_trans_wan21.sh	main	baseline pgml_trans (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_wan.sh	shells/online/exp_main/_rows/baselines/pgml_wan22.sh	main	baseline pgml (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/pgml_wan21.sh	shells/online/exp_main/_rows/baselines/pgml_wan21.sh	main	baseline pgml (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/physvid_wan21.sh	shells/online/exp_main/_rows/baselines/physvid_wan21.sh	main	baseline physvid (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/videorepa_cogvideox.sh	shells/online/exp_main/_rows/baselines/videorepa_cogvideox.sh	main	baseline videorepa (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/videorepa_released_cogvideox.sh	shells/online/exp_main/_rows/baselines/videorepa_released_cogvideox.sh	main	baseline videorepa_released (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/videorepa_wan.sh	shells/online/exp_main/_rows/baselines/videorepa_wan22.sh	main	baseline videorepa (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/videorepa_wan21.sh	shells/online/exp_main/_rows/baselines/videorepa_wan21.sh	main	baseline videorepa (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/baselines/wmreward_wan.sh	shells/online/exp_main/_rows/baselines/wmreward_wan22.sh	main	baseline wmreward (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_cogvideox.sh	shells/online/exp_main/_rows/ours/aprx_vjs_cogvideox.sh	main	ours aprx_vjs (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_wan.sh	shells/online/exp_main/_rows/ours/aprx_vjs_wan22.sh	main	ours aprx_vjs (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/aprx_vjs_wan21.sh	shells/online/exp_main/_rows/ours/aprx_vjs_wan21.sh	main	ours aprx_vjs (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_cogvideox.sh	shells/online/exp_main/_rows/ours/lpmc_trans_cogvideox.sh	main	ours lpmc_trans (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_wan.sh	shells/online/exp_main/_rows/ours/lpmc_trans_wan22.sh	main	ours lpmc_trans (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/lpmc_trans_wan21.sh	shells/online/exp_main/_rows/ours/lpmc_trans_wan21.sh	main	ours lpmc_trans (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_draft_wan.sh	shells/online/exp_main/_rows/ours/vjs_draft_wan22.sh	main	ours vjs_draft (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_guidance_wan.sh	shells/online/exp_main/_rows/ours/vjs_guidance_wan22.sh	main	ours vjs_guidance (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_infonce_cogvideox.sh	main	ours vjs_infonce (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh	main	ours vjs_infonce_temporal (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh	main	ours vjs_infonce_temporal (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan21.sh	shells/online/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh	main	ours vjs_infonce_temporal (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_wan.sh	shells/online/exp_main/_rows/ours/vjs_infonce_wan22.sh	main	ours vjs_infonce (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_infonce_wan21.sh	shells/online/exp_main/_rows/ours/vjs_infonce_wan21.sh	main	ours vjs_infonce (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_rw_cogvideox.sh	main	ours vjs_rw (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_cogvideox.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh	main	ours vjs_rw_temporal (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh	main	ours vjs_rw_temporal (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan21.sh	shells/online/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh	main	ours vjs_rw_temporal (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_wan.sh	shells/online/exp_main/_rows/ours/vjs_rw_wan22.sh	main	ours vjs_rw (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/ours/vjs_rw_wan21.sh	shells/online/exp_main/_rows/ours/vjs_rw_wan21.sh	main	ours vjs_rw (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/online/exp_main/lora_phys_gain/all_rows_cogvideox.sh	shells/online/exp_main/_all/all_methods_cogvideox.sh	main	all_methods_cogvideox	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/all_rows_wan.sh	shells/online/exp_main/_all/all_methods_wan22.sh	main	all_methods_wan22	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/all_rows_wan21.sh	shells/online/exp_main/_all/all_methods_wan21.sh	main	all_methods_wan21	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/bench_rows_cogvideox.sh	shells/online/exp_main/_all/extra_benches_cogvideox.sh	main	extra_benches_cogvideox	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/bench_rows_wan.sh	shells/online/exp_main/_all/extra_benches_wan22.sh	main	extra_benches_wan22	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/bench_rows_wan21.sh	shells/online/exp_main/_all/extra_benches_wan21.sh	main	extra_benches_wan21	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/main_rows_wan21.sh	shells/online/exp_main/_all/main_table_wan21.sh	main	main_table_wan21	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/table_cogvideox.sh	shells/online/exp_main/_all/make_full_table_cogvideox.sh	main	make_full_table_cogvideox	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/table_wan.sh	shells/online/exp_main/_all/make_full_table_wan22.sh	main	make_full_table_wan22	두 계열을 같이 도는 묶음
+shells/online/exp_main/lora_phys_gain/table_wan21.sh	shells/online/exp_main/_all/make_full_table_wan21.sh	main	make_full_table_wan21	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/baselines/base_cogvideox.sh	shells/offline/exp_main/_rows/baselines/base_cogvideox.sh	main	baseline base (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/base_wan.sh	shells/offline/exp_main/_rows/baselines/base_wan22.sh	main	baseline base (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/base_wan21.sh	shells/offline/exp_main/_rows/baselines/base_wan21.sh	main	baseline base (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/baseline_cogvideox.sh	shells/offline/exp_main/_rows/baselines/baseline_cogvideox.sh	main	baseline baseline (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/baseline_wan.sh	shells/offline/exp_main/_rows/baselines/baseline_wan22.sh	main	baseline baseline (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/baseline_wan21.sh	shells/offline/exp_main/_rows/baselines/baseline_wan21.sh	main	baseline baseline (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_cogvideox.sh	shells/offline/exp_main/_rows/baselines/pgml_cogvideox.sh	main	baseline pgml (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_cogvideox.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_cogvideox.sh	main	baseline pgml_trans (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_wan.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_wan22.sh	main	baseline pgml_trans (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_trans_wan21.sh	shells/offline/exp_main/_rows/baselines/pgml_trans_wan21.sh	main	baseline pgml_trans (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_wan.sh	shells/offline/exp_main/_rows/baselines/pgml_wan22.sh	main	baseline pgml (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/pgml_wan21.sh	shells/offline/exp_main/_rows/baselines/pgml_wan21.sh	main	baseline pgml (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/physvid_wan21.sh	shells/offline/exp_main/_rows/baselines/physvid_wan21.sh	main	baseline physvid (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/videorepa_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_cogvideox.sh	main	baseline videorepa (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/videorepa_official_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_official_cogvideox.sh	main	baseline videorepa_official (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/videorepa_released_cogvideox.sh	shells/offline/exp_main/_rows/baselines/videorepa_released_cogvideox.sh	main	baseline videorepa_released (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/videorepa_wan.sh	shells/offline/exp_main/_rows/baselines/videorepa_wan22.sh	main	baseline videorepa (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/videorepa_wan21.sh	shells/offline/exp_main/_rows/baselines/videorepa_wan21.sh	main	baseline videorepa (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/baselines/wmreward_wan.sh	shells/offline/exp_main/_rows/baselines/wmreward_wan22.sh	main	baseline wmreward (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_cogvideox.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_cogvideox.sh	main	ours aprx_vjs (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_wan.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_wan22.sh	main	ours aprx_vjs (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/aprx_vjs_wan21.sh	shells/offline/exp_main/_rows/ours/aprx_vjs_wan21.sh	main	ours aprx_vjs (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_cogvideox.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_cogvideox.sh	main	ours lpmc_trans (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_wan.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_wan22.sh	main	ours lpmc_trans (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/lpmc_trans_wan21.sh	shells/offline/exp_main/_rows/ours/lpmc_trans_wan21.sh	main	ours lpmc_trans (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_draft_wan.sh	shells/offline/exp_main/_rows/ours/vjs_draft_wan22.sh	main	ours vjs_draft (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_guidance_wan.sh	shells/offline/exp_main/_rows/ours/vjs_guidance_wan22.sh	main	ours vjs_guidance (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_cogvideox.sh	main	ours vjs_infonce (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_cogvideox.sh	main	ours vjs_infonce_temporal (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan22.sh	main	ours vjs_infonce_temporal (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_temporal_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_temporal_wan21.sh	main	ours vjs_infonce_temporal (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_wan.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_wan22.sh	main	ours vjs_infonce (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_infonce_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_infonce_wan21.sh	main	ours vjs_infonce (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_rw_cogvideox.sh	main	ours vjs_rw (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_cogvideox.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_cogvideox.sh	main	ours vjs_rw_temporal (cogvideox) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan22.sh	main	ours vjs_rw_temporal (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_temporal_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_rw_temporal_wan21.sh	main	ours vjs_rw_temporal (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_wan.sh	shells/offline/exp_main/_rows/ours/vjs_rw_wan22.sh	main	ours vjs_rw (wan22) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/ours/vjs_rw_wan21.sh	shells/offline/exp_main/_rows/ours/vjs_rw_wan21.sh	main	ours vjs_rw (wan21) 행	method 행 하나 (vs_* 가 부름)
+shells/offline/exp_main/lora_phys_gain/all_rows_cogvideox.sh	shells/offline/exp_main/_all/all_methods_cogvideox.sh	main	all_methods_cogvideox	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/all_rows_official.sh	shells/offline/exp_main/_all/official_all_models.sh	main	official_all_models	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/all_rows_wan.sh	shells/offline/exp_main/_all/all_methods_wan22.sh	main	all_methods_wan22	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/all_rows_wan21.sh	shells/offline/exp_main/_all/all_methods_wan21.sh	main	all_methods_wan21	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/bench_rows_cogvideox.sh	shells/offline/exp_main/_all/extra_benches_cogvideox.sh	main	extra_benches_cogvideox	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/bench_rows_wan.sh	shells/offline/exp_main/_all/extra_benches_wan22.sh	main	extra_benches_wan22	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/bench_rows_wan21.sh	shells/offline/exp_main/_all/extra_benches_wan21.sh	main	extra_benches_wan21	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/main_rows_wan21.sh	shells/offline/exp_main/_all/main_table_wan21.sh	main	main_table_wan21	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/rest_rows_wan21.sh	shells/offline/exp_main/_all/main_table_rest_wan21.sh	main	main_table_rest_wan21	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/table_cogvideox.sh	shells/offline/exp_main/_all/make_full_table_cogvideox.sh	main	make_full_table_cogvideox	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/table_wan.sh	shells/offline/exp_main/_all/make_full_table_wan22.sh	main	make_full_table_wan22	두 계열을 같이 도는 묶음
+shells/offline/exp_main/lora_phys_gain/table_wan21.sh	shells/offline/exp_main/_all/make_full_table_wan21.sh	main	make_full_table_wan21	두 계열을 같이 도는 묶음
+shells/online/exp_main/vjs_lora/cogvideox_vjs_loss_beats_videorepa.sh	shells/online/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh	B16	CogVideoX-5B LoRA loss arm 비교	CogVideoX 의 VJS loss arm = 우리 방법
+shells/online/exp_main/vjs_lora/contrastive_vjs_beats_single_vjs.sh	shells/online/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh	B4	contrastive VJS reward LoRA	contrastive VJS reward = 우리 아이디어
+shells/online/exp_main/vjs_lora/lora_arms_on_videophy_vp10.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_arms_on_videophy_vp10.sh	B2c	B2c (B9 arm) VideoPhy vp10 평가	LoRA arm vp10 채점 = 단순 실행
+shells/online/exp_main/vjs_lora/lora_keeps_fm_loss_on_probe.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_keeps_fm_loss_on_probe.sh	B17	고정 probe 로 LoRA 학습 전·후 L_FM 비교	고정 probe L_FM 확인 = 단순 실행
+shells/online/exp_main/vjs_lora/lora_ranks_hold_on_ref_benches.sh	shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh	B19	학습된 LoRA 를 reference 논문 평가 묶음으로	학습된 LoRA 를 참조 평가로 다시 채점 = 단순 실행
+shells/online/exp_main/vjs_lora/loss_arms_eval_before_vjs.sh	shells/online/exp_main/phy_aware/vjs/baselines/loss_arms_eval_before_vjs.sh	B9	B9 평가 순서 바꾸기	평가 순서 바꾸기 = 단순 실행
+shells/online/exp_main/vjs_lora/motion_loss_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh	B14	motion loss LoRA (PGML full · PGML translation · LPMC translation)	본 표 밖 실험 = vjs/ours (사용자 11-20 '3번은 vjs ours'; 내용은 PGML·LPMC motion loss)
+shells/online/exp_main/vjs_lora/reward_loras_pgml_scores.sh	shells/online/exp_main/phy_aware/vjs/baselines/reward_loras_pgml_scores.sh	B3	B3·B3b·B4 영상 PGML 지표	reward LoRA 영상 PGML 지표 = 단순 실행
+shells/online/exp_main/vjs_lora/reward_loras_videophy_scores.sh	shells/online/exp_main/phy_aware/vjs/baselines/reward_loras_videophy_scores.sh	B3	B3·B3b·B4 영상 VideoPhy 채점	reward LoRA 영상 VideoPhy 채점 = 단순 실행
+shells/online/exp_main/vjs_lora/vjs_aux_loss_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh	B3c	VJS 보조 loss LoRA (base + λ·VJS)	VJS 보조 loss LoRA = 우리 방법
+shells/online/exp_main/vjs_lora/vjs_dpo_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh	B12	VJS-DPO LoRA	VJS-DPO = 우리 아이디어
+shells/online/exp_main/vjs_lora/vjs_draft_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh	B3b	VJS 미분 LoRA (DRaFT)	VJS 미분 LoRA = 우리 방법
+shells/online/exp_main/vjs_lora/vjs_infonce_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh	B18	VJS positive·negative InfoNCE LoRA loss	VJS InfoNCE loss = 우리 방법
+shells/online/exp_main/vjs_lora/vjs_infonce_lora_improves_phys.sh.new_layout	shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh.new_layout	B18	VJS positive·negative InfoNCE LoRA loss	VJS InfoNCE loss = 우리 방법
+shells/online/exp_main/vjs_lora/vjs_lora_improves_pgml_metrics.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh	B5	VJS LoRA 영상 PGML 평가	VJS LoRA 의 PGML 지표 = 우리 방법 평가
+shells/online/exp_main/vjs_lora/vjs_loss_beats_videorepa.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh	B9	LoRA loss 비교	VJS loss arm 대 VideoREPA = 우리 방법
+shells/online/exp_main/vjs_lora/vjs_reward_lora_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh	B3	VJS 가중 reward LoRA	VJS reward LoRA = 우리 방법
+shells/online/exp_main/vjs_gen_rank/vjs_pair_verdict_is_valid.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh	B11	VJS 짝 판정 타당성	생성 영상 VJS 짝 판정 = 우리 아이디어
+shells/online/exp_main/vjs_gen_rank/vjs_rank_agrees_pc_wmreward.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	B21	VJS 와 PC·WMReward 상관	VJS 순위와 PC·WMReward 상관 = 우리 아이디어 검증
+shells/online/exp_main/vjs_gen_rank/vjs_ranks_gen_videos.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	B20	생성 영상 VJS 측정·상하위 선별	생성 영상 VJS 순위·선별 = 우리 아이디어
+shells/online/exp_main/vjs_gen_rank/vjs_triplets_agree_pc.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh	B28	GRPO 용 VJS triplet DB	VJS triplet DB = 우리 아이디어
+shells/online/exp_main/bon_reward/vjs_bon_matches_wmreward_bon.sh	shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh	B24	WMReward 재현·VJS reward 교체	BoN reward 를 VJS 로 = 우리 아이디어
+shells/online/exp_main/bon_reward/wmreward_bon_improves_phys.sh	shells/online/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh	B13	WMReward baseline (BoN)	WMReward BoN 재현 = baseline 재현
+shells/online/exp_main/cogvideox_repro/videorepa_official_reproduces.sh	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh	B15	VideoREPA 바탕 모델 공식 재현	CogVideoX VideoREPA 공식 재현 = baseline 재현
+shells/online/exp_main/cogvideox_repro/videorepa_official_reproduces_videophy2.sh	shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces_videophy2.sh	B15vp2	VideoREPA 공식 재현 (VideoPhy-2 caption)	같은 재현 (VideoPhy-2 caption) = baseline 재현
+shells/offline/exp_main/vjs_lora/cogvideox_vjs_loss_beats_videorepa.sh	shells/offline/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh	B16	CogVideoX-5B LoRA loss arm 비교	CogVideoX 의 VJS loss arm = 우리 방법
+shells/offline/exp_main/vjs_lora/contrastive_vjs_beats_single_vjs.sh	shells/offline/exp_main/phy_aware/vjs/ours/contrastive_vjs_beats_single_vjs.sh	B4	contrastive VJS reward LoRA	contrastive VJS reward = 우리 아이디어
+shells/offline/exp_main/vjs_lora/motion_loss_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/motion_loss_lora_improves_phys.sh	B14	motion loss LoRA (PGML full · PGML translation · LPMC translation)	본 표 밖 실험 = vjs/ours (사용자 11-20 '3번은 vjs ours'; 내용은 PGML·LPMC motion loss)
+shells/offline/exp_main/vjs_lora/vjs_aux_loss_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_aux_loss_lora_improves_phys.sh	B3c	VJS 보조 loss LoRA (base + λ·VJS)	VJS 보조 loss LoRA = 우리 방법
+shells/offline/exp_main/vjs_lora/vjs_dpo_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh	B12	VJS-DPO LoRA	VJS-DPO = 우리 아이디어
+shells/offline/exp_main/vjs_lora/vjs_draft_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_draft_lora_improves_phys.sh	B3b	VJS 미분 LoRA (DRaFT)	VJS 미분 LoRA = 우리 방법
+shells/offline/exp_main/vjs_lora/vjs_lora_improves_pgml_metrics.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_lora_improves_pgml_metrics.sh	B5	VJS LoRA 영상 PGML 평가	VJS LoRA 의 PGML 지표 = 우리 방법 평가
+shells/offline/exp_main/vjs_lora/vjs_loss_beats_videorepa.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh	B9	LoRA loss 비교	VJS loss arm 대 VideoREPA = 우리 방법
+shells/offline/exp_main/vjs_lora/vjs_reward_lora_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh	B3	VJS 가중 reward LoRA	VJS reward LoRA = 우리 방법
+shells/offline/exp_main/vjs_gen_rank/vjs_pair_verdict_is_valid.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_pair_verdict_is_valid.sh	B11	VJS 짝 판정 타당성	생성 영상 VJS 짝 판정 = 우리 아이디어
+shells/offline/exp_main/vjs_gen_rank/vjs_rank_agrees_pc_wmreward.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	B21	VJS 와 PC·WMReward 상관	VJS 순위와 PC·WMReward 상관 = 우리 아이디어 검증
+shells/offline/exp_main/vjs_gen_rank/vjs_ranks_gen_videos.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	B20	생성 영상 VJS 측정·상하위 선별	생성 영상 VJS 순위·선별 = 우리 아이디어
+shells/offline/exp_main/vjs_gen_rank/vjs_triplets_agree_pc.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh	B28	GRPO 용 VJS triplet DB	VJS triplet DB = 우리 아이디어
+shells/offline/exp_main/bon_reward/vjs_bon_matches_wmreward_bon.sh	shells/offline/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh	B24	WMReward 재현·VJS reward 교체	BoN reward 를 VJS 로 = 우리 아이디어
+shells/offline/exp_main/bon_reward/wmreward_bon_improves_phys.sh	shells/offline/exp_main/phy_aware/vjs/baselines/wmreward_bon_improves_phys.sh	B13	WMReward baseline (BoN)	WMReward BoN 재현 = baseline 재현
+shells/offline/exp_main/cogvideox_repro/videorepa_official_reproduces.sh	shells/offline/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh	B15	VideoREPA 바탕 모델 공식 재현	CogVideoX VideoREPA 공식 재현 = baseline 재현

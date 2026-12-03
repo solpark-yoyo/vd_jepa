@@ -1,0 +1,6 @@
+- [utils_local/physical_aware/b14_report.py:266](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b14_report.py:266) — **MAJOR**: VideoPhy-2·PhyGenBench의 생성 조건 비교에서 체크포인트·negative prompt 등이 빠지고, 설정 파일이 모두 없어도 통과합니다. **수정:** 벤치마크별 필수 생성 설정을 검증하고 비교하세요.
+- [utils_local/physical_aware/b14_report.py:320](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b14_report.py:320) — **MAJOR**: PhyGenBench는 평가기 지문·caption을 비교하지 않아 다른 평가기나 문항으로 얻은 점수가 같은 표에 섞입니다. **수정:** `phygenbench_fingerprint.json`의 `eval`과 `(video, caption)` 목록을 대조하세요.
+- [utils_local/physical_aware/physvid_gen.py:166](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/physvid_gen.py:166) — **MAJOR**: VLM seed는 행 번호에 의존하지만 캐시는 ID·caption만 확인하여, prompt CSV 순서를 바꾸어 재개하면 다른 seed로 만든 결과를 재사용합니다. **수정:** prompt ID 기반 seed를 사용하고 캐시 검증에 포함하세요.
+- [utils_local/physical_aware/physvid_gen.py:147](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/physvid_gen.py:147) — **MINOR**: 작업 디렉터리·심볼릭 링크를 `TMPDIR` 또는 시스템 임시 폴더에 생성하여 `workdir/` 밖에 쓰며, 중단 시 남습니다. **수정:** `workdir/` 아래에 생성하고 `finally`에서 정리하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

@@ -1,0 +1,15 @@
+#!/bin/bash
+# baseline baseline (wan21) 행
+# baseline baseline (wan21)
+# baseline (Wan2.1-T2V-1.3B, online): Wan2.1 바탕 그대로 (학습 없음)
+# =====================================================================================================
+# Exp: main_results / physical_aware / baselines — method 하나를 학습 → 생성 → VideoPhy·VideoPhy-2 평가까지
+# Run:     bash shells/online/exp_main/_rows/baselines/baseline_wan21.sh   (ROOT 에서; 끊기면 같은 명령으로 이어서)
+# Dry-run: DRY_RUN=1 bash shells/online/exp_main/_rows/baselines/baseline_wan21.sh      Detach: DETACH=1 …
+# 값·기본: shells/others/physical_aware/_wan21_env.sh, _front_wan.sh 머리말   표: make_full_table_wan21.sh
+# 결과:    workdir/Wan2.1-T2V-1.3B-Diffusers/baseline/…
+# =====================================================================================================
+FRONT_METHOD=baseline; FRONT_MODE=online
+source "$(dirname "${BASH_SOURCE[0]}")/../../../../others/_paths.sh"
+source "$(wd_shell common/physical_aware/_wan21_env.sh)"
+source "$(wd_shell common/physical_aware/_front_wan.sh)" "$@"

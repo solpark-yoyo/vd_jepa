@@ -1,0 +1,5 @@
+- [shells/common/physical_aware/B14.sh:99](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:99) — **MAJOR**: `check_manifest`가 `GPU_LOCK` 획득 전에 실행됩니다. 대기 중 다른 실행이 manifest를 바꾸면 잘못된 clip으로 checkpoint를 저장한 뒤 실패하고, 재실행도 `conf` 불일치로 막힙니다. **수정:** manifest 검증과 학습을 동일한 lock 안에서 실행하세요.
+- [shells/online/physical_aware/run_B14.sh:20](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B14.sh:20) — **MINOR**: source하는 `_cfg.sh:16`이 `DRY_RUN=1`에서도 `mkdir -p`를 호출하여 `${HOME}/tmp`를 생성할 수 있습니다. **수정:** 임시 디렉터리 생성에도 `DRY_RUN` 조건을 적용하세요.
+- [shells/common/physical_aware/B14.sh:100](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:100) — **MINOR**: trainer의 `--out "${LD}"` 때문에 `train_log.csv`와 `loss_curve.*` 원본이 `workdir/` 밖의 `ckpt/lora_ckpt/`에 기록됩니다. 이후 복사는 이 경로 위반을 해소하지 않습니다. **수정:** checkpoint와 로그·곡선 출력 경로를 분리하여 실험 기록은 `workdir/.../record`·`eval`에 저장하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 2 MINOR)

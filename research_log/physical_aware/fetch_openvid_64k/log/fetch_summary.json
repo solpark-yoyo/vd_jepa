@@ -1,0 +1,13 @@
+{
+ "list": "/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/research_log/physical_aware/fetch_openvid_64k/list_64000_T121_seed0.csv",
+ "out_dir": "datasets/openvid/train_64k",
+ "n_requested": 1600,
+ "n_there": 1600,
+ "downloaded_now": 960,
+ "failed_now": [],
+ "not_in_index": [],
+ "bytes_transferred_now": 10959425707,
+ "sec": 571.7,
+ "stopped": false,
+ "finished_utc": "2026-11-18T13:07:31Z"
+}

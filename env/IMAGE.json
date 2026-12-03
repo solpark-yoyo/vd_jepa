@@ -1,0 +1,14 @@
+{
+ "tag": "vd-jepa:h100",
+ "ddiff_tag": "aris-ps-run_20261114_jepa:h100",
+ "run": "run_20261114_jepa",
+ "server": "H100",
+ "base": "junwha/ddiff-base:cu12.4.1-py3.10-torch-251214",
+ "python": "/ddiff-base/py3.10-torch2.9.0/.venv/bin/python",
+ "stack": "python 3.10 / torch 2.9.0+cu126 (base CUDA 12.4.1)",
+ "ref": "div_prf",
+ "ideas": "idea_01",
+ "ddiff_tar": "aris-ps-run_20261114_jepa-h100.ddiff.tar.gz",
+ "ddiff_tar_bytes": 131833250,
+ "note": "ddiff load 은 ddiff_tag 로 복원 → env/load.sh 가 tag 로 다시 이름 붙임. env/build.sh 로 새로 만들면 처음부터 tag 이름"
+}

@@ -1,0 +1,65 @@
+--- a/utils_local/physical_aware/b18_report.py
++++ b/utils_local/physical_aware/b18_report.py
+@@ -5,7 +5,7 @@
+           → stem, video, score_kind, score, vjs, vjs_shuffle, rank (낮은 점수 = 1), label (아래 neg_q = neg, 나머지 pos) + .json 요약. n_neg = max(1, floor(neg_q·N + 0.5))
+             (N 20 → 2). 같은 VJS 는 stem 이름 순. 점수 없는 clip 이 있으면 멈춤.
+   models: python -m utils_local.physical_aware.b18_report models --lora "key|loss|label|path" … --out <models.csv>   (b17_probe 의 models.csv 꼴; 첫 줄 before)
+-  table:  python -m utils_local.physical_aware.b18_report table --arm "표시 이름=<eval_dir>" … --prompts <prompts.txt> --reference <reference.csv> --out <eval/B18_table>
++  table:  python -m utils_local.physical_aware.b18_report table --arm "표시 이름=<eval_dir>" | "표시 이름=<method 폴더>@<평가 설정>" … --prompts <prompts.txt> --reference <reference.csv> --out <eval/B18_table>
+           → .csv .md .json. VideoREPA 평가 그대로 (evaluation/videophy/calculate_mean.py·VIDEOPHY2/calculate_mean.py):
+             VideoPhy SA·PC = 점수 ≥ 0.5 비율, VideoPhy-2 SA·PC = 점수 ≥ 4 비율 (0–1, 소수 둘째 자리),
+             범주별 (Solid-Solid · Solid-Fluid · Fluid-Fluid) VideoPhy SA·PC = reference.csv 의 states_of_matter 로 prompt 를 나눠 같은 ≥ 0.5 비율
+@@ -156,19 +156,32 @@
+     return d[:i] + os.sep + "record" + os.sep + d[i + 6:]
+ 
+ 
++def arm_dirs(spec):
++    """행 위치 → (videophy eval 폴더, videophy2 eval 폴더, record 폴더).
++    "<method 폴더>@<평가 설정>" (workdir 규칙 2026-11-18, utils_local/common/wd_layout.py): eval/physical_aware/{videophy,videophy2}/<설정>, record/<설정>.
++    "<eval 폴더>" (옛 꼴): 두 bench 가 같은 eval 폴더, record = 마지막 /eval/ 를 /record/ 로."""
++    if "@" in spec:
++        from utils_local.common import wd_layout as W
++        mdir, s = spec.rsplit("@", 1)
++        mdir = os.path.abspath(mdir)
++        return W.eval_dir(mdir, "videophy", s), W.eval_dir(mdir, "videophy2", s), W.record_dir(mdir, s)
++    d = os.path.abspath(spec)
++    return d, d, record_of(d)
++
++
+ def same_cond(arms):
+     """표의 모든 행이 같은 평가 조건인지: 생성 설정 (record/…/gen/gen_conf.json 의 b14_report.GEN_KEYS), (video, caption) 집합, 평가기 ckpt 지문
+     (record/…/videophy/<bench>_fingerprint.json). 다르면 멈춤 (b14_report.same_cond 와 같은 비교, 폴더 깊이만 일반화)."""
+     from utils_local.physical_aware.b14_report import GEN_KEYS
+     ref = None
+     for name, d in arms:
+-        rec = record_of(d)
++        e1, e2, rec = arm_dirs(d)
+         g = json.load(open(os.path.join(rec, "gen", "gen_conf.json")))
+         if any(g.get(k) is None for k in GEN_KEYS):
+             raise SystemExit(f"[b18] {rec}/gen/gen_conf.json: 비어 있는 키 {[k for k in GEN_KEYS if g.get(k) is None]}")
+         c = {"gen": {k: g[k] for k in GEN_KEYS}}
+         for b in ("videophy", "videophy2"):
+-            c[b + "_vc"] = sorted((r["video"], r["caption"]) for r in csv.DictReader(open(os.path.join(d, f"{b}_per_video.csv"))))
++            c[b + "_vc"] = sorted((r["video"], r["caption"]) for r in csv.DictReader(open(os.path.join(e1 if b == "videophy" else e2, f"{b}_per_video.csv"))))
+             fp = json.load(open(os.path.join(rec, "videophy", f"{b}_fingerprint.json"))).get("ckpt") or {}
+             if not (fp.get("path") and fp.get("files")):
+                 raise SystemExit(f"[b18] {rec}/videophy/{b}_fingerprint.json: ckpt 지문 없음")
+@@ -195,7 +208,8 @@
+     n_expect = n_expect or len(caps)
+     res, rows = [], []
+     for name, d in arms:
+-        v1, v2 = read_pv(os.path.join(d, "videophy_per_video.csv"), "videophy"), read_pv(os.path.join(d, "videophy2_per_video.csv"), "videophy2")
++        e1, e2, _ = arm_dirs(d)
++        v1, v2 = read_pv(os.path.join(e1, "videophy_per_video.csv"), "videophy"), read_pv(os.path.join(e2, "videophy2_per_video.csv"), "videophy2")
+         if v1 is None or v2 is None:
+             raise SystemExit(f"[b18] {name}: {d} 에 videophy·videophy2 per_video csv 가 없음")
+         for nm, v in (("videophy", v1), ("videophy2", v2)):
+@@ -276,7 +290,7 @@
+     m = sp.add_parser("models")
+     m.add_argument("--lora", action="append", required=True, help="key|loss|label|lora.safetensors 경로"); m.add_argument("--out", required=True)
+     t = sp.add_parser("table")
+-    t.add_argument("--arm", action="append", required=True, help='"표시 이름=eval_dir"'); t.add_argument("--prompts", required=True)
++    t.add_argument("--arm", action="append", required=True, help='"표시 이름=eval_dir" 또는 "표시 이름=<method 폴더>@<평가 설정>"'); t.add_argument("--prompts", required=True)
+     t.add_argument("--reference", required=True); t.add_argument("--out", required=True)
+     t.add_argument("--same", type=int, default=0, help="1 = 행끼리 생성 설정·video·caption·평가기가 같은지 먼저 확인")
+     p = sp.add_parser("probe")

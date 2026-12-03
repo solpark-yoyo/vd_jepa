@@ -1,0 +1,5 @@
+old	new	id	name	reason
+shells/online/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	shells/online/exp_add/vjs_phy/_gen_rank_stage.sh	keep		GT 상관 실험의 1 단계 (생성·VJS·순위)
+shells/online/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	shells/online/exp_add/vjs_phy/_rank_corr_stage.sh	keep		GT 상관 실험의 2 단계 (PC·WMReward·상관·proxy 표)
+shells/offline/exp_main/phy_aware/vjs/ours/vjs_ranks_gen_videos.sh	shells/offline/exp_add/vjs_phy/_gen_rank_stage.sh	keep		GT 상관 실험의 1 단계 (생성·VJS·순위)
+shells/offline/exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh	shells/offline/exp_add/vjs_phy/_rank_corr_stage.sh	keep		GT 상관 실험의 2 단계 (PC·WMReward·상관·proxy 표)

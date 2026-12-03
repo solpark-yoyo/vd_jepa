@@ -1,0 +1,53 @@
+{
+ "stage": "prepared",
+ "rank_label": "meeting 261105 topic B",
+ "refined_by_idea_discovery": false,
+ "source": "todo_list",
+ "todos": [
+  "B1",
+  "B2",
+  "B3",
+  "B4"
+ ],
+ "refine": "/research-refine-pipeline with Codex gpt-6-astra xhigh (codex exec, thread 01a1d8ff-da14-7b41-bdcf-f2969c944151), 3 rounds (max set for this run): 5.75 -> 6.75 -> 6.95, final verdict REVISE (not READY: B3/B4 need an offline object detector/tracker and the predictor-surprise reference). refine-logs/{FINAL_PROPOSAL,REVIEW_SUMMARY,REFINEMENT_REPORT,score-history,PIPELINE_SUMMARY}.md; EXPERIMENT_PLAN.md rewritten from FINAL_PROPOSAL (milestones/shells unchanged)",
+ "code_review": "issues_fixed",
+ "code_review_detail": "experiment-bridge Phase 2.5 with Codex gpt-6-astra xhigh (thread 01a1d920-1519-7243-90c0-46d675d9717a), 2 rounds (max): round 1 no CRITICAL, MAJOR 3 + MINOR 5 -> all fixed; round 2: 5 resolved, 3 partial, MAJOR 2 + MINOR 2 -> fixed after round 2 (not re-reviewed). review-stage/code_review_round{1,2}.md. Ground truth = IntPhys 2 type column (confirmed by the reviewer)",
+ "smoke": "pass",
+ "smoke_in_image": "pass",
+ "smoke_detail": "2026-11-14 KST: RUN.sh smoke inside aris-ps-run_20261114_jepa:h100 (python 3.10, torch 2.9.0+cu126): DRY_RUN B1 0 / B2 3 / B3 3 / B4 3 (no prior results), unit tests 33 passed, 2 skipped, 2 deselected (jepa_score 25 + todo261105 8). B1 real run inside the image not possible (in_image mounts only the harness tree). CPU functional run outside the image (env vd, Debug 1 scene = 4 clips, T=2, real V-JEPA 2 ViT-L weights): full_vjs_measurable_intphys.sh exit 0 (4 scores, 770-963 s per clip on a loaded CPU), full_vjs_separates_phys.sh exit 0 (B2_detail.json strict JSON; floor diagnostic Spearman 1). GPU B1 not run: the 4090 had another user's compute process (30-min rule) -> offline M0 is the first GPU run",
+ "env": "REUSE",
+ "target_server": "H100",
+ "ckpts": [
+  "ParkSol/ori_vd_jepa"
+ ],
+ "ckpt_missing": [],
+ "data_missing": [
+  {
+   "source": "facebook/IntPhys2",
+   "kind": "dataset",
+   "note": "CC BY-NC 4.0 (evaluation only): not uploaded to our HF; fetch separately onto the offline server at $PS_DATA_ROOT/IntPhys2/{Main,Debug}. Online copy: vd/ori_vd_0/datasets/IntPhys2 (2026-11-14, 1,816,895,795 bytes, Main 1012 / Debug 60 / HeldOut 344 mp4)"
+  }
+ ],
+ "est_gpu_hours": null,
+ "est_gpu_hours_detail": "B1 = min(1012 x s16 / 3600, 18) with B1_MAX_HOURS=18 cumulative cap; s16 measured by the Debug pilot on H100",
+ "todo_shells": {
+  "M0": "shells/run_B1.sh",
+  "M1": "shells/run_B2.sh",
+  "M2": "shells/run_B3.sh (not implemented, exit 4)",
+  "M3": "shells/run_B4.sh (not implemented, exit 4)"
+ },
+ "env_detail": "TARGET_SERVER H100 (all images default H100, user 2026-11-14). Reused the existing run image aris-ps-run_20261114_jepa:h100 (user 07:29Z): its freeze (env/run_20261114_jepa_h100.freeze.txt) vs requirements.txt -> env_check OK (env/ENV_CHECK_reuse_h100.json). Base-only check env/ENV_CHECK.json = MISSING_ONLY (av, pytest). ddiff tar = runs/run_261105_jepa/env/h100/aris-ps-run_20261114_jepa-h100.ddiff.tar.gz (copy of run_20261114_jepa's, 131,833,250 bytes, sha256 4dfa106c...7f3b)",
+ "image": "aris-ps-run_20261114_jepa:h100",
+ "image_reused_from": "run_20261114_jepa",
+ "smoke_cpu": "pass (Debug 1 scene, T=2, see smoke_detail)",
+ "debug_coverage": "Debug 30 pairs (T=16, 4 fps, center): estimated violation onset inside both windows 19, after 4, no clear divergence 7 (proxy, not verified visibility)",
+ "budget_gpu_hours": {
+  "pilot": 1,
+  "predictor_reference": 4,
+  "B1": 18,
+  "B3": 15,
+  "B4": 5,
+  "reserve": 5,
+  "total": 48
+ }
+}

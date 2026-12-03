@@ -1,0 +1,9 @@
+# B5 학습 prompt (물리 사건이 짧은 시간에 보이는 장면, 8 개). 앞 4 개 = b3_prompts.txt 와 같음. 평가 prompt (b5_eval_prompts.csv) 와 겹치지 않음.
+A red ball rolls off the edge of a wooden table and falls onto the floor, bouncing once.
+A glass of water is knocked over on a kitchen counter and the water spills across the surface.
+A stack of wooden blocks topples over after the bottom block is pushed.
+A basketball is dropped from a height and bounces on a concrete court.
+A row of dominoes falls one after another on a white table.
+A pendulum made of a metal ball on a string swings back and forth in front of a gray wall.
+A toy car rolls down a wooden ramp and crashes into a cardboard box at the bottom.
+An apple falls from a tree branch and lands on the grass.

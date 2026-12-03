@@ -1,0 +1,1625 @@
+{
+ "made": "2026-11-17 13:55:38",
+ "sha_min_mb": 100,
+ "tops": {
+  "lora_ckpt/baselines": {
+   "bytes": 1177088805,
+   "files": 16
+  },
+  "lora_ckpt/ours": {
+   "bytes": 2992079619,
+   "files": 54
+  },
+  "original_ckpt/baselines/videorepa/released/VideoREPA_5B": {
+   "bytes": 264286184,
+   "files": 1,
+   "source": "HF aHapBean/VideoREPA @ 5438a0208c97, VideoREPA_5B/ 만 (작가 공개 LoRA, rank 128; Apache-2.0)",
+   "needed_by": [
+    "B15"
+   ],
+   "note": "B15: CogVideoX-5b 에 fuse (lora_scale = 64/128, 공식 inference/generate.py)"
+  },
+  "original_ckpt/baselines/videorepa/teacher/VideoMAEv2": {
+   "bytes": 173574417,
+   "files": 1,
+   "source": "HF OpenGVLab/VideoMAE2 distill/vit_b_k710_dl_from_giant.pth (Apache-2.0)",
+   "needed_by": [
+    "B9"
+   ],
+   "note": "B9 repa_lora (VideoREPA TRD loss, Wan2.2 위 재현 학습) 의 teacher. VideoREPA README 가 지정한 파일. baseline 방법의 재료라 ckpt/baselines/<method>/ 아래 (사용자 2026-11-16)"
+  },
+  "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32": {
+   "bytes": 608863580,
+   "files": 8,
+   "source": "EvalCrafter 공식 평가 모델 (HF openai/clip-vit-base-patch32 = EvalCrafter checkpoints/clip-vit-base-patch32). 4090: vd_pgml/ori_vd_pgml_0/ckpt/original_ckpt/EvalCrafter-extra/clip-vit-base-patch32 에서 .cache 빼고 복사 (2026-11-17); pytorch_model.bin 은 EvalCrafter-Models/clip_vit_base_patch32_pytorch_model.bin 과 sha256 같음 (a6308213…)",
+   "needed_by": [
+    "B5",
+    "B9"
+   ],
+   "note": "PGML 식 지표 (utils_local/physical_aware/b5_metrics.py) 의 CLIP Temporal·CLIP text. EvalCrafter metrics/Scores_with_CLIP/Scores_with_CLIP.py 의 CLIPModel/AutoTokenizer.from_pretrained(checkpoints/clip-vit-base-patch32) 와 같은 파일. 코드가 읽는 것: config.json, pytorch_model.bin, tokenizer 파일 (merges.txt, vocab.json, tokenizer.json, tokenizer_config.json, special_tokens_map.json). preprocessor_config.json 은 안 읽음 (EvalCrafter 처럼 정규화 없는 입력)"
+  },
+  "original_ckpt/evaluator/phyeval/videocon_physics": {
+   "bytes": 28611654433,
+   "files": 13,
+   "source": "HF videophysics/videocon_physics (VideoPhy, ICLR 2025 평가기 VideoCon-Physics; MIT)",
+   "needed_by": [
+    "B8",
+    "B9",
+    "B15"
+   ],
+   "note": "B8: VD 물리 타당성 평가기. utils_local/third_party/VideoREPA/evaluation/videophy 의 공식 script 가 읽음 (utils_local/physbench/videophy_eval.py)",
+   "hf_commit": "2b908dfc044350a1441efc785235c0dc110f14e1"
+  },
+  "original_ckpt/evaluator/phyeval/videophy_2_auto": {
+   "bytes": 28611697240,
+   "files": 15,
+   "source": "HF videophysics/videophy_2_auto (VideoPhy-2, ICLR 2026 AutoRater; MIT)",
+   "needed_by": [
+    "B8",
+    "B9",
+    "B15"
+   ],
+   "note": "B8: VideoPhy-2 평가 (evaluation/VIDEOPHY2/inference.py)",
+   "hf_commit": "ca38370e1dcc79c99c7017dd8755d0a087299afc"
+  },
+  "original_ckpt/ours/CogVideoX-5b": {
+   "bytes": 21528708730,
+   "files": 21,
+   "source": "HF zai-org/CogVideoX-5b @ 8fc5b281006c (VideoREPA 논문 바탕 모델; CogVideoX LICENSE)",
+   "needed_by": [
+    "B15"
+   ],
+   "optional": [
+    "README.md",
+    "README_zh.md",
+    "LICENSE",
+    "configuration.json",
+    ".gitattributes"
+   ],
+   "note": "B15: VideoREPA 공식 inference (utils_local/physbench/vrepa_gen.py) 가 읽음: model_index.json, scheduler/, text_encoder/, tokenizer/, transformer/, vae/",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers": {
+   "bytes": 34203021834,
+   "files": 29,
+   "source": "HF Wan-AI/Wan2.2-TI2V-5B-Diffusers (4090: vd_pgml/ori_vd_pgml_0/ckpt/original_ckpt/Wan2.2-TI2V-5B-Diffusers 를 복사, 2026-11-16)",
+   "needed_by": [
+    "B3",
+    "B3b",
+    "B3c",
+    "B4",
+    "B5",
+    "B9"
+   ],
+   "optional": [
+    "assets/",
+    "examples/",
+    "README.md",
+    ".gitattributes"
+   ],
+   "note": "우리 바탕 모델 (ours/). 생성·학습 backbone. H100 에도 같은 자리에 넣음",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  "original_ckpt/vjepa2-vitl-fpc64-256": {
+   "bytes": 6432230600,
+   "files": 8,
+   "source": "HF facebook/vjepa2-vitl-fpc64-256 (사본: HF ParkSol/ori_vd_jepa 의 ckpt/original_ckpt/vjepa2-vitl-fpc64-256)",
+   "needed_by": [
+    "B1",
+    "B2",
+    "M0",
+    "M1",
+    "M2",
+    "M3",
+    "jepa_openvid/01_measure",
+    "jepa_openvid/02_topk",
+    "imagenet64/01_measure"
+   ],
+   "optional": [
+    "original/",
+    "notebook",
+    "README.md",
+    ".gitattributes"
+   ],
+   "note": "코드가 읽는 것: model.safetensors, config.json, video_preprocessor_config.json. optional 은 읽지 않음 (빼고 복사해도 됨; original/model.pth = 원 PyTorch ckpt 5.1 GB). B2 는 B1 의 sv/ 만 읽지만 B1 이 가중치를 씀",
+   "hf_commit": "b3c1679b7c34d3255ef3547f27c7b226aefab26f"
+  },
+  "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14": {
+   "bytes": 1714256474,
+   "files": 8,
+   "source": "HF openai/clip-vit-large-patch14 @ 32bd64288804d66eefd0ccbe215aa642df71cc41 (이 서버 ~/.cache/huggingface/hub 사본을 복사, 다시 받지 않음)",
+   "needed_by": [],
+   "note": "PhyGenBench 용으로 ~/.cache 에서 복사한 사본. 지금 code 는 읽지 않음 (같은 snapshot 이 hf_hub 안에 있음); 지울지는 사용자 결정"
+  },
+  "original_ckpt/evaluator/phyeval/phygenbench/hf_hub": {
+   "bytes": 56814540842,
+   "files": 88,
+   "source": "HF cache 구조 (vd_pgml 에서 옮김, 사용자 지시 2026-11-18): openai/clip-vit-large-patch14, openai/clip-vit-large-patch14-336, zhiqiulin/clip-flant5-xxl, google/flan-t5-xxl (config·tokenizer 만), lmms-lab/llava-next-interleave-qwen-7b-dpo, google/siglip-so400m-patch14-384, OpenGVLab/InternVideo2-Stage2_1B-224p-f4, bert-large-uncased",
+   "needed_by": [
+    "physical_aware_eval/phygenbench"
+   ],
+   "note": "utils_local/physbench/phygenbench_eval.py 가 HF_HUB_CACHE·HF_HUB_OFFLINE=1 로 읽음"
+  },
+  "original_ckpt/baselines/physvid/released": {
+   "bytes": 37565737030,
+   "files": 26,
+   "source": "HF 5aurabhpathak/physvid @ 4a48e99d80f8 의 physvid.pt (PhysVid CVPR 2026 공식 모델, 21,470,896,352 B) + HF DAMO-NLP-SG/VideoLLaMA3-7B @ d5b763e36886 (PhysVid 추론용 VLM, 사용자 승인 다운로드 2026-11-18). revision·sha256 은 각 SOURCE.json",
+   "needed_by": [
+    "physical_aware_eval/physvid"
+   ],
+   "note": "PhysVid 추론 (shells/others/physical_aware/physvid.sh, baselines/physvid_wan21.sh) 이 읽음: physvid.pt + VideoLLaMA3-7B/ (config·processor·safetensors 4 shard). Wan2.1-T2V-1.3B (원본)·Wan2.1-T2V-1.3B-Diffusers (변환본) 는 사용자 지정으로 PC·폐쇄망에 전송하지 않음 (폐쇄망에 이미 있음, 거기서 shells/others/check/convert_wan21_diffusers.sh) 라 manifest 에 넣지 않음",
+   "hf_commit": "4a48e99d80f8a0a8eb8b117f48d10e7af47851f5"
+  }
+ },
+ "files": [
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/conf.json",
+   "bytes": 375
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/extra.pt",
+   "bytes": 50619404
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/lora.safetensors.json",
+   "bytes": 464
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/loss_curve.json",
+   "bytes": 822
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/loss_curve.png",
+   "bytes": 27478
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/resume.pt",
+   "bytes": 441485834,
+   "sha256": "ac6659234998daab243268b348b89b8db83839e5326ed7883ee569b0277d2231",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1/seed=0_old_r1/train_log.csv",
+   "bytes": 382
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/conf.json",
+   "bytes": 1291
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/extra.pt",
+   "bytes": 50619404
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/lora.safetensors.json",
+   "bytes": 1400
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/loss_curve.json",
+   "bytes": 914
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/loss_curve.png",
+   "bytes": 30968
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/resume.pt",
+   "bytes": 441486730,
+   "sha256": "d2977dfda7982362761f7abfaaaa70a1226e1aa032203a01555566abc6556710",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/baselines/videorepa/Wan2.2-TI2V-5B-Diffusers/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_VideoMAEv2_L13_ds1_c0.5_m0.1_tb241f4e9/seed=0/train_log.csv",
+   "bytes": 3979
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/conf.json",
+   "bytes": 365
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/lora.safetensors.json",
+   "bytes": 465
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/loss_curve.json",
+   "bytes": 822
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/loss_curve.png",
+   "bytes": 28706
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/resume.pt",
+   "bytes": 289627690,
+   "sha256": "924513a5e08a7e975d1c85fce1aad8e67df0e2a3265e8667f34247804d372eea",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_lamgradnorm0.1_k3_jT8s2/seed=0_old_r1/train_log.csv",
+   "bytes": 445
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/conf.json",
+   "bytes": 1283
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/lora.safetensors.json",
+   "bytes": 1405
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/loss_curve.json",
+   "bytes": 922
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/loss_curve.png",
+   "bytes": 33258
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/resume.pt",
+   "bytes": 289628650,
+   "sha256": "03a69974795f6497c0cadb97abf342de24f860c45b6f35d7df2ddc07350b32f2",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/aprx_vjs_loss/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_lamgradnorm0.1_k3_jT8s2_t55719562/seed=0/train_log.csv",
+   "bytes": 4797
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/conf.json",
+   "bytes": 218
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/lora.safetensors.json",
+   "bytes": 300
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/loss_curve.json",
+   "bytes": 475
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/loss_curve.png",
+   "bytes": 17197
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/resume.pt",
+   "bytes": 289627434,
+   "sha256": "4774bfe54fb4438e6cdd819720baf44837976507f8a1153d38ac61cfcc41cfd8",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17/seed=0_old_r1/train_log.csv",
+   "bytes": 326
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_t8d291efd/seed=0/conf.json",
+   "bytes": 773
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_t8d291efd/seed=0/loss_curve.json",
+   "bytes": 485
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_t8d291efd/seed=0/loss_curve.png",
+   "bytes": 15823
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_t8d291efd/seed=0/resume.pt",
+   "bytes": 289628074,
+   "sha256": "f1088c7da5ce1ac7df385512289a162a9b9f99ab0cf99c07687c6286858dd246",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps3_clips2_256x448x17_t8d291efd/seed=0/train_log.csv",
+   "bytes": 170
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/conf.json",
+   "bytes": 907
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/lora.safetensors.json",
+   "bytes": 1004
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/loss_curve.json",
+   "bytes": 508
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/loss_curve.png",
+   "bytes": 19285
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/resume.pt",
+   "bytes": 289628202,
+   "sha256": "96761dbb7e99170916d34859da8f206b6e85584292ef2827e3c36f1e3a4d1c06",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/base/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_tb4265a5c/seed=0/train_log.csv",
+   "bytes": 3204
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/conf.json",
+   "bytes": 1276
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/lora.safetensors.json",
+   "bytes": 1394
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/loss_curve.json",
+   "bytes": 906
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/loss_curve.png",
+   "bytes": 28221
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/resume.pt",
+   "bytes": 289628650,
+   "sha256": "8cb70c1b73fcb835544b6fd316dbb67cce22665554301e35246720c7a827a99d",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_draft/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_k3_jT8s2_t1418f81c/seed=0/train_log.csv",
+   "bytes": 4531
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/conf.json",
+   "bytes": 1432
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/lora.safetensors.json",
+   "bytes": 1566
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/loss_curve.json",
+   "bytes": 536
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/loss_curve.png",
+   "bytes": 18375
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/resume.pt",
+   "bytes": 289628650,
+   "sha256": "84a90f887002163ef4082a86e6b77dad69c30439ba0c0dcaf34e7aaad4047628",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_t2700dce1/seed=0/train_log.csv",
+   "bytes": 3226
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/conf.json",
+   "bytes": 1444
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/lora.safetensors",
+   "bytes": 96404680
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/lora.safetensors.json",
+   "bytes": 1590
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/loss_curve.json",
+   "bytes": 549
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/loss_curve.png",
+   "bytes": 19452
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/resume.pt",
+   "bytes": 289628650,
+   "sha256": "2fcb6d6985c910a18596c86285b58db7f23e1f73ddd590a8a11d48425db6844b",
+   "sha_from": "computed"
+  },
+  {
+   "path": "lora_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vjs_rw_contrastive/B9/r16_lr1e-4_bs1_steps40_clips8_256x448x17_b1.0_s1_gall_jT8s2_taf6874bb/seed=0/train_log.csv",
+   "bytes": 3218
+  },
+  {
+   "path": "original_ckpt/baselines/videorepa/released/VideoREPA_5B/pytorch_lora_weights.safetensors",
+   "bytes": 264286184,
+   "sha256": "f2d45a9a04c178eb53bae6f0ace42869d69e48e643565fec955125ac51a44127",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/baselines/videorepa/teacher/VideoMAEv2/vit_b_k710_dl_from_giant.pth",
+   "bytes": 173574417,
+   "sha256": "8141a6955e0700d11bf15928fe6d61e5cfe482606fed8cfdddb1b922c0fd88ec",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/config.json",
+   "bytes": 4186
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/merges.txt",
+   "bytes": 524657
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/preprocessor_config.json",
+   "bytes": 316
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/pytorch_model.bin",
+   "bytes": 605247071,
+   "sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/special_tokens_map.json",
+   "bytes": 389
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/tokenizer.json",
+   "bytes": 2224041
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/tokenizer_config.json",
+   "bytes": 592
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32/vocab.json",
+   "bytes": 862328
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/README.md",
+   "bytes": 119
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/config.json",
+   "bytes": 9161
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/generation_config.json",
+   "bytes": 202
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/model-00001-of-00003.safetensors",
+   "bytes": 5362738888,
+   "sha256": "d7d27d49916ae584499d4ca7f09c41212a81099198b144b9576a8a8276cc82e5",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/model-00002-of-00003.safetensors",
+   "bytes": 5352163800,
+   "sha256": "c97f2c9b3b85e72ba4c5bc370b84a5264dac985e8e407a4f097d3f95b49e3c48",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/model-00003-of-00003.safetensors",
+   "bytes": 3590492048,
+   "sha256": "ce7e1be831287dba68a2eeab1c15929c5853515177e06e58e6b4a5e45be40172",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/model.safetensors.index.json",
+   "bytes": 90622
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/preprocessor_config.json",
+   "bytes": 163
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/pytorch_model.bin",
+   "bytes": 14305657064,
+   "sha256": "bdb3adb98355f6824198aa853d175827988a755ce703dc62fe2f61ce190c63ce",
+   "sha_from": "hf_etag",
+   "hf_commit": "2b908dfc044350a1441efc785235c0dc110f14e1"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/safetensors_convert.json",
+   "bytes": 948
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/tokenizer.model",
+   "bytes": 499723
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videocon_physics/tokenizer_config.json",
+   "bytes": 176
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/README.md",
+   "bytes": 268
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/config.json",
+   "bytes": 7036
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/generation_config.json",
+   "bytes": 179
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/model-00001-of-00003.safetensors",
+   "bytes": 5362738888,
+   "sha256": "ffa6a81c0cdb0da29c81feffcaa4d9ed5f21c1f3319db6c19f2f7ffe0b252930",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/model-00002-of-00003.safetensors",
+   "bytes": 5352163800,
+   "sha256": "835759aa5f31666f683b98581e2f01a3ec88d223e124e77ed986d49edffb1b01",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/model-00003-of-00003.safetensors",
+   "bytes": 3590492048,
+   "sha256": "b912673efffd967a6bb03cd400c10c7f42e5d1d5ee98fc2de8e1886164360e08",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/model.safetensors.index.json",
+   "bytes": 90622
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/preprocessor_config.json",
+   "bytes": 163
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/pytorch_model-00001-of-00002.bin",
+   "bytes": 9995752315,
+   "sha256": "466479884912c43c11d06f85fc9cdca9ad5080cb18297fd11fb3fef753037138",
+   "sha_from": "hf_etag",
+   "hf_commit": "ca38370e1dcc79c99c7017dd8755d0a087299afc"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/pytorch_model-00002-of-00002.bin",
+   "bytes": 4309856976,
+   "sha256": "e08ad83c91e5d7978988ab6263c0b294ad04ba2baa564340a3eaede10a11127a",
+   "sha_from": "hf_etag",
+   "hf_commit": "ca38370e1dcc79c99c7017dd8755d0a087299afc"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/pytorch_model.bin.index.json",
+   "bytes": 92527
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/safetensors_convert.json",
+   "bytes": 1000
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/tokenizer.model",
+   "bytes": 499723
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/videophy_2_auto/tokenizer_config.json",
+   "bytes": 176
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/LICENSE",
+   "bytes": 5704
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/README.md",
+   "bytes": 19520
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/README_zh.md",
+   "bytes": 18460
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/configuration.json",
+   "bytes": 56
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/model_index.json",
+   "bytes": 411
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/scheduler/scheduler_config.json",
+   "bytes": 482
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/text_encoder/config.json",
+   "bytes": 809
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/text_encoder/model-00001-of-00002.safetensors",
+   "bytes": 4994582224,
+   "sha256": "9162b8ae9152e7a8e3bbebc535c8692783f50aec8cd3bb8ef6a751c432dd6392",
+   "sha_from": "hf_etag",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/text_encoder/model-00002-of-00002.safetensors",
+   "bytes": 4530066360,
+   "sha256": "d3edef29693d52402b1cc7c362f031e052f2e9482ed0c765c6351950434349b0",
+   "sha_from": "hf_etag",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/text_encoder/model.safetensors.index.json",
+   "bytes": 19885
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/tokenizer/added_tokens.json",
+   "bytes": 2593
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/tokenizer/special_tokens_map.json",
+   "bytes": 2543
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/tokenizer/spiece.model",
+   "bytes": 791656
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/tokenizer/tokenizer_config.json",
+   "bytes": 20617
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/transformer/config.json",
+   "bytes": 757
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/transformer/diffusion_pytorch_model-00001-of-00002.safetensors",
+   "bytes": 9925342208,
+   "sha256": "b7101be7e75631130cdf4a63ad798452bdce29716aaa47829e882dd384c398bf",
+   "sha_from": "hf_etag",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/transformer/diffusion_pytorch_model-00002-of-00002.safetensors",
+   "bytes": 1215340384,
+   "sha256": "ebe6c0e34a52c89f8ea8032a3a8a278a9ff1880dc70e1e6f3b840bcfd0396647",
+   "sha_from": "hf_etag",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/transformer/diffusion_pytorch_model.safetensors.index.json",
+   "bytes": 103074
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/vae/config.json",
+   "bytes": 872
+  },
+  {
+   "path": "original_ckpt/ours/CogVideoX-5b/vae/diffusion_pytorch_model.safetensors",
+   "bytes": 862388596,
+   "sha256": "a410e48d988c8224cef392b68db0654485cfd41f345f4a3a81d3e6b765bb995e",
+   "sha_from": "hf_etag",
+   "hf_commit": "8fc5b281006c82b82d34fd2543d2f0ebb4e7e321"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/.gitattributes",
+   "bytes": 1860
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/README.md",
+   "bytes": 17633
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/model_index.json",
+   "bytes": 499
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/comp_effic.png",
+   "bytes": 202156
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/logo.png",
+   "bytes": 56322
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/moe_2.png",
+   "bytes": 527914
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/moe_arch.png",
+   "bytes": 74900
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/performance.png",
+   "bytes": 306535
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/assets/vae.png",
+   "bytes": 165486
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/examples/i2v_input.JPG",
+   "bytes": 250628
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/scheduler/scheduler_config.json",
+   "bytes": 820
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/text_encoder/config.json",
+   "bytes": 855
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/text_encoder/model-00001-of-00003.safetensors",
+   "bytes": 4935812536,
+   "sha256": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/text_encoder/model-00002-of-00003.safetensors",
+   "bytes": 4983103192,
+   "sha256": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/text_encoder/model-00003-of-00003.safetensors",
+   "bytes": 1442935480,
+   "sha256": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/text_encoder/model.safetensors.index.json",
+   "bytes": 22476
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/tokenizer/special_tokens_map.json",
+   "bytes": 7079
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/tokenizer/spiece.model",
+   "bytes": 4548313
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/tokenizer/tokenizer.json",
+   "bytes": 16837459
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/tokenizer/tokenizer_config.json",
+   "bytes": 61758
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/config.json",
+   "bytes": 495
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model-00001-of-00005.safetensors",
+   "bytes": 4978254344,
+   "sha256": "511bec832a201caa410d09c5ce7dbbf8ad2708c345d82038f684fc74cce982be",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model-00002-of-00005.safetensors",
+   "bytes": 4846784976,
+   "sha256": "7c42724912b1911429125dc50c0e9a49ccbada5a601b657d4ed2e15e7597c193",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model-00003-of-00005.safetensors",
+   "bytes": 4972658392,
+   "sha256": "e9c3d0c76de786566382f8258101fea973ae37681c6e9fe0e5fe1fb93b806424",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model-00004-of-00005.safetensors",
+   "bytes": 4846785080,
+   "sha256": "a331121771790939678db6f585553fd5184609f7d02593c699a4d241b0d834c5",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model-00005-of-00005.safetensors",
+   "bytes": 354751840,
+   "sha256": "78b655685c47efdb2349f36826bb101264e9f212a16325d584aeb5f53c88e719",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/transformer/diffusion_pytorch_model.safetensors.index.json",
+   "bytes": 73297
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vae/config.json",
+   "bytes": 1701
+  },
+  {
+   "path": "original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers/vae/diffusion_pytorch_model.safetensors",
+   "bytes": 2818777808,
+   "sha256": "62cd18f19438e35b32ac63020e2852f566e9b02f46b6cdbd87972a356e3c6f4b",
+   "sha_from": "hf_etag",
+   "hf_commit": "b8fff7315c768468a5333511427288870b2e9635"
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/README.md",
+   "bytes": 3204
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/config.json",
+   "bytes": 785
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/model.safetensors",
+   "bytes": 1303947864,
+   "sha256": "25466aef85727d16546c6cf8c99f12fcfad9cbca8225d45f23685e2e025b786b",
+   "sha_from": "hf_etag",
+   "hf_commit": "b3c1679b7c34d3255ef3547f27c7b226aefab26f"
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/notebook.ipynb",
+   "bytes": 4302
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/notebook_finetuning.ipynb",
+   "bytes": 544786
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/video_preprocessor_config.json",
+   "bytes": 1298
+  },
+  {
+   "path": "original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth",
+   "bytes": 5127726842,
+   "sha256": "5346856ec9df69487fe72a25bf2632aaa8112df33fb67708e3f7374edc1f7012",
+   "sha_from": "hf_etag",
+   "hf_commit": "b3c1679b7c34d3255ef3547f27c7b226aefab26f"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/config.json",
+   "bytes": 4519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/merges.txt",
+   "bytes": 524619
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/model.safetensors",
+   "bytes": 1710540580,
+   "sha256": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/preprocessor_config.json",
+   "bytes": 316
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/special_tokens_map.json",
+   "bytes": 389
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/tokenizer.json",
+   "bytes": 2224003
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/tokenizer_config.json",
+   "bytes": 905
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14/vocab.json",
+   "bytes": 961143
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/version.txt",
+   "bytes": 1
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/version_diffusers_cache.txt",
+   "bytes": 1
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/blobs/5a12290c195e79bc88b103e19547e6a2d07ec1e9",
+   "bytes": 1686
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/blobs/a6344aac8c09253b3b630fb776ae94478aa0275b",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/blobs/df8cdbe9c3c9f65fbba777afc9ee6fbf58e6d68c4aec2827cac8e2a98d0a8446",
+   "bytes": 2820610931,
+   "sha256": "df8cdbe9c3c9f65fbba777afc9ee6fbf58e6d68c4aec2827cac8e2a98d0a8446",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/28349a5c57338d0dca591bb95de533897c2399095c69d61e09604b46f444a4c4",
+   "bytes": 1344951957,
+   "sha256": "28349a5c57338d0dca591bb95de533897c2399095c69d61e09604b46f444a4c4",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/949a6f013d67eb8a5b4b5b46026217b888021b88",
+   "bytes": 466062
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/aebacf092f61a8f7e74aa0112f89a4011222dec3",
+   "bytes": 571
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/be24b235c46198938ac269939f8341ae479f2150dc278a342a3ffddefad35434",
+   "bytes": 1344997306,
+   "sha256": "be24b235c46198938ac269939f8341ae479f2150dc278a342a3ffddefad35434",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb",
+   "bytes": 48
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/blobs/fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+   "bytes": 231508
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/2c19eb6e3b583f52d34b903b5978d3d30b6b7682",
+   "bytes": 2201
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/2fab55b6999fea71ca50abcddb238a31d66f1d03",
+   "bytes": 69580
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/4dab1f6ac3880a9c9da08cf46464664e7e754542",
+   "bytes": 2539
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/7a744e77d64f1de380890659a845bb1e32bd8a37",
+   "bytes": 50781
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/afdf64352fbeda4c604c4c013ecd6f931847a3cb",
+   "bytes": 53032
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/d504e620baa0735c20601aa5e417a84fb69b9472",
+   "bytes": 674
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/d52815623b46b7db1c4b957b5a83a8ad30b0146a",
+   "bytes": 147
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+   "bytes": 791656
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/ef9cfdd4ec403d8455e7a62a2e08afe94b838164",
+   "bytes": 51206
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/blobs/fc669fbad1a6a82119ca3e1fa75db33ee22ca47d",
+   "bytes": 2424064
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/051261b5a784a2e7e5f93de1f86d170d69a9efd9",
+   "bytes": 368
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/1e5036bed065526c3c212dfbe288752391797c4bb1a284aa18c9a0b23fcaf8ec",
+   "bytes": 798330
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/6555f2261d409dea394d6b6973129a53b8725803",
+   "bytes": 409
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/6d6fd0bd6cc263099dc98e4fa383f90c9baa3521",
+   "bytes": 2399357
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/70741c5c1f6d21423ebf51ee77ef2fce868c33f2",
+   "bytes": 711
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/a513b447f6b05f640f9980d25f4d8a5cff6cd25d",
+   "bytes": 576
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/blobs/ea2abad2b7f8a9c1aa5e49a244d5d57ffa71c56f720c94bc5d240ef4d6e1d94a",
+   "bytes": 3511950624,
+   "sha256": "ea2abad2b7f8a9c1aa5e49a244d5d57ffa71c56f720c94bc5d240ef4d6e1d94a",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/README.md",
+   "bytes": 2855
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/added_tokens.json",
+   "bytes": 80
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/config.json",
+   "bytes": 1947
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/generation_config.json",
+   "bytes": 294
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/merges.txt",
+   "bytes": 1671853
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/model-00001-of-00004.safetensors",
+   "bytes": 4988490704,
+   "sha256": "765cfa0a75757d831ac483eb1d6f743fb2b783e6872694452cf642fd2dbc50e3",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/model-00002-of-00004.safetensors",
+   "bytes": 4981244328,
+   "sha256": "8445328f2ac6e2cce785f7f6797ec80b110dd29f2b679e24022a1ab22a96d782",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/model-00003-of-00004.safetensors",
+   "bytes": 4998695864,
+   "sha256": "9c3ba292b1c52731eefe6827199d79df025c93bc222fd41b906b915d04b738d2",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/model-00004-of-00004.safetensors",
+   "bytes": 1312841000,
+   "sha256": "1c81837251a1a241118452cff64e73421fc0355481212c69dc5226422cf89ede",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/model.safetensors.index.json",
+   "bytes": 84776
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/special_tokens_map.json",
+   "bytes": 253
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/tokenizer.json",
+   "bytes": 7028015
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/tokenizer_config.json",
+   "bytes": 1326
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/trainer_state.json",
+   "bytes": 2019694
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/training_args.bin",
+   "bytes": 7800
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo/snapshots/c28ef5b8b62a06292f1c7d94ee009fcf50fdf6a9/vocab.json",
+   "bytes": 2776833
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/.gitattributes",
+   "bytes": 1229
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/README.md",
+   "bytes": 7947
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/config.json",
+   "bytes": 4519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/flax_model.msgpack",
+   "bytes": 1710486359,
+   "sha256": "156f677ed4495acd1ec7197249c091b85c240267c82f2f7f2e4eae4177931fed",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/merges.txt",
+   "bytes": 524619
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/model.safetensors",
+   "bytes": 1710540580,
+   "sha256": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/preprocessor_config.json",
+   "bytes": 316
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/pytorch_model.bin",
+   "bytes": 1710671599,
+   "sha256": "f1a17cdbe0f36fec524f5cafb1c261ea3bbbc13e346e0f74fc9eb0460dedd0d3",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/special_tokens_map.json",
+   "bytes": 389
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/tf_model.h5",
+   "bytes": 1711114176,
+   "sha256": "7f154e925c18270d662d28f6261523c2ff6e80f1f05292cb034db41d5951c7a4",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/tokenizer.json",
+   "bytes": 2224003
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/tokenizer_config.json",
+   "bytes": 905
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41/vocab.json",
+   "bytes": 961143
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/182766ce89b439768edadda342519f33802f5364",
+   "bytes": 862328
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/24feaf785502565f990d348aafa501c254710ed8",
+   "bytes": 844
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/564c0ebd5ce29c4ee4864004aee693deadd3128c",
+   "bytes": 2224041
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/9bfb42aa97dcd61e89f279ccaee988bccb4fabae",
+   "bytes": 389
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/a4604d0a1564fa0c45a6ff087bada5066a6335ea",
+   "bytes": 316
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/bbfec752c9a675946c6dce106def6f35c882dcc2",
+   "bytes": 524657
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/c6032c2e0caae3dc2d4fba35535fa6307dbb49df59c7e182b1bc4b3329b81801",
+   "bytes": 1711974081,
+   "sha256": "c6032c2e0caae3dc2d4fba35535fa6307dbb49df59c7e182b1bc4b3329b81801",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/blobs/e9c5a5dc325b017eda0b6e802f79283a1f68bf27",
+   "bytes": 4757
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/refs/main",
+   "bytes": 40
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/README.md",
+   "bytes": 801
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/config.json",
+   "bytes": 1203
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/generation_config.json",
+   "bytes": 142
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/pytorch_model-00001-of-00003.bin",
+   "bytes": 9960931443,
+   "sha256": "ca26d90c9e8e071d0bc31b570aef68306d0be1db4330471d10a117061a15a991",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/pytorch_model-00002-of-00003.bin",
+   "bytes": 9999791010,
+   "sha256": "12acb5074c883dcab3e166d86d20130615ff83b0d26736ee046f4184202ebd3b",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/pytorch_model-00003-of-00003.bin",
+   "bytes": 2959260407,
+   "sha256": "e14a3254bf04f32056759bdc60c64736e7638f31b43957586ff2442ff393890a",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/pytorch_model.bin.index.json",
+   "bytes": 97613
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/special_tokens_map.json",
+   "bytes": 2201
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/spiece.model",
+   "bytes": 791656
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/tokenizer.json",
+   "bytes": 2422164
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/tokenizer_config.json",
+   "bytes": 2407
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/trainer_state.json",
+   "bytes": 4375698
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl/snapshots/89bad6fffe1126b24d4360c1e1f69145eb6103aa/training_args.bin",
+   "bytes": 6075
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/SOURCE.json",
+   "bytes": 236
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/physvid.pt",
+   "bytes": 21470896352,
+   "sha256": "b18a5f4b907f858f4642cd0c1d974f5142e7170d51a0bbd1077d68f62182d2c3",
+   "sha_from": "hf_etag",
+   "hf_commit": "4a48e99d80f8a0a8eb8b117f48d10e7af47851f5"
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/.gitattributes",
+   "bytes": 1519
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/README.md",
+   "bytes": 5972
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/SOURCE.json",
+   "bytes": 131
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/added_tokens.json",
+   "bytes": 684
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/chat_template.json",
+   "bytes": 2141
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/config.json",
+   "bytes": 1224
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/configuration_videollama3.py",
+   "bytes": 2477
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/configuration_videollama3_encoder.py",
+   "bytes": 1755
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/generation_config.json",
+   "bytes": 243
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/image_processing_videollama3.py",
+   "bytes": 21942
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/merges.txt",
+   "bytes": 1671853
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/model-00001-of-00004.safetensors",
+   "bytes": 4877660776,
+   "sha256": "cf34749d69dab7940984ef88be8a33e161e467809c0aacf8825ac7de0a841cf6",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/model-00002-of-00004.safetensors",
+   "bytes": 4932751008,
+   "sha256": "0ff2ad8aea2d46c9a2f215a781975144a09de6c1d9a8225d71da130913c34f4a",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/model-00003-of-00004.safetensors",
+   "bytes": 4992883728,
+   "sha256": "bd3e1c5410fb5b59e26fab11ea36d594a8ff0e11ff9fa56853c8f50a9ec3f61f",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/model-00004-of-00004.safetensors",
+   "bytes": 1286291720,
+   "sha256": "47e9f7d43163f99f20820ae8f6a95c8440cc66d195b75aa6a662372cacfc9bfb",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/model.safetensors.index.json",
+   "bytes": 72224
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/modeling_videollama3.py",
+   "bytes": 17780
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/modeling_videollama3_encoder.py",
+   "bytes": 21833
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/preprocessor_config.json",
+   "bytes": 596
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/processing_videollama3.py",
+   "bytes": 39086
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/processor_config.json",
+   "bytes": 229
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/special_tokens_map.json",
+   "bytes": 613
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/tokenizer_config.json",
+   "bytes": 7501
+  },
+  {
+   "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/vocab.json",
+   "bytes": 3383407
+  }
+ ],
+ "symlinks": [
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/snapshots/4362e1f88a992e7edbfd7696f7f78b7f79426dfd/.gitattributes",
+   "to": "../../blobs/a6344aac8c09253b3b630fb776ae94478aa0275b",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/snapshots/4362e1f88a992e7edbfd7696f7f78b7f79426dfd/InternVideo2-stage2_1b-224p-f4.pt",
+   "to": "../../blobs/df8cdbe9c3c9f65fbba777afc9ee6fbf58e6d68c4aec2827cac8e2a98d0a8446",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4/snapshots/4362e1f88a992e7edbfd7696f7f78b7f79426dfd/README.md",
+   "to": "../../blobs/5a12290c195e79bc88b103e19547e6a2d07ec1e9",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/config.json",
+   "to": "../../blobs/aebacf092f61a8f7e74aa0112f89a4011222dec3",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/model.safetensors",
+   "to": "../../blobs/28349a5c57338d0dca591bb95de533897c2399095c69d61e09604b46f444a4c4",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/pytorch_model.bin",
+   "to": "../../blobs/be24b235c46198938ac269939f8341ae479f2150dc278a342a3ffddefad35434",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/tokenizer.json",
+   "to": "../../blobs/949a6f013d67eb8a5b4b5b46026217b888021b88",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/tokenizer_config.json",
+   "to": "../../blobs/e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased/snapshots/6da4b6a26a1877e173fca3225479512db81a5e5b/vocab.txt",
+   "to": "../../blobs/fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/config.json",
+   "to": "../../blobs/d504e620baa0735c20601aa5e417a84fb69b9472",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/flax_model.msgpack.index.json",
+   "to": "../../blobs/ef9cfdd4ec403d8455e7a62a2e08afe94b838164",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/generation_config.json",
+   "to": "../../blobs/d52815623b46b7db1c4b957b5a83a8ad30b0146a",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/model.safetensors.index.json",
+   "to": "../../blobs/afdf64352fbeda4c604c4c013ecd6f931847a3cb",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/pytorch_model.bin.index.json",
+   "to": "../../blobs/7a744e77d64f1de380890659a845bb1e32bd8a37",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/special_tokens_map.json",
+   "to": "../../blobs/2c19eb6e3b583f52d34b903b5978d3d30b6b7682",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/spiece.model",
+   "to": "../../blobs/d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/tf_model.h5.index.json",
+   "to": "../../blobs/2fab55b6999fea71ca50abcddb238a31d66f1d03",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/tokenizer.json",
+   "to": "../../blobs/fc669fbad1a6a82119ca3e1fa75db33ee22ca47d",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl/snapshots/ae7c9136adc7555eeccc78cdd960dfd60fb346ce/tokenizer_config.json",
+   "to": "../../blobs/4dab1f6ac3880a9c9da08cf46464664e7e754542",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/config.json",
+   "to": "../../blobs/a513b447f6b05f640f9980d25f4d8a5cff6cd25d",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/model.safetensors",
+   "to": "../../blobs/ea2abad2b7f8a9c1aa5e49a244d5d57ffa71c56f720c94bc5d240ef4d6e1d94a",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/preprocessor_config.json",
+   "to": "../../blobs/051261b5a784a2e7e5f93de1f86d170d69a9efd9",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/special_tokens_map.json",
+   "to": "../../blobs/6555f2261d409dea394d6b6973129a53b8725803",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/spiece.model",
+   "to": "../../blobs/1e5036bed065526c3c212dfbe288752391797c4bb1a284aa18c9a0b23fcaf8ec",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/tokenizer.json",
+   "to": "../../blobs/6d6fd0bd6cc263099dc98e4fa383f90c9baa3521",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384/snapshots/9fdffc58afc957d1a03a25b10dba0329ab15c2a3/tokenizer_config.json",
+   "to": "../../blobs/70741c5c1f6d21423ebf51ee77ef2fce868c33f2",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/config.json",
+   "to": "../../blobs/e9c5a5dc325b017eda0b6e802f79283a1f68bf27",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/merges.txt",
+   "to": "../../blobs/bbfec752c9a675946c6dce106def6f35c882dcc2",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/preprocessor_config.json",
+   "to": "../../blobs/a4604d0a1564fa0c45a6ff087bada5066a6335ea",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/pytorch_model.bin",
+   "to": "../../blobs/c6032c2e0caae3dc2d4fba35535fa6307dbb49df59c7e182b1bc4b3329b81801",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/special_tokens_map.json",
+   "to": "../../blobs/9bfb42aa97dcd61e89f279ccaee988bccb4fabae",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/tokenizer.json",
+   "to": "../../blobs/564c0ebd5ce29c4ee4864004aee693deadd3128c",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/tokenizer_config.json",
+   "to": "../../blobs/24feaf785502565f990d348aafa501c254710ed8",
+   "ok": true
+  },
+  {
+   "path": "original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336/snapshots/ce19dc912ca5cd21c8a653c79e251e808ccabcd1/vocab.json",
+   "to": "../../blobs/182766ce89b439768edadda342519f33802f5364",
+   "ok": true
+  }
+ ],
+ "added": {
+  "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14": "2026-11-18 12:34:16",
+  "original_ckpt/evaluator/phyeval/phygenbench/hf_hub": "2026-11-18 13:22:40",
+  "original_ckpt/baselines/physvid/released": "2026-11-18 16:32:21"
+ }
+}

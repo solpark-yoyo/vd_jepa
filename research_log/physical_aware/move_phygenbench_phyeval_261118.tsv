@@ -1,0 +1,9 @@
+2026-11-18 15:45:01	mv ckpt/original_ckpt/evaluator/phygenbench → ckpt/original_ckpt/evaluator/phyeval/phygenbench
+2026-11-18 15:45:02	symlink models--bert-large-uncased → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--bert-large-uncased
+2026-11-18 15:45:02	symlink models--google--flan-t5-xxl → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--flan-t5-xxl
+2026-11-18 15:45:02	symlink models--google--siglip-so400m-patch14-384 → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--google--siglip-so400m-patch14-384
+2026-11-18 15:45:02	symlink models--lmms-lab--llava-next-interleave-qwen-7b-dpo → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--lmms-lab--llava-next-interleave-qwen-7b-dpo
+2026-11-18 15:45:02	symlink models--openai--clip-vit-large-patch14 → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14
+2026-11-18 15:45:02	symlink models--openai--clip-vit-large-patch14-336 → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--openai--clip-vit-large-patch14-336
+2026-11-18 15:45:02	symlink models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4 → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--OpenGVLab--InternVideo2-Stage2_1B-224p-f4
+2026-11-18 15:45:02	symlink models--zhiqiulin--clip-flant5-xxl → ckpt/original_ckpt/evaluator/phyeval/phygenbench/hf_hub/models--zhiqiulin--clip-flant5-xxl

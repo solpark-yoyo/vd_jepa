@@ -1,0 +1,13 @@
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:63`, `shells/others/physical_aware/B14.sh:151`: 자동 설정의 `batch_size=4`는 `lambda_mode=sched`와 충돌하여 `MotionLoss` 초기화에서 종료됩니다. **수정:** sample별 λ를 적용하는 batch 4 학습을 지원하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:32`, `shells/others/physical_aware/B9.sh:77`: RW 캐시에 원본 영상 지문이 없어 같은 경로의 mp4를 교체하고 재실행하면 이전 VJS로 가중치·negative split을 계산합니다. **수정:** 영상 내용 지문을 캐시 키에 포함하고 변경 시 재측정하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:47`, `shells/others/physical_aware/cog_method.sh:75`: 학습 CSV를 바꾸면 LoRA 경로만 달라지고 method 폴더는 같아서 기존 학습 로그·설정을 덮어쓴 뒤 생성 조건 검사에서 멈춥니다. **수정:** 학습 전에 입력 지문을 비교하여 거부하거나 결과 폴더를 분리하세요.
+- **MAJOR** — `shells/others/physical_aware/cog_method.sh:21`: offline `SMOKE=1` 또는 `NFE!=50`에서 생성 폴더에는 `_s<NFE>`가 없지만 후속 벤치마크는 이 접미사가 있는 폴더를 찾아 평가가 실패합니다. **수정:** 생성·벤치마크·표에서 동일한 `SETTING` 조립 규칙을 사용하세요.
+- **MAJOR** — `shells/offline/main_results/physical_aware/run_main_wan21.sh:19`, `shells/offline/main_results/physical_aware/run_all_cogvideox.sh:19`: `ONLY=baseline`이어도 OpenVid 목록·latent·VJS를 모두 준비하여 불필요한 학습 데이터·모델 의존성 때문에 실행이 막힙니다. **수정:** 선택한 method에 필요한 준비 단계만 실행하세요.
+- **MAJOR** — `shells/others/physical_aware/B9.sh:51`, `shells/others/physical_aware/B14.sh:42`: 직접 실행이나 `TRAIN_SCALE=fixed`에서 latent·manifest를 `datasets/physical_aware/aux_latents/`에 기록합니다. **수정:** 기본 출력과 소비 경로를 `wd_data`의 `workdir/` 내부로 통일하세요.
+- **MINOR** — `shells/others/physical_aware/_train_scale.sh:21`: `CLIPS=50 NEG=0.14 BATCH=4 NNEG=1`에서 부동소수점 올림 차이로 shell은 14 step, trainer는 15 step을 계산합니다. **수정:** trainer의 `n_neg_of`와 동일한 계산을 재사용하세요.
+- **MINOR** — `utils_local/check/count_openvid.py:22`: 서로 다른 폴더에 같은 basename이 있으면 탐색 순서에 따라 파일 하나를 조용히 선택하여 같은 seed에서도 학습 입력이 달라집니다. **수정:** basename 충돌을 검출하고 서로 다른 파일이면 오류로 처리하세요.
+- **MINOR** — `shells/others/physical_aware/_rw_shards.sh:6`, `shells/others/physical_aware/_train_scale.sh:37`: PID 순서대로 `wait`하여 뒤쪽 shard가 실패해도 앞쪽 작업이 끝날 때까지 나머지를 중단하지 않습니다. **수정:** `wait -n`으로 실패를 즉시 감지하고 살아 있는 작업을 종료·회수하세요.
+- **MINOR** — `shells/others/physical_aware/B9.sh:225`: `--log_dir`가 없어 학습 로그·loss 곡선을 `ckpt/lora_ckpt/`에 생성하며, 나중에 복사해도 원본은 남습니다. **수정:** `--log_dir "${TR}"`를 전달하고 plotting·중단 확인도 해당 경로를 사용하세요.
+- **MINOR** — `shells/others/physical_aware/_gpu_pool.sh:13`, `shells/others/physical_aware/cog_method.sh:35`: FIFO·상태 파일과 기본 GPU lock을 `${HOME}/tmp`에 생성합니다. **수정:** 임시 작업공간과 lock 기본 경로를 `workdir/` 아래로 옮기세요.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 5 MINOR)

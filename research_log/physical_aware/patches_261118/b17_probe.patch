@@ -1,0 +1,181 @@
+--- a/utils_local/physical_aware/b17_probe.py	2026-11-18 05:19:23.553957976 +0900
++++ b/utils_local/physical_aware/b17_probe.py	2026-11-18 13:20:28.604577438 +0900
+@@ -10,7 +10,8 @@
+     세 가지 (pgml_loss · pgml_trans_loss · ours_trans_loss) 를 모든 model 에서 잼 (표에는 motion arm 의 자기 항만).
+   before = 같은 transformer 에 LoRA 를 넣고 up = 0 (출력 = 바탕 모델과 같음), after = 그 LoRA 가중치를 불러 넣음 (rank 16, scale 1 = 학습과 같음).
+ 
+-  python -m utils_local.physical_aware.b17_probe discover --lora_root ckpt/lora_ckpt --b14_record <B14/record> --data <latent 폴더> --out <record/models.csv>
++  python -m utils_local.physical_aware.b17_probe discover --lora_root ckpt/lora_ckpt --b14_record <B14/record 또는 glob;glob…> --data <latent 폴더> --out <record/models.csv>
++    (2026-11-18 workdir 규칙: --b14_record "workdir/<ckpt>/pgml/**/train_settings.txt;…/pgml_trans/**/…;…/lpmc_trans/**/…")
+   python -m utils_local.physical_aware.b17_probe probe --models <models.csv> --ckpt <Wan> --data <latent 폴더> --rows <record/rows> --batch_size 8
+     (--status_only 1: GPU 를 쓰지 않고 설정 확인·남은 unit 만 → exit 0 다 끝남, 10 남음; shell 이 GPU 대기 전에 부름)
+   python -m utils_local.physical_aware.b17_probe report --models <models.csv> --rows <record/rows> --out <eval/B17_probe>  (→ .csv .md _table.json _per_sigma.csv)
+@@ -146,9 +147,21 @@
+     return json.loads(json.dumps(TR.path_id(ckpt, CKPT_SUBS)))
+ 
+ 
++def _target_mismatch(c, stems):
++    """LoRA 학습 conf 가 probe 대상 조건 (학습 clip = probe clip, rank 16, 40 step) 과 다른 이유 목록 (같으면 빈 목록)."""
++    c_st = c.get("data", "").split(":", 1)[-1].split(",")
++    why = []
++    if c_st != stems:
++        why.append(f"학습 clip {c_st} ≠ probe clip {stems}")
++    if c.get("rank") != 16 or c.get("steps") != 40:
++        why.append(f"rank {c.get('rank')} steps {c.get('steps')} (16·40 이 아님)")
++    return why
++
++
+ def discover(lora_root, b14_record, data, n_clips, base_model=BASE_MODEL, b9_glob="*steps40_clips8*", ckpt=None, require=REQUIRE):
+     """→ (models, excluded). models[0] = before. B9: ours/<바탕>/*/B9/<b9_glob>/seed=0, baselines/videorepa/<바탕>/B9/<b9_glob>/seed=0.
+-    B14: <b14_record>/*/train_settings.txt 의 lora_dir, (loss, lr, λ0) 마다 conf.json 이 가장 늦은 것 (= 마지막 code 판; 옛 판은 excluded).
++    B14: <b14_record>/*/train_settings.txt (또는 b14_record 가 glob 꼴이면 그 glob; ';' 로 여럿) 의 lora_dir. 먼저 probe 대상 조건 (학습 clip = probe clip, rank 16, 40 step) 만 남기고 (나머지는 excluded),
++    전체 학습 설정 (train_settings 의 lora_dir·motion_src 뺀 모든 값) 마다 conf.json 이 가장 늦은 것 (= 마지막 code 판; 옛 판은 excluded).
+     각 LoRA 의 학습 conf 가 지금 probe 입력과 같은지 확인 (다르면 멈춤): ident.data.hash = 지금 latent 폴더로 다시 계산한 값,
+     ident.ckpt = 지금 ckpt 의 path_id (ckpt 를 주면), shift = 지금 ckpt flow_shift. require 의 loss 가 하나라도 없으면 멈춤."""
+     man = json.load(open(os.path.join(data, "manifest.json")))
+@@ -159,20 +172,31 @@
+     for p in sorted(glob.glob(os.path.join(lora_root, "ours", base_model, "*", "B9", b9_glob, "seed=0", "lora.safetensors"))
+                     + glob.glob(os.path.join(lora_root, "baselines", "videorepa", base_model, "B9", b9_glob, "seed=0", "lora.safetensors"))):
+         cands.append(("B9", p))
+-    b14 = {}
+-    for ts in sorted(glob.glob(os.path.join(b14_record, "*", "train_settings.txt"))):
++    b14, b14_off = {}, []
++    # b14_record: 옛 꼴 = B14/record 폴더 (<b14_record>/*/train_settings.txt), 새 꼴 (2026-11-18 workdir 규칙) = glob 꼴 (';' 로 여럿, '**' 재귀;
++    #   예 workdir/<ckpt>/pgml/**/train_settings.txt). glob 문자 (*?[) 가 있으면 새 꼴.
++    if any(ch in b14_record for ch in "*?["):
++        tss = sorted({t for pat in b14_record.split(";") if pat for t in glob.glob(pat, recursive=True)})
++    else:
++        tss = sorted(glob.glob(os.path.join(b14_record, "*", "train_settings.txt")))
++    for ts in tss:
+         kv = dict(l.split("=", 1) for l in open(ts).read().splitlines() if "=" in l)
+         ld = kv.get("lora_dir", "")
+         p = os.path.join(ld, "lora.safetensors")
+         if not (ld and os.path.isfile(p) and os.path.isfile(p + ".json")):
+             continue
+-        g = (kv.get("loss"), kv.get("lr"), kv.get("lambda0"), kv.get("lambda_mode"))
++        c = json.load(open(p + ".json")).get("conf") or json.load(open(os.path.join(ld, "conf.json")))
++        why = _target_mismatch(c, stems)
++        if why:                                                 # 다른 조건 (예 80 step) 의 더 늦은 판이 대상 조건의 판을 밀어내지 않게, 판 고르기 전에 뺌
++            b14_off.append({"lora": p, "why": "; ".join(why)}); continue
++        g = tuple(sorted([(k, v) for k, v in kv.items() if k not in ("lora_dir", "motion_src")] + [("seed", str(c.get("seed")))]))   # train_settings 에 seed 가 없어 conf 로 (seed 끼리 밀어내지 않게)
+         b14.setdefault(g, []).append((os.path.getmtime(os.path.join(ld, "conf.json")), p, kv.get("motion_src", "")))
+-    excluded = []
++    excluded = list(b14_off)
+     for g, xs in sorted(b14.items()):
+         xs.sort()
+         cands.append(("B14", xs[-1][1]))
+-        excluded += [{"lora": p, "why": f"B14 같은 설정 {g} 의 옛 code 판 (motion_src {ms}); 가장 늦은 {xs[-1][1]} 을 씀"} for _, p, ms in xs[:-1]]
++        name = {k: v for k, v in g if k in ("loss", "lr", "lambda0", "lambda_mode", "seed")}
++        excluded += [{"lora": p, "why": f"B14 같은 설정 {name} 의 옛 code 판 (motion_src {ms}); 가장 늦은 {xs[-1][1]} 을 씀"} for _, p, ms in xs[:-1]]
+     models = [{"key": "before", "loss": "before", "label": LABELS["before"], "setting": "-", "source": "-", "lora": "", "conf": ""}]
+     want_dh = train_data_hash(data)
+     want_ck = ckpt_ident(ckpt) if ckpt else None
+@@ -185,12 +209,7 @@
+         if not os.path.isfile(p + ".json"):
+             excluded.append({"lora": p, "why": "lora.safetensors.json 없음 (끝나지 않음)"}); continue
+         c = json.load(open(p + ".json")).get("conf") or json.load(open(os.path.join(d, "conf.json")))
+-        c_st = c.get("data", "").split(":", 1)[-1].split(",")
+-        why = []
+-        if c_st != stems:
+-            why.append(f"학습 clip {c_st} ≠ probe clip {stems}")
+-        if c.get("rank") != 16 or c.get("steps") != 40:
+-            why.append(f"rank {c.get('rank')} steps {c.get('steps')} (16·40 이 아님)")
++        why = _target_mismatch(c, stems)
+         if why:
+             excluded.append({"lora": p, "why": "; ".join(why)}); continue
+         idt = c.get("ident") or {}
+@@ -202,7 +221,8 @@
+             bad.append(f"{p}: 학습 shift {c.get('shift')} ≠ {want_shift}")
+         loss = "videorepa" if c["loss"] == "repa" else c["loss"]
+         hp = os.path.basename(os.path.dirname(d))
+-        models.append({"key": f"{loss}_t{_hp_tag(hp)}", "loss": loss, "label": LABELS.get(loss, loss), "setting": _setting(c),
++        sd = c.get("seed")
++        models.append({"key": f"{loss}_t{_hp_tag(hp)}" + (f"_s{sd}" if sd not in (None, 0) else ""), "loss": loss, "label": LABELS.get(loss, loss), "setting": _setting(c),
+                        "source": src, "lora": os.path.abspath(p), "conf": os.path.abspath(os.path.join(d, "conf.json"))})
+     if bad:
+         raise SystemExit("[b17] LoRA 학습 입력이 지금 probe 입력과 다름 (섞지 않음):\n  " + "\n  ".join(bad))
+@@ -499,7 +519,7 @@
+     ap = argparse.ArgumentParser()
+     sp = ap.add_subparsers(dest="cmd", required=True)
+     d = sp.add_parser("discover")
+-    d.add_argument("--lora_root", required=True); d.add_argument("--b14_record", required=True); d.add_argument("--data", required=True)
++    d.add_argument("--lora_root", required=True); d.add_argument("--b14_record", required=True, help="B14/record 폴더 또는 train_settings.txt glob (; 로 여럿, ** 재귀)"); d.add_argument("--data", required=True)
+     d.add_argument("--n_clips", type=int, default=8); d.add_argument("--out", required=True); d.add_argument("--b9_glob", default="*steps40_clips8*")
+     d.add_argument("--ckpt", default="", help="주면 각 LoRA 학습 conf 의 ident.ckpt·shift 가 이 ckpt 와 같은지 확인")
+     d.add_argument("--require", default=",".join(REQUIRE), help="없으면 멈출 loss (쉼표)")
+--- a/utils_local/check/tests/physical_aware/test_b17_probe.py	2026-11-18 05:14:10.793507039 +0900
++++ b/utils_local/check/tests/physical_aware/test_b17_probe.py	2026-11-18 13:20:28.604577438 +0900
+@@ -222,3 +222,73 @@
+         P.discover(str(root), str(rec), data, 2, require=())             # 학습 latent ≠ 지금 latent
+     with pytest.raises(SystemExit):
+         P.discover(str(root), str(rec), data, 4)                           # manifest clip 3 개 < 4
++
++
++def test_discover_glob_new_layout(env, tmp_path):
++    """2026-11-18 workdir 규칙: B14 train_settings.txt 가 workdir/<ckpt>/<method>/<k=v>/…/record/train/ (옛 code 판은 그 아래 다른 곳) → glob 꼴."""
++    tmp, data, ck = env
++    root = tmp / "lc"
++    h = P.train_data_hash(data)
++    d0 = root / "ours" / P.BASE_MODEL / "base" / "B9" / "r16_steps40_clips8_x_t11111111" / "seed=0"; d0.mkdir(parents=True)
++    (d0 / "lora.safetensors").write_bytes(b"x")
++    c = {"loss": "base", "rank": 16, "steps": 40, "lr": 1e-4, "data": "d:c0,c1", "ident": {"data": {"hash": h}}}
++    json.dump({"conf": c}, open(d0 / "lora.safetensors.json", "w")); json.dump(c, open(d0 / "conf.json", "w"))
++    md = tmp / "workdir" / P.BASE_MODEL / "pgml" / "res=256x448x17" / "clips=8" / "steps=40" / "lr=1e-4" / "rank=16" / "lam=0.1" / "batch=1" / "seed=0"
++    for i, (t, sub) in enumerate((("aaaaaaaa", "record/superseded/old"), ("bbbbbbbb", "record/train"))):
++        d = root / "ours" / P.BASE_MODEL / "pgml_loss" / "B14" / f"r16_t{t}" / "seed=0"; d.mkdir(parents=True)
++        (d / "lora.safetensors").write_bytes(b"x")
++        c = {"loss": "pgml_loss", "rank": 16, "steps": 40, "lr": 1e-4, "lambda0": 0.1, "lambda_mode": "sched", "data": "d:c0,c1",
++             "ident": {"data": {"hash": h}}}
++        json.dump({"conf": c}, open(d / "lora.safetensors.json", "w")); json.dump(c, open(d / "conf.json", "w"))
++        os.utime(d / "conf.json", (1000 + i, 1000 + i))
++        r = md / sub; r.mkdir(parents=True)
++        (r / "train_settings.txt").write_text(f"loss=pgml_loss\nlr=1e-4\nlambda_mode=sched\nlambda0=0.1\nmotion_src={t}\nlora_dir={d}\n")
++    pat = ";".join(str(tmp / "workdir" / P.BASE_MODEL / m / "**" / "train_settings.txt") for m in ("pgml", "pgml_trans", "lpmc_trans"))
++    models, excl, _ = P.discover(str(root), pat, data, 2, require=("base", "pgml_loss"))
++    assert [m["key"] for m in models] == ["before", "base_t11111111", "pgml_loss_tbbbbbbbb"]
++    assert len(excl) == 1 and "aaaaaaaa" in excl[0]["lora"]
++
++
++def test_discover_newer_other_condition_does_not_displace_target(env, tmp_path):
++    """같은 (loss, lr, λ) 의 더 늦은 80 step 판이 있어도 40 step 판을 고름; 40 step 안에서는 전체 학습 설정마다 마지막 code 판."""
++    tmp, data, ck = env
++    root = tmp / "lc"; rec = tmp / "wd"
++    h = P.train_data_hash(data)
++    d0 = root / "ours" / P.BASE_MODEL / "base" / "B9" / "r16_steps40_clips8_x_t11111111" / "seed=0"; d0.mkdir(parents=True)
++    (d0 / "lora.safetensors").write_bytes(b"x")
++    c0 = {"loss": "base", "rank": 16, "steps": 40, "lr": 1e-4, "data": "d:c0,c1", "ident": {"data": {"hash": h}}}
++    json.dump({"conf": c0}, open(d0 / "lora.safetensors.json", "w")); json.dump(c0, open(d0 / "conf.json", "w"))
++    for i, (t, steps, batch) in enumerate((("aaaaaaaa", 40, 1), ("bbbbbbbb", 40, 1), ("cccccccc", 40, 2), ("dddddddd", 80, 1))):
++        d = root / "ours" / P.BASE_MODEL / "pgml_loss" / "B14" / f"r16_t{t}" / "seed=0"; d.mkdir(parents=True)
++        (d / "lora.safetensors").write_bytes(b"x")
++        c = {"loss": "pgml_loss", "rank": 16, "steps": steps, "lr": 1e-4, "lambda0": 0.1, "lambda_mode": "sched", "data": "d:c0,c1", "ident": {"data": {"hash": h}}}
++        json.dump({"conf": c}, open(d / "lora.safetensors.json", "w")); json.dump(c, open(d / "conf.json", "w"))
++        os.utime(d / "conf.json", (1000 + i, 1000 + i))
++        r = rec / f"steps={steps}" / f"batch={batch}" / t; r.mkdir(parents=True)
++        (r / "train_settings.txt").write_text(f"loss=pgml_loss\nsteps={steps}\nbatch={batch}\nlr=1e-4\nlambda_mode=sched\nlambda0=0.1\nmotion_src={t}\nlora_dir={d}\n")
++    models, excl, _ = P.discover(str(root), str(rec / "**" / "train_settings.txt"), data, 2, require=("base", "pgml_loss"))
++    assert sorted(m["key"] for m in models if m["loss"] == "pgml_loss") == ["pgml_loss_tbbbbbbbb", "pgml_loss_tcccccccc"]
++    why = {e["lora"].split("/")[-3]: e["why"] for e in excl}
++    assert set(why) == {"r16_taaaaaaaa", "r16_tdddddddd"} and "옛 code 판" in why["r16_taaaaaaaa"] and "steps 80" in why["r16_tdddddddd"]
++
++
++def test_discover_keeps_each_training_seed(env, tmp_path):
++    """같은 설정의 더 늦은 seed=1 판이 seed=0 판을 밀어내지 않음 (seed 는 train_settings 에 없고 conf 에 있음); model key 도 따로."""
++    tmp, data, ck = env
++    root = tmp / "lc"; rec = tmp / "wd"
++    h = P.train_data_hash(data)
++    d0 = root / "ours" / P.BASE_MODEL / "base" / "B9" / "r16_steps40_clips8_x_t11111111" / "seed=0"; d0.mkdir(parents=True)
++    (d0 / "lora.safetensors").write_bytes(b"x")
++    c0 = {"loss": "base", "rank": 16, "steps": 40, "lr": 1e-4, "data": "d:c0,c1", "ident": {"data": {"hash": h}}}
++    json.dump({"conf": c0}, open(d0 / "lora.safetensors.json", "w")); json.dump(c0, open(d0 / "conf.json", "w"))
++    for sd in (0, 1):
++        d = root / "ours" / P.BASE_MODEL / "pgml_loss" / "B14" / "r16_taaaaaaaa" / f"seed={sd}"; d.mkdir(parents=True)
++        (d / "lora.safetensors").write_bytes(b"x")
++        c = {"loss": "pgml_loss", "rank": 16, "steps": 40, "lr": 1e-4, "lambda0": 0.1, "lambda_mode": "sched", "seed": sd, "data": "d:c0,c1", "ident": {"data": {"hash": h}}}
++        json.dump({"conf": c}, open(d / "lora.safetensors.json", "w")); json.dump(c, open(d / "conf.json", "w"))
++        os.utime(d / "conf.json", (1000 + sd, 1000 + sd))
++        r = rec / f"seed={sd}"; r.mkdir(parents=True)
++        (r / "train_settings.txt").write_text(f"loss=pgml_loss\nsteps=40\nlr=1e-4\nlambda_mode=sched\nlambda0=0.1\nmotion_src=m\nlora_dir={d}\n")
++    models, excl, _ = P.discover(str(root), str(rec / "**" / "train_settings.txt"), data, 2, require=("base", "pgml_loss:2"))
++    assert sorted(m["key"] for m in models if m["loss"] == "pgml_loss") == ["pgml_loss_taaaaaaaa", "pgml_loss_taaaaaaaa_s1"]
++    assert not excl

@@ -1,0 +1,8 @@
+- **MAJOR** — [vrepa_gen.py:114](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/vrepa_gen.py:114): `gen_conf`에 생성 wrapper와 실행 라이브러리 버전이 없어, `B_PYTHON`이나 패키지를 바꿔 재개하면 다른 구현의 영상이 섞입니다. **수정:** wrapper 해시와 `torch`·`diffusers`·`transformers`·`peft`·인코더 버전을 기록하고 재개 시 비교하세요.
+- **MAJOR** — [B15.sh:91](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B15.sh:91): VideoPhy-2는 `B15_VP_BATCH`를 전달해도 공식 `inference.py`가 행마다 단일 영상을 처리하여 실제 배치는 항상 1입니다. **수정:** 공식 파일과 공용 wrapper를 유지하면서 B15 전용 배치 어댑터를 연결하세요.
+- **MAJOR** — [B15.sh:21](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B15.sh:21): offline도 기본적으로 online의 `B8_ref` 결과를 필수 검사하므로, 해당 산출물이 없는 H100에서는 생성 전에 종료됩니다. **수정:** `B15_B8_EVAL` 기본값을 비우고 명시적으로 지정했을 때만 대조하세요.
+- **MINOR** — [run_B15.sh:18](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B15.sh:18): `_cfg.sh`를 source하면서 `DRY_RUN=1`에도 `mkdir -p "${TMPDIR:-/tmp}"`를 실행하며, 현재 환경에서는 `~/tmp`로 `workdir/` 밖에 접근합니다. **수정:** 설정 로딩의 디렉터리 생성에 `DRY_RUN` 가드를 적용하고 임시 출력도 `workdir/` 아래로 지정하세요.
+- **MINOR** — [perprompt.py:55](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/perprompt.py:55): 원점수 CSV까지 `.3f`로 반올림하여 작은 점수 차이를 지웁니다(`0.4999`와 `0.5001` 모두 `0.500`). **수정:** CSV에는 원래 정밀도를 보존하고 Markdown 표시만 반올림하세요.
+- **MINOR** — [B15.sh:43](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B15.sh:43): `gpu_hours`가 flock 대기와 CPU 작업을 포함한 이번 실행의 wall time이며, 재개 전 사용 시간도 누락됩니다. **수정:** 이 값은 `wall_hours`로 기록하고 GPU 사용 시간은 lock 획득 후 구간을 재개 간 누적하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 3 MINOR)

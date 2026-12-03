@@ -1,0 +1,5 @@
+# B3·B4 학습·평가 prompt (물리 사건이 짧은 시간에 보이는 장면). online 은 앞 2 개만 (LIMIT_PROMPTS=2).
+A red ball rolls off the edge of a wooden table and falls onto the floor, bouncing once.
+A glass of water is knocked over on a kitchen counter and the water spills across the surface.
+A stack of wooden blocks topples over after the bottom block is pushed.
+A basketball is dropped from a height and bounces on a concrete court.

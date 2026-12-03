@@ -1,0 +1,6 @@
+- **MAJOR** — [shells/common/physical_aware/B14.sh:160](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:160): `B14_PROMPTS`·평가 seed·생성 설정을 바꿔도 기존 `B2c_vp10` 점수를 검증 없이 합쳐 서로 다른 조건을 비교합니다. **수정:** 외부 arm의 prompt·seed·생성 설정·평가 표본이 현재 조건과 일치하는지 표 작성 전에 검사하세요.
+- **MAJOR** — [utils_local/lora_train/train.py:125](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/train.py:125): 선택하지 않은 clip까지 포함한 `manifest.src` 전체를 해시하므로, 다른 B9 실행이 공유 cache에 clip을 추가하면 실제 학습 입력이 같아도 재개·완료 검사가 실패합니다. **수정:** `src`를 현재 `stems`에 해당하는 항목으로 제한해 해시하세요.
+- **MINOR** — [shells/online/physical_aware/run_B14.sh:20](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/physical_aware/run_B14.sh:20): source하는 online `_cfg.sh:16`이 `DRY_RUN=1`에서도 `mkdir -p "${TMPDIR:-/tmp}"`를 실행해 디렉터리를 생성할 수 있습니다. **수정:** 해당 쓰기 호출에 `DRY_RUN` 검사를 적용하세요.
+- **MINOR** — [utils_local/lora_train/train.py:209](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/train.py:209): B14의 `--out`은 `ckpt/`인데 `train_log.csv`와 `loss_curve.*`도 그곳에 기록하므로 결과를 `workdir/`에 저장한다는 요구를 위반합니다. **수정:** checkpoint 경로와 기록·곡선 출력 경로를 분리하고 후자는 `workdir/`로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

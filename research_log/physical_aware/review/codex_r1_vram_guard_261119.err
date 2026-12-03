@@ -1,0 +1,13 @@
+2026-11-18T16:13:02.757497Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.notion.com/.well-known/oauth-protected-resource/mcp\", scope=\"default\"" })
+
+  #  node[1480749]: void node::ResetStdio() at ../src/node.cc:751
+  #  Assertion failed: !(err != 0) || (err == -1 && (*__errno_location ()) == 1)
+
+----- Native stack trace -----
+
+ 1: 0xcb5167 node::Assert(node::AssertionInfo const&) [node]
+ 2: 0xc61934  [node]
+ 3: 0xc62d9c node::TearDownOncePerProcess() [node]
+ 4: 0xc68413 node::Start(int, char**) [node]
+ 5: 0x7f9e16440083 __libc_start_main [/lib/x86_64-linux-gnu/libc.so.6]
+ 6: 0xbb835e _start [node]

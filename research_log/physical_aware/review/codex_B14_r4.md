@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/b14_report.py:170](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b14_report.py:170) **MAJOR** — 중복 arm 이름은 `pv`·`cd`를 덮어써 앞 행의 평균에 뒤 arm의 짝 비교값을 붙입니다. 수정: 표 계산 전에 arm 이름 중복을 거부하세요.
+- [utils_local/physical_aware/b14_report.py:173](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b14_report.py:173) **MAJOR** — 생성·평가기 조건만 검사하므로 `B14_EXT_ARMS`의 학습 data·steps·seed·rank가 달라도 B9와 같은 조건의 비교로 통과합니다. 수정: 학습 arm들의 원본 `conf.json`에서 공통 학습 조건도 대조하세요.
+- [utils_local/lora_train/train.py:278](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/train.py:278) **MINOR** — `aux`를 소수점 6자리로 저장하여 실제 감소 `0.1000004 → 0.1000001`도 동률이 되고 `B14_GATE=raw|both`가 탈락합니다. 수정: 판정에 사용하는 loss를 충분한 정밀도로 저장하세요.
+- [utils_local/lora_train/losses/motion.py:60](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/losses/motion.py:60) **MINOR** — `motion_ref`가 `conf`에 없어 재개 중 값을 바꾸면 검사를 통과하지만, 일부 step에만 `d`가 남아 `loss_check`가 실패합니다. 수정: `motion_ref`를 resume 설정에 포함하세요.
+- [shells/common/physical_aware/B14.sh:100](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/common/physical_aware/B14.sh:100) **MINOR** — `--out "${LD}"`로 학습 로그와 `loss_curve.{png,json}`까지 `ckpt/lora_ckpt/`에 저장하여 결과의 `workdir/` 제한을 위반합니다. 수정: checkpoint와 기록 출력 경로를 분리하고 로그·곡선을 `workdir/`에 직접 저장하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 3 MINOR)

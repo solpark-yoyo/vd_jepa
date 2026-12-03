@@ -1,0 +1,13 @@
+{
+ "list": "datasets/openvid/jepa_sample/sample_seed=0.csv",
+ "out_dir": "datasets/openvid/jepa_sample",
+ "n_requested": 1000,
+ "n_there": 1000,
+ "downloaded_now": 997,
+ "failed_now": [],
+ "not_in_index": [],
+ "bytes_transferred_now": 10086969163,
+ "sec": 815.5,
+ "stopped": false,
+ "finished_utc": "2026-11-14T05:51:49Z"
+}

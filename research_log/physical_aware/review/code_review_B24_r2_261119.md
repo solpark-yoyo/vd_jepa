@@ -1,0 +1,7 @@
+- **MAJOR** — [utils_local/physical_aware/b24_bon.py:65](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:65): 기존 VJS 점수가 있어도 `cand_fp.json`이나 해당 후보 항목이 없으면 현재 영상 지문을 새로 등록하여 오래된 점수를 재사용합니다. **수정:** 기존 점수에 대응하는 지문이 없으면 중단하고 재측정하세요.
+- **MAJOR** — [utils_local/physical_aware/b24_bon.py:50](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:50): `file_fp`는 크기와 앞뒤 1 MiB만 검사하므로, 2 MiB 초과 영상의 중간 내용이 바뀌어도 옛 점수를 통과시킵니다. **수정:** 후보 지문 생성과 선택 검증에 파일 전체 SHA-256을 사용하세요.
+- **MAJOR** — [shells/others/physical_aware/B24.sh:93](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/B24.sh:93): 표에 없는 `win_tie_loss_vs_base`를 읽어 `KeyError`가 발생하며, shell은 이를 무시하고 `예`로 종료합니다. **수정:** `pc_win_tie_loss_vs_base`를 읽고 요약 명령의 실패를 검사하세요.
+- **MINOR** — [shells/others/physical_aware/B24.sh:97](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/B24.sh:97): 호출한 `finish`는 `_todo.sh:72`에서 판정 JSON을 직접 덮어써 저장 중 중단되면 기존 기록까지 손상됩니다. **수정:** 판정 저장에도 `tmp → rename`을 적용하고 실패를 전파하세요.
+- **MINOR** — [shells/others/physical_aware/_stage.sh:16](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/_stage.sh:16): 신호 처리기가 단계 시간 기록 전에 종료하여, 재개 후 `gpu_hours_stage`에서 중단 전 GPU 사용 시간이 누락됩니다. **수정:** 신호 처리에서도 현재 단계의 `sec`, `gpu_sec`, 종료 코드를 기록한 뒤 종료하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

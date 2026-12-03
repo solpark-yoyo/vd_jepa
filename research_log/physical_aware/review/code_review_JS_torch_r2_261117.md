@@ -1,0 +1,5 @@
+- **MAJOR** — [utils_local/jepa_reward/jepa_grad.py:151](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/jepa_grad.py:151): 현재 `aux`·`aprx_vjs_loss` 호출도 `clamp_grad=False`를 사용합니다. [공식 `_decode`](https://github.com/huggingface/diffusers/blob/main/src/diffusers/models/autoencoders/autoencoder_kl_wan.py)가 이미 clamp한 출력에서는 호출부 마스크가 모두 1이므로, 포화 픽셀의 잘못된 gradient가 남습니다(재현: 정답 `0`, 반환 `0.5`). **수정:** 수정판 호출에서 `clamp_grad=True`를 명시하고 실험 조건 버전을 갱신하세요.
+- **MAJOR** — [utils_local/jepa_score/vjepa2_torch.py:427](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/vjepa2_torch.py:427): `--ref_out`과 `--ref`가 같은 파일이면 비교 전에 기준값을 덮어써 자기 자신과 비교합니다(메모리 재현: 기존 embedding 차이 `100`도 `OK`, 종료 코드 `0`). **수정:** 저장 전에 참조를 읽고, 입력·출력 경로가 동일 파일을 가리키면 거부하세요.
+- **MINOR** — [utils_local/jepa_score/vjepa2_torch.py:338](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/vjepa2_torch.py:338), `:426`: `--json_out`·`--ref_out`에 경로 제한이 없어 `workdir/` 밖에도 결과를 생성·덮어씁니다. **수정:** 임시 파일을 포함한 출력의 실제 경로가 ROOT의 `workdir/` 내부인지 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

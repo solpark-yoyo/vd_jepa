@@ -1,0 +1,38 @@
+# ---- 큰 data·가중치: GitHub 에 올리지 않음 (ckpt 는 HF ParkSol/ori_vd_jepa) ----
+/ckpt/
+/datasets/
+/workdir/
+/env/h100_full/
+/env/ddiff/
+/examples/assets/**/*.mp4
+# upstream 그대로인 third_party (README 의 URL@commit 으로 받음)
+/utils_local/third_party/PhyGenBench/
+/utils_local/third_party/VideoREPA/
+/utils_local/third_party/WMReward/
+
+# ---- 중간 산출물 ----
+*.mp4
+*.avi
+*.gif
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.npy
+*.npz
+*.h5
+*.tar
+*.tar.gz
+*.zip
+latents/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# ---- 비밀값 ----
+.env
+.env.*
+*.pem
+.git-credentials

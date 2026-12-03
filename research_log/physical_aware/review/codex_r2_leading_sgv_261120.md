@@ -1,0 +1,3 @@
+- **MINOR** — [shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc.sh:17](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc.sh:17): 불러오는 `_cfg.sh`는 기본 `GPU_LOCK`을 `${HOME}/tmp/gpu4090.lock`으로 지정하고, 공통 `_runtime_env.sh`도 홈의 cache·tmp 디렉터리를 생성하므로 `workdir/` 밖에 씁니다. **수정:** 공통 초기화 전에 lock·임시파일·cache 경로를 `workdir/` 아래로 지정하고 기존 `DRY_RUN` 가드를 유지하세요.
+
+VERDICT: REVISE (0 CRITICAL, 0 MAJOR, 1 MINOR)

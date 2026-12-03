@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/b11_violate.py:182](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_violate.py:182) **MAJOR** — 기존 `record_dir`을 유지하면서 `results_dir`을 바꾸면 다른 설정의 동명 영상도 검증 없이 완료로 처리합니다. **수정:** 결과 폴더에도 설정 지문을 저장하고, 기존 영상을 건너뛰기 전에 대조하세요.
+- [utils_local/physical_aware/b11_violate.py:76](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_violate.py:76) **MAJOR** — 물체가 초기 상자 밖으로 이동한 뒤 멈추면 움직임 지도는 0이 되고 상자가 좌상단으로 이동하여, `vanish`로 제거했던 물체가 다시 나타납니다. **수정:** 움직임이 없을 때 마지막 추적 위치를 유지하고 이동 후 정지하는 회귀 사례를 추가하세요.
+- [utils_local/physical_aware/b11_violate.py:215](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_violate.py:215) **MINOR** — MP4 저장 직후 로그 기록 전에 중단되면 재개 시 영상만 확인하고 건너뛰어 `viol_log.csv`의 해당 메타데이터가 영구 누락됩니다. **수정:** 재개 시 영상과 로그를 함께 확인하고 누락된 메타데이터를 복구하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

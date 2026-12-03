@@ -1,0 +1,16 @@
+- [make_shadow.sh:23](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/make_shadow.sh:23) — **MAJOR**: `ln -s`는 읽기 전용을 보장하지 않아 shadow에서 원본 가중치·데이터를 수정할 수 있습니다. 수정: 읽기 전용 mount 또는 독립 복사본으로 격리하세요.
+- [run_items.sh:85](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:85) — **MAJOR**: GPU 항목은 상위 shell에서 실행되므로 `trap - INT TERM`이 전체 실행기의 종료 handler까지 제거합니다. 이후 중단하면 자식 작업이 남을 수 있습니다. 수정: 기존 trap을 저장하고 복원하세요.
+- [run_items.sh:83](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:83) — **MAJOR**: `sleep` 이후 종료 여부를 재확인하지 않아 제한 시간 전에 성공한 작업도 `timeout`으로 기록합니다(`POLL=2`, 제한 1초, `sleep 0.1`로 재현). 수정: polling 후 작업 종료를 먼저 확인하세요.
+- [run_items.sh:78](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:78) — **MAJOR**: 자식 `bash -c`에는 `pipefail`이 적용되지 않아 `false | true`가 `pass`로 기록됩니다. 수정: `bash -o pipefail -c`로 실행하세요.
+- [run_items.sh:69](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:69) — **MAJOR**: 재개 hash에서 `kind`, `ok`, `limit`이 빠져 판정 기준이나 제한 시간을 바꿔도 이전 결과를 재사용합니다. 수정: 실행·판정 조건 전체를 hash에 포함하세요.
+- [make_shadow.sh:27](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/make_shadow.sh:27) — **MAJOR**: snapshot에서 `third_party`를 제외하므로 `FORCE_CODE=1`로 해당 코드만 갱신해도 이전 통과 결과가 유지됩니다. 수정: 실행에 사용하는 `third_party` 코드와 입력도 fingerprint에 포함하세요.
+- [gen_items_cpu.sh:12](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/gen_items_cpu.sh:12) — **MAJOR**: 세 검사 항목이 shadow 대신 원본 `SRC`를 검사하지만 결과는 shadow snapshot에 귀속됩니다. 수정: `${D}`에서 검사하고, 경로를 인용하며 `cd` 실패 시 실행을 중단하세요.
+- [run_items.sh:20](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:20) — **MAJOR**: `DRY_RUN=1`도 디렉터리·lock 파일을 만들고 마지막에 `summary.tsv`를 덮어씁니다. 수정: 모든 쓰기를 `DRY_RUN` 분기 뒤로 옮기세요.
+- [run_items.sh:102](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:102) — **MAJOR**: 항목이 실패하거나 timeout이어도 마지막 `echo` 때문에 실행기는 종료 코드 0을 반환합니다. 수정: 항목 판정을 집계해 실패가 있으면 비정상 종료하세요.
+- [run_items.sh:60](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:60) — **MAJOR**: 판정·summary·log를 `${S}/eval`, `${S}/record`에 저장하여 요청한 `workdir/` 결과 경계를 벗어납니다. 수정: 생성기와 실행기의 결과 경로를 `workdir/` 아래로 통일하세요.
+- [make_shadow.sh:25](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/make_shadow.sh:25) — **MINOR**: `cp -a` 도중 중단되면 불완전한 `physical_aware` 디렉터리가 남고, 재실행은 존재 여부만 보고 복사를 생략합니다. 수정: 임시 디렉터리에 복사한 후 rename하세요.
+- [make_shadow.sh:10](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/make_shadow.sh:10) — **MINOR**: 상대 경로 `SRC`는 검사·복사에는 성공해도 symlink에서는 링크 위치 기준으로 해석되어 깨집니다. 수정: `SRC`와 `S`를 절대 경로로 정규화하세요.
+- [run_items.sh:96](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:96) — **MINOR**: 마지막 줄에 개행이 없는 TSV는 마지막 항목을 조용히 누락합니다. 수정: `read ... || [[ -n "${id}" ]]`로 마지막 줄도 처리하세요.
+- [run_items.sh:91](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/_smoke_261118/tools/run_items.sh:91) — **MINOR**: append한 전체 log에서 traceback을 세므로 재시도 성공 결과에도 이전 실패의 traceback 수가 남습니다. 수정: 시도별 log를 분리하거나 현재 시도 구간만 집계하세요.
+
+VERDICT: REVISE (0 CRITICAL, 10 MAJOR, 4 MINOR)

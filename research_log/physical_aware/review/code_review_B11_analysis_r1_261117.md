@@ -1,0 +1,4 @@
+- [utils_local/physical_aware/b11_pairs.py:293](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_pairs.py:293) — **MAJOR**: 같은 영상을 공유하는 짝들을 독립 이항시행으로 취급해 유의성을 과대평가합니다. 72/120짝 일치·top-vs-bottom 60%에서 이항 p=0.035로 `예`지만, 정확 양측 순열 p≈0.080입니다. **수정:** 판정에 `perm_p_two`를 사용하고 셸 판정 기준과 회귀 테스트를 함께 갱신하세요.
+- [utils_local/physical_aware/b11_pairs.py:403](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b11_pairs.py:403) — **MINOR**: `report`에서 `MPLCONFIGDIR` 지정 없이 Matplotlib을 불러와 `~/.cache/matplotlib` 등에 캐시를 생성하므로 `workdir/` 밖에 씁니다. **수정:** import 전에 `MPLCONFIGDIR`를 해당 실험의 `workdir/.../record/.mplconfig`로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

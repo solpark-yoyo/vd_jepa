@@ -1,0 +1,35 @@
+#EXP_NAME	결과 key (workdir·ckpt·eval/<key>.json)	노션 번호	짧은 이름
+aprx_vjs_matches_full_vjs	B7	B7	근사 VJS 타당성 (그룹별 20)
+aprx_vjs_separates_phys	B6	B6	근사 VJS 구분 확인
+aprx_vjs_separates_phys_main_all	B6_main	B6	근사 VJS Main 전체
+cogvideox_480p_memtest	B16_memtest	B16	
+cogvideox_backend_smoke	B16_smoke	B16	
+cogvideox_vjs_loss_beats_videorepa	B16	B16	
+contrastive_vjs_beats_single_vjs	B4	B4	contrastive VJS reward LoRA
+contrastive_vjs_beats_single_vjs_v1	B4	B4	contrastive VJS reward LoRA
+full_vjs_measurable_intphys	B1	B1	그룹별 VJS 측정
+full_vjs_measurable_intphys_v1	B1	B1	그룹별 VJS 측정
+full_vjs_separates_phys	B2	B2	그룹별 점수 구분 확인
+full_vjs_separates_phys_v1	B2	B2	그룹별 점수 구분 확인
+jsgd_aprx_vjs_separates_phys	B6_jsgd	B6	근사 VJS 구분 확인
+lora_keeps_fm_loss_on_probe	B17_probe	B17	
+lora_ranks_hold_on_ref_benches	B19	B19	
+lowvram_vjs_matches_full_vjs	B26	B26	
+motion_loss_lora_improves_phys	B14	B14	
+tuned_aprx_vjs_matches_full_vjs	B10	B10	근사 VJS 개선
+videorepa_official_reproduces	B15	B15	
+vjs_aux_loss_lora_improves_phys	B3c	B3c	VJS 보조 loss LoRA (base + λ·VJS)
+vjs_bon_matches_wmreward_bon	B24	B24	
+vjs_dpo_lora_improves_phys	B12	B12	
+vjs_draft_lora_improves_phys	B3b	B3b	VJS 미분 LoRA (DRaFT)
+vjs_infonce_lora_improves_phys	B18	B18	
+vjs_lora_improves_pgml_metrics	B5	B5	VJS LoRA 영상 PGML 평가
+vjs_loss_beats_videorepa	B9	B9	LoRA loss 비교
+vjs_pair_verdict_is_valid	B11	B11	VJS 짝 판정 타당성
+_rank_corr_stage	B21	B21	
+_gen_rank_stage	B20	B20	
+vjs_reward_lora_improves_phys	B3	B3	VJS 가중 reward LoRA
+vjs_reward_lora_improves_phys_v1	B3	B3	VJS 가중 reward LoRA
+vjs_triplets_agree_pc	B28	B28	
+wmreward_bon_improves_phys	B13	B13	
+leading_sgv_orders_like_pc	leading_sgv_orders_like_pc	-	VJS leading singular value 분석

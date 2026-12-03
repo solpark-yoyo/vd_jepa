@@ -1,0 +1,7 @@
+- **MAJOR** — [shells/others/physical_aware/B24.sh:48](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/B24.sh:48): `WAN` 경로만 기록하며, 호출한 `gen.py`도 가중치의 앞뒤 부분만 검사하므로 같은 크기 shard의 중간 가중치가 바뀌면 재개 시 서로 다른 모델의 후보가 섞일 수 있습니다. **수정:** 생성 checkpoint 전체 내용의 hash를 `B24_COND`에 포함하세요.
+- **MAJOR** — [utils_local/physical_aware/b24_bon.py:164](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:164): 표가 `(prompt_id, slot_seed)`만 비교하여 다른 prompt·후보 묶음의 `p00,0`도 같은 짝으로 승인합니다. **수정:** selection에 후보 manifest·설정 hash를 기록하고 arm 간 동일성을 검증하세요.
+- **MINOR** — [utils_local/physical_aware/b24_bon.py:191](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:191): PC는 통과율인데 승무패는 원점수로 계산하여, `0.6→0.7`이 PC 차이 `0`이면서 ‘승’으로 표시됩니다. **수정:** 승무패도 `bi`로 계산하거나 필드·표 제목에 `raw`를 명시하세요.
+- **MINOR** — [shells/others/physical_aware/_todo.sh:73](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/_todo.sh:73): 판정 JSON 저장·rename이 실패해도 계속 ‘예’·`[Done]`을 출력하고 성공 코드 `0`을 반환합니다. **수정:** 저장 실패를 즉시 반환하고 호출 shell까지 실패 코드를 전파하세요.
+- **MINOR** — [utils_local/check/tests/physical_aware/test_b20_b28.py:131](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/physical_aware/test_b20_b28.py:131): `tmp_path` 기본 위치에 후보·점수·표를 기록하며, pytest 실행 설정에도 `workdir/` 내부 임시 경로 지정이 없습니다. **수정:** pytest의 `--basetemp`를 `workdir/` 아래 전용 디렉터리로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 3 MINOR)

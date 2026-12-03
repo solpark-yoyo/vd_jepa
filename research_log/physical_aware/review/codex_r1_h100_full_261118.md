@@ -1,0 +1,7 @@
+- [env/h100_full/build.sh:44](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/env/h100_full/build.sh:44) — **MAJOR**: tar와 checksum의 존재만 확인하므로 `FORCE_BUILD=1`로 새 이미지를 검증해도 이전 tar를 배포하며, 교체 중단으로 checksum이 불일치해도 재사용합니다. **수정:** 이미지 ID와 checksum이 모두 일치할 때만 재사용하세요.
+- [env/h100_full/load_and_run.sh:25](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/env/h100_full/load_and_run.sh:25) — **MAJOR**: `ddiff load`가 호출자의 현재 디렉터리에서 `.ddiff-image`를 재귀 삭제·생성하여 `workdir/` 밖을 변경합니다. **수정:** `TAR`를 절대경로로 변환하고 `workdir/` 아래 전용 임시 디렉터리에서 실행하세요.
+- [env/h100_full/dedupe_hardlink.py:42](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/env/h100_full/dedupe_hardlink.py:42) — **MINOR**: `os.link()` 이후 중단되면 `.dedupe_tmp`가 남아 재실행이 `FileExistsError`로 실패합니다. **수정:** 잔존 임시 링크를 검증·복구하고 탐색 대상에서 제외하세요.
+- [env/h100_full/verify_in_image.sh:33](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/env/h100_full/verify_in_image.sh:33) — **MINOR**: `pipefail`이 없어 `ffmpeg` 실패가 `head`의 성공으로 가려지고 해당 검사가 `rc`에 반영되지 않습니다. **수정:** `set -o pipefail`을 추가하고 `head -1`을 입력 전체를 소비하는 `sed -n '1p'`로 바꾸세요.
+- [env/h100_full/build.sh:16](/home/geonsoo/Desktop/Datasets/Parksol/vd_jepa/ori_vd_jepa_0/env/h100_full/build.sh:16) — **MINOR**: tar·checksum·`ddiff` 작업 파일을 지정된 결과 경로인 `workdir/` 대신 `env/h100_full/ddiff/`에 저장합니다. **수정:** 출력 경로와 `load_and_run.sh`의 기본 `TAR` 경로를 `workdir/` 아래로 통일하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 3 MINOR)
