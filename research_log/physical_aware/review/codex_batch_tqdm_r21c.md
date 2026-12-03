@@ -1,0 +1,4 @@
+- **MAJOR** — [shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc.sh:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc.sh:18): `ROOT` 설정 전에 `GPU_LOCK`을 지정해 기본 환경에서 `/workdir/...`을 사용하므로 허용된 `workdir/` 밖에 lock을 쓰거나 실행이 실패합니다. 수정: 할당 전에 `_common.sh`를 source해 `ROOT`를 설정하세요.
+- **MINOR** — [workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:77](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:77): 다중 GPU 단계가 신호로 중단되면 시간 행은 남지만 `gpu_rec`은 실행되지 않아 재시작 후 `gpu_hours_stage`가 사용량을 과소 계산합니다. 수정: 신호 처리에서도 해당 행의 GPU 수와 lock 상태를 기록하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

@@ -1,0 +1,6 @@
+- **MAJOR** — [utils_local/physical_aware/proxy_pc_spearman.py:122](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:122): 기존 유한 점수 뒤에 shard의 비유한 기록이 있어도 이전 점수를 유지하므로 실패한 측정이 표에 들어갈 수 있음. **수정:** 측정 파일의 시간 순서대로 마지막 기록을 반영하고 비유한 점수는 제외.
+- **MAJOR** — [utils_local/physical_aware/proxy_pc_spearman.py:234](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:234): `--cluster_scene 1`이어도 `scene` 열이 없거나 모두 고유하면 장면 단위 검정 없이 유의 표시를 낼 수 있음. **수정:** 이 옵션을 켰을 때 장면 정보의 완전성과 예상 짝 구조를 검증하고 실패 시 중단.
+- **MINOR** — [utils_local/physical_aware/proxy_pc_spearman.py:291](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:291): IntPhys 2는 영상·장면 두 p값을 모두 요구하지만 [shell 헤더:10](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/topk_vjs_and_wmreward_track_pc_db100.sh:10)은 단일 순열 p 기준만 명시함. **수정:** 헤더에 두 p값이 모두 기준 미만이어야 한다고 명시.
+- **MINOR** — [utils_local/physical_aware/proxy_pc_spearman.py:289](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:289): `spearman_p`는 영상 단위 검정 결과인데 짝 자료에서는 `p_method`에 `cluster=scene`이 붙어 계산 방법을 잘못 표시함. **수정:** 영상·장면 p값의 방법을 각각 기록.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

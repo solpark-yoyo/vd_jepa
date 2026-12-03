@@ -1,0 +1,6 @@
+- [proxy_pc_spearman.py:201](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:201) — **MAJOR** — `read_scores`가 마지막 실패 기록을 무시하고 파일 이름순으로 이전 성공 점수를 선택할 수 있어 오래된 결과로 표를 만들 수 있다. 수정: 마지막 기록과 shard 간 충돌을 검증하고 마지막 점수가 유한한 경우만 사용한다.
+- [proxy_pc_spearman.py:213](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:213) — **MAJOR** — 전체 VJS 합이 같아도 singular value 배열과 Top-k 값은 다를 수 있어 다른 측정의 배열을 통과시킨다. 수정: 측정 행과 배열의 지문을 기록하고 대조한다.
+- [proxy_pc_spearman.py:203](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:203) — **MAJOR** — `table` 직접 호출 시 WMReward를 파일 이름만으로 결합해 같은 이름의 다른 clip 점수를 사용할 수 있다. 수정: 평가 clip의 지문과 WMReward 기록의 `video_fp`를 대조한다.
+- [proxy_pc_spearman.py:179](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:179) — **MINOR** — 이전 `out_dir/proxy_pc_videos.csv`를 `--list`로 지정하면 입력을 읽기 전에 삭제한다. 수정: 기존 출력을 삭제하기 전에 입력과 출력 경로의 충돌을 거부한다.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

@@ -1,0 +1,9 @@
+- [utils_local/check/gen_batch_probe.py:5](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:5) — **MAJOR**: 동일 슬롯의 최종 차이나 C의 첫 단계 차이 크기만으로 batch 버그를 단정할 수 없고, 작은 차이의 증폭도 버그가 없다는 증거가 아니다. 수정: 반복 실행과 고정밀 대조군을 추가하고 허용오차와 판정 기준을 명시한다.
+- [utils_local/check/gen_batch_probe.py:31](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:31) — **MAJOR**: A·C는 batch별로 텍스트를 다시 인코딩하지만 B는 단일 embedding을 복제하고 조건부 transformer만 비교하므로, 텍스트 인코더와 negative/CFG의 수치 차이를 분리할 수 없다. 수정: 공통 embedding과 초기 latent를 이용한 대조를 추가하고 조건부·비조건부 출력과 CFG 결합 결과를 비교한다.
+- [utils_local/check/gen_batch_probe.py:46](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:46) — **MAJOR**: `--sdpa math`가 cuDNN SDPA를 비활성화하지 않아 math 외 커널이 선택될 수 있다. 수정: `sdpa_kernel(SDPBackend.MATH)`으로 math backend만 허용한다.
+- [utils_local/check/gen_batch_probe.py:55](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:55) — **MAJOR**: `C_final_P0`는 batch 2의 norm을, 마지막 `C_per_step_relL2`는 batch 1의 norm을 분모로 사용해 같은 최종 차이를 서로 다른 척도로 보고한다. 수정: 두 비교에서 batch 1을 동일한 기준으로 사용한다.
+- [utils_local/check/gen_batch_probe.py:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:18) — **MAJOR**: 비유한 텐서나 지표가 생겨도 `NaN` 또는 `Infinity`를 JSON에 기록하고 성공 종료할 수 있다. 수정: 비교 대상과 지표의 유한성을 검사하고 `json.dump(..., allow_nan=False)`로 저장한다.
+- [utils_local/check/gen_batch_probe.py:49](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:49) — **MAJOR**: 결과에 checkpoint, prompt, `guidance` 및 diffusers 버전이 없어 `auto`와 `math` 결과가 같은 조건에서 생성됐는지 확인할 수 없다. 수정: 해당 설정과 입력 지문을 JSON에 함께 기록한다.
+- [utils_local/check/gen_batch_probe.py:67](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/gen_batch_probe.py:67) — **MAJOR**: `--out`을 검증하지 않아 결과와 임시 파일을 `workdir/` 밖에 생성하거나 덮어쓸 수 있다. 수정: 실제 경로가 `workdir/` 하위인지 확인한 뒤 기록한다.
+
+VERDICT: REVISE (0 CRITICAL, 7 MAJOR, 0 MINOR)

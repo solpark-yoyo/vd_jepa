@@ -1,0 +1,4 @@
+- **MAJOR — [utils_local/physical_aware/truncated_vjs.py:803](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:803)**: `clips_manifest`와 별도 `--video_sha`만 대조하므로 이전 영상의 VJS와 바뀐 영상의 PC를 결합해도 `verified=true`가 될 수 있음. **수정:** VJS 측정 당시의 원본 SHA를 측정 기록에 저장하고 각 영상의 manifest와 직접 대조.
+- **MINOR — [utils_local/check/tests/physical_aware/test_truncated_vjs.py:15](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/physical_aware/test_truncated_vjs.py:15)**: 테스트가 출력 경계 검사를 우회하고 기본 `tmp_path`에 DB·table 결과를 쓰므로 `workdir/` 밖에 결과가 생김. **수정:** 테스트용 임시 디렉터리를 `workdir/` 아래에 생성.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

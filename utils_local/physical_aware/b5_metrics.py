@@ -27,17 +27,25 @@
 이어 하기: --out 에 이미 있는 id 는 건너뜀 (끊긴 마지막 줄은 무시). batch = --batch_size video 의 frame 을 CLIP 한 번에.
   (2026-11-17 Codex r1) 건너뛰는 조건 = 요청한 지표 (physics 4 개 + --clip_model 이 있으면 CLIP 2 개) 의 key 가 모두 있고, 줄의 src
   (video 파일 지문 = 크기 + 앞·뒤 1 MiB sha, prompt sha) 가 지금 list.csv·영상과 같음, 값이 모두 유한 (Codex r2: src 없는 옛 줄은 다시 잼).
+  여러 GPU (2026-11-27): --shard_id/--num_shards (기본 env SHARD_ID/NUM_SHARDS; shells/offline/common/multi_gpu.sh run_sharded) 이면 list.csv 의
+    자리 k 를 shard k % n 이 재고 <out 이름>.s<i>of<n>.jsonl 에 씀 (shard 끼리 같은 파일에 쓰지 않음). 다 끝나면 같은 인자 + --merge 1 →
+    out 과 조각을 id 마다 하나로 (목록 순서) 합치고, 목록의 영상이 하나라도 빠졌거나 지표가 유한하지 않으면 rc 3 (같은 shard 명령으로 이어서).
+    진행 = tqdm (stderr; total = shard 의 영상 수, initial = 이어 하기로 건너뛴 수). video 하나씩 계산이라 batch 크기와 값이 같음 (CLIP 은 frame 마다).
   영상이 container 의 frame 수보다 일찍 끝나면 (read_frames 의 eof_filled) 채운 frame 을 빼고 실제 decode 된 frame 만 씀 (EvalCrafter 와 같음).
   CLIP 을 못 불러와 CLIP 이 빠진 줄은 다음 실행에서 다시 잼. append 전에 끊긴 마지막 줄 (개행 없음) 을 잘라 냄."""
 import argparse
 import csv
 import json
 import os
+import sys
 import time
 
 import hashlib
 
 import torch
+
+from utils_local.common import multi_gpu as MG
+from utils_local.common import shard as SH
 
 from utils_local.jepa_reward.wan import file_fp
 from utils_local.physical_aware.b5_losses import lpmc_translation_loss, pgml_translation_loss, luma
@@ -52,18 +60,8 @@ CLIP_KEYS = ("clip_temp", "clip_text")
 
 
 def read_done(path):
-    """jsonl 의 id 집합 (끊긴 줄 무시)."""
-    out = {}
-    if not os.path.exists(path):
-        return out
-    for line in open(path):
-        try:
-            r = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if "id" in r:
-            out[r["id"]] = r
-    return out
+    """jsonl 의 id → 마지막 줄 (개행으로 끝난 성한 줄만; 끊긴 줄 무시 — merge 와 같은 규칙)."""
+    return {r["id"]: r for r in SH.read_jsonl(path) if "id" in r}
 
 
 def repair_tail(path):
@@ -193,24 +191,60 @@ def main(argv=None):
     ap.add_argument("--clip_model", default=DEFAULT_CLIP, help="CLIP (폴더 또는 HF id; 기본 EvalCrafter ViT-B/32, \"\" = CLIP 지표 없음)")
     ap.add_argument("--batch_size", type=int, default=4)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    SH.add_shard_args(ap)
+    MG.add_args(ap)
+    ap.add_argument("--merge", type=int, default=0, help="1 = 계산 없이 shard 조각을 --out 하나로 합치고 다 끝났는지 확인 (rc 3 = 빠짐)")
     a = ap.parse_args(argv)
+    SH.check_shard(a.shard_id, a.num_shards)
+    if a.num_gpus > 1:
+        MG.check_num_gpus(a.num_gpus)   # 보이는 GPU 가 모자라면 exit 2 (아무것도 쓰기 전)
+        if not MG.device_ok(a.device):
+            raise SystemExit("[b5_metrics] --num_gpus > 1 은 --device cuda (worker 마다 자기 GPU 하나 = cuda:0)")
     if a.batch_size < 1:
         raise SystemExit(f"[b5_metrics] --batch_size 는 1 이상: {a.batch_size}")
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     rows = list(csv.DictReader(open(os.path.join(a.gen_dir, "list.csv"))))
-    cut = repair_tail(a.out)
-    if cut:
-        print(f"[b5_metrics] {a.out}: 끊긴 마지막 줄 {cut} byte 를 잘라 냄", flush=True)
-    done = read_done(a.out)
     need = PHYS_KEYS + (CLIP_KEYS if a.clip_model else ())
-    srcs = {r["video"]: src_of(a.gen_dir, r) for r in rows}
-    todo = [r for r in rows if not row_done(done.get(r["video"]), r, srcs[r["video"]], need)]
+    outp = SH.part_path(a.out, a.shard_id, a.num_shards)     # 이 shard 가 쓰는 파일 (num_shards 1 이면 --out)
+    if not a.merge:
+        cut = repair_tail(outp)
+        if cut:
+            print(f"[b5_metrics] {outp}: 끊긴 마지막 줄 {cut} byte 를 잘라 냄", flush=True)
+    if a.num_gpus > 1 and not a.merge:            # GPU N 장: worker 마다 shard → 끝나면 이 process 가 --out 하나로 합침 (N = 1 과 같은 파일)
+        if a.num_shards > 1:
+            raise SystemExit("[b5_metrics] --num_gpus 와 --num_shards 는 함께 쓰지 않음")
+        ids = [r["video"] for r in rows]
+        cnt = lambda: len({i for f in [a.out] + SH.part_paths(a.out) for i, x in read_done(f).items() if SH.finite_keys(x, need)} & set(ids))
+        rc = MG.run_on_gpus("utils_local.physical_aware.b5_metrics", argv if argv is not None else sys.argv[1:], a.num_gpus,
+                            os.path.join(os.path.dirname(os.path.abspath(a.out)), "log"), done_fn=cnt, total=len(ids), desc=f"b5_metrics ×{a.num_gpus}gpu")
+        if rc:
+            return rc
+        return main(MG.strip_args(argv if argv is not None else sys.argv[1:]) + ["--num_gpus", "1", "--num_shards", str(a.num_gpus), "--merge", "1"])
+    cands = {}                                    # id → 줄 후보 (--out, 모든 N 의 shard 조각; 다른 N 으로 이어 해도 끝난 것을 봄)
+    for f in [a.out] + SH.part_paths(a.out):
+        for i, x in read_done(f).items():
+            cands.setdefault(i, []).append(x)
+    mine = rows if a.merge else SH.shard_items(rows, a.shard_id, a.num_shards, a.batch_size)   # batch 통째로 (CLIP batch 구성이 N = 1 과 같게)
+    srcs = {r["video"]: src_of(a.gen_dir, r) for r in mine}
+    ok = lambda r: any(row_done(x, r, srcs[r["video"]], need) for x in cands.get(r["video"], []))
+    todo = [] if a.merge else [r for r in mine if not ok(r)]
+    done = {i: xs[-1] for i, xs in cands.items()}
     cond_p = os.path.join(os.path.dirname(os.path.abspath(a.out)), "condition.json")
     cond = {"max_frames": a.max_frames, "clip_model": a.clip_model, "clip_fp": clip_fingerprint(a.clip_model) if a.clip_model else None,
             "clip_input": CLIP_IMPL if a.clip_model else None,
             "physics": "a2_physics: luma, lpmc_translation_loss / pgml_translation_loss defaults"}
-    if done and not os.path.exists(cond_p):   # Codex r1: 조건 기록 없는 옛 줄은 쓰지 않음 (다른 --out 에 새로)
+    if (done or a.merge) and not os.path.exists(cond_p):   # Codex r1: 조건 기록 없는 옛 줄은 쓰지 않음 (다른 --out 에 새로)
         raise SystemExit(f"[b5_metrics] {a.out} 에 줄이 있는데 {cond_p} 가 없음 → 조건을 알 수 없어 섞지 않음 (다른 --out 으로)")
+    if not os.path.exists(cond_p):                # 처음: 독점 생성 (shard 가 동시에 시작해도 조건 하나만; 다르면 아래 비교에서 멈춤)
+        tmp = f"{cond_p}.tmp.{os.getpid()}"
+        with open(tmp, "w") as fc:
+            json.dump(cond, fc, indent=1)
+        try:
+            os.link(tmp, cond_p)
+        except FileExistsError:
+            pass
+        finally:
+            os.unlink(tmp)
     if os.path.exists(cond_p):
         old = json.load(open(cond_p))
         # Codex r1: 예전 실행이 CLIP 을 못 불러와 (clip_error) CLIP 값이 한 줄도 없으면, 같은 clip_model 의 지문이 바뀐 것 (가중치를 뒤에 넣음) 은 허용
@@ -219,8 +253,14 @@ def main(argv=None):
         if {k: old.get(k) for k in cmp_keys} != {k: cond[k] for k in cmp_keys}:
             raise SystemExit(f"[b5_metrics] {cond_p} 의 조건이 다름: { {k: (old.get(k), v) for k, v in cond.items() if old.get(k) != v} }")
         cond = dict(old, **cond)
-    print(f"[b5_metrics] {len(rows) - len(todo)} done, {len(todo)} to do -> {a.out}", flush=True)
+    if a.merge:
+        return merge(a, rows, need)
+    sh = f" shard {a.shard_id}/{a.num_shards}" if a.num_shards > 1 else ""
+    print(f"[b5_metrics]{sh} {len(mine) - len(todo)} done, {len(todo)} to do -> {outp}", flush=True)
     if not todo:
+        if a.num_shards == 1 and SH.part_paths(a.out):
+            a.num_shards = 2; rc = merge(a, rows, need); a.num_shards = 1
+            return rc
         return 0
     clip = tok = None
     if a.clip_model:
@@ -232,11 +272,13 @@ def main(argv=None):
         except Exception as e:   # 가중치가 없는 서버: CLIP 지표만 빠짐 (기록)
             print(f"[b5_metrics] 경고: CLIP {a.clip_model} 을 못 불러옴 → CLIP 지표 건너뜀 ({type(e).__name__}: {e})", flush=True)
             cond["clip_error"] = f"{type(e).__name__}: {e}"[:500]
-    with open(cond_p + ".tmp", "w") as fc:     # tmp → rename (2026-11-19 B28 Codex r1: 끊겨도 반쯤 쓴 condition.json 이 남지 않게)
+    tmp = f"{cond_p}.tmp.{os.getpid()}"   # tmp → rename (2026-11-19 B28 Codex r1); shard 가 함께 씀 → tmp 이름이 겹치지 않게
+    with open(tmp, "w") as fc:
         json.dump(cond, fc, indent=1)
-    os.replace(cond_p + ".tmp", cond_p)
+    os.replace(tmp, cond_p)
     dev = torch.device(a.device)
-    with open(a.out, "a") as fo:
+    bar = SH.progress(len(mine), len(mine) - len(todo), f"b5_metrics{sh}", "video")
+    with open(outp, "a") as fo, bar:
         for s in range(0, len(todo), a.batch_size):
             chunk = todo[s:s + a.batch_size]
             t0 = time.time()
@@ -264,7 +306,36 @@ def main(argv=None):
                 print(f"[b5_metrics] {r['video']}  " + " ".join(f"{k}={m[k]:.4g}" for k in PHYS_KEYS + CLIP_KEYS if k in m)
                       + f"  {sec:.1f} s  peak {peak:.0f} MiB", flush=True)
             fo.flush()
-    print(f"[Done] b5_metrics -> {a.out}", flush=True)
+            bar.update(len(chunk))
+    if a.num_shards > 1:                          # shard: 맡은 영상의 요청 지표가 모두 유한해야 0 (아니면 3; merge 도 받지 않음)
+        have = {}
+        for f in [a.out] + SH.part_paths(a.out):
+            for i, x in read_done(f).items():
+                have.setdefault(i, []).append(x)
+        miss = [r["video"] for r in mine if not any(row_done(x, r, srcs[r["video"]], need) for x in have.get(r["video"], []))]
+        if miss:
+            print(f"[b5_metrics]{sh} 끝나지 않은 영상 {len(miss)} 개 (예 {miss[:3]}; CLIP 을 못 불러왔거나 값이 유한하지 않음) → rc 3", flush=True)
+            return 3
+    if a.num_shards == 1 and SH.part_paths(a.out):    # GPU N 장으로 돌다 끊긴 뒤 N = 1 로 끝낸 경우: 남은 조각을 --out 에 합침
+        a.num_shards = 2; rc = merge(a, rows, need); a.num_shards = 1
+        if rc:
+            return rc
+    print(f"[Done] b5_metrics{sh} -> {outp}" + (f" (다 끝나면 --merge 1 로 {a.out} 에 합침)" if outp != a.out else ""), flush=True)
+    return 0
+
+
+def merge(a, rows, need):
+    """shard 조각 + --out → --out (영상마다 지금 list·영상과 맞는 마지막 줄). 빠진 영상이 있으면 쓰지 않고 rc 3."""
+    if a.num_shards < 2:
+        raise SystemExit("[b5_metrics] --merge 1 은 --num_shards ≥ 2 와 함께")
+    by = {r["video"]: r for r in rows}
+    srcs = {r["video"]: src_of(a.gen_dir, r) for r in rows}
+    miss = SH.merge_jsonl(a.out, a.num_shards, list(by), key="id", ok=lambda x: x["id"] in by and row_done(x, by[x["id"]], srcs[x["id"]], need),
+                          remove_parts=True)        # 다 합치면 조각을 지움 (N = 1 과 같은 파일만)
+    if miss:
+        print(f"[b5_metrics] merge: 끝나지 않은 영상 {len(miss)}/{len(by)} (예 {miss[:3]}) → 같은 shard 명령으로 이어서", flush=True)
+        return 3
+    print(f"[Done] b5_metrics merge {len(by)} 영상 (shard {a.num_shards}) -> {a.out}", flush=True)
     return 0
 
 

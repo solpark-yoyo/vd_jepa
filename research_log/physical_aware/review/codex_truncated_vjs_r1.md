@@ -1,0 +1,12 @@
+- **MAJOR** — [truncated_vjs.py:472](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:472): DeLong 검정이 같은 장면의 Possible·Impossible 영상을 독립으로 취급해 p값과 Holm 판정이 부정확할 수 있습니다. **수정:** 장면 내 의존성을 반영하는 AUC 차이 검정으로 바꾸세요.
+- **MAJOR** — [truncated_vjs.py:348](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:348): DeLong 분산이 0이고 AUC 차이가 있으면 표본 수와 관계없이 p=0을 반환합니다. **수정:** 검정 불가로 표시하거나 적절한 재표집 검정을 사용하세요.
+- **MAJOR** — [truncated_vjs_beats_full_vjs.sh:27](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/exp_add/vjs_phy/truncated_vjs_beats_full_vjs.sh:27): offline 기본 입력은 10개 영상·pilot OpenVid·장면 중복 허용 설정인데, 헤더는 각 100개·`jepa_sample`·장면당 하나를 명시합니다. **수정:** 요구 설정으로 만든 결과 키를 사용하고 입력 목록과 설정을 검증하세요.
+- **MAJOR** — [truncated_vjs.py:418](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:418): 짝 DB의 `rho_p`와 partial Spearman p값은 영상 간 독립성을 가정해 장면 내 의존성을 무시합니다. **수정:** 장면 단위 검정을 사용하거나 해당 p값을 참고값으로 명시하세요.
+- **MAJOR** — [truncated_vjs.py:525](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:525): 입력 누락 시 기존 결과를 지우기 전에 종료하므로 이전 표가 현재 실행의 결과처럼 남습니다. **수정:** 실패 시 기존 결과를 무효화하거나 실행별 결과를 분리하세요.
+- **MAJOR** — [truncated_vjs.py:577](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:577): 선택 DB가 없거나 모든 `d_rho`가 정의되지 않아도 `selected_k=None`인 표를 성공으로 출력해 독립 DB 검정이 빠집니다. **수정:** 유효한 선택 결과가 없으면 오류로 종료하세요.
+- **MINOR** — [truncated_vjs.py:227](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:227): 중단된 JSONL의 마지막 줄에 개행이 없으면 재개 시 첫 새 결과가 그 줄에 붙어 함께 무시됩니다. **수정:** 덧쓰기 전에 불완전한 마지막 줄을 복구하거나 제거하세요.
+- **MINOR** — [truncated_vjs.py:169](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:169): 영상 크기와 양 끝만 해시하므로 큰 영상의 중간 내용만 바뀌면 오래된 motion을 재사용합니다. **수정:** 전체 파일 해시로 재개 여부를 판단하세요.
+- **MINOR** — [sv_trunc.py:20](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:20): 다차원 배열을 평탄화하고 음수 singular value를 허용해 잘못된 입력을 점수로 변환합니다. **수정:** 1차원·유한·0 이상 조건을 검증하세요.
+- **MINOR** — [truncated_vjs.py:603](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:603): `--boot_batch`에 0 이하를 허용해 bootstrap 처리가 실패하거나 진행되지 않습니다. **수정:** 인수가 1 이상인지 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 4 MINOR)

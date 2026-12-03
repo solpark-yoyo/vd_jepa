@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/truncated_vjs.py:238](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:238) — **MAJOR**: `motion --max_side`를 바꿔 재계산하다 중단한 파일을 읽으면 서로 다른 설정의 값이 섞여 움직임 상관 및 partial Spearman이 왜곡된다. 수정: `db`에서 기대하는 `max_side`와 대상 영상별 계산 완료 여부를 검증한다.
+- [utils_local/physical_aware/truncated_vjs.py:801](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:801) — **MINOR**: FPS가 `NaN`이면 차이 비교가 거짓이 되어 구간 검증을 통과할 수 있다. 수정: 비교 전에 양쪽 FPS가 유한한 양수인지 확인한다.
+- [utils_local/check/tests/physical_aware/test_truncated_vjs.py:15](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/physical_aware/test_truncated_vjs.py:15) — **MINOR**: 테스트가 출력 경로 검사를 끄고 기본적으로 `workdir/` 밖의 pytest 임시 디렉터리에 결과를 쓴다. 수정: 테스트 임시 디렉터리와 결과를 `workdir/` 아래에 생성한다.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 2 MINOR)

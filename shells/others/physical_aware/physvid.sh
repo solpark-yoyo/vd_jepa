@@ -19,7 +19,7 @@ if [[ "${FRONT_MODE}" == online ]]; then GEN_H="${GEN_H:-256}"; GEN_W="${GEN_W:-
 case "${EVAL_SET}" in
   vp10) EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt";;
   vp10first1) EP="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt";;
-  vp344|vpfirst[1-9]*) EP="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt";;
+  vp344|vpfirst[1-9]*) EP="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt";;
   *) echo "[physvid] EVAL_SET 은 vp10 · vp10first1 · vp344 · vpfirst<N>: ${EVAL_SET}" >&2; exit 2;;
 esac
 [[ "${GEN_T:-81}" == 81 ]] || { echo "[physvid] PhysVid 는 81 frame 구조만 (GEN_T=${GEN_T})" >&2; exit 2; }

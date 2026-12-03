@@ -1,0 +1,15 @@
+--- a/shells/others/physical_aware/_todo.sh
++++ b/shells/others/physical_aware/_todo.sh
+@@ -67,6 +67,12 @@
+   [[ "${DRY_RUN}" == 1 ]] && { echo "[${TODO_ID}] DRY_RUN: 결과 안 씀" | tee -a "${LOG}"; return 0; }
+   local v="$1" val="$2" msg="$3"; shift 3
+   local h; h=$(awk -v s="$(( $(date +%s) - T_START ))" -v g="$(gpu_count)" 'BEGIN{printf "%.2f", s/3600*g}')
++  # _stage.sh 의 stage_times.csv (gpu_sec = GPU lock 을 잡은 시간, ngpu = 그 단계의 GPU 수) 가 있으면 GPU 단계만 셈 (CPU 단계는 GPU 시간이 아님;
++  #   ngpu 가 없는 옛 줄은 지금 gpu_count; 2026-11-27)
++  if [[ -n "${ST:-}" && -s "${ST}" ]] && head -1 "${ST}" | grep -q 'gpu_sec'; then
++    h=$(awk -F, -v g="$(gpu_count)" 'NR==1{for(i=1;i<=NF;i++){if($i=="gpu_sec") c=i; if($i=="ngpu") n=i}; next}
++      c && $c!="" {k=(n && $n!="") ? $n : (g>0?g:1); s+=$c*k} END{printf "%.2f", s/3600}' "${ST}")
++  fi
+   local files=""; (( $# )) && files=$(printf '"%s",' "${@#"${ROOT}"/}"); files="[${files%,}]"
+   # 판정 json: python json.dump (제목·경로의 따옴표·역슬래시로 json 이 깨지지 않게; criterion·files·EXTRA_JSON 은 json 조각 그대로 넣음) → tmp → rename (2026-11-20 Codex)
+   "${PY}" -c 'import json,sys

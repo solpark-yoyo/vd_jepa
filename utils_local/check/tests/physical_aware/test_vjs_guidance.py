@@ -347,7 +347,7 @@ def test_shell_dry_run_each_bench_uses_own_prompts(mode, env, res, nfe, sets, jt
     prompts = [re.search(r"--prompts (\S+)", l).group(1) for l in g]
     assert len(set(prompts)) == 3
     txt = {"vp10": "examples/assets/physical_aware/prompts_vp10.txt", "vp10first1": "examples/assets/physical_aware/prompts_smoke1.txt",
-           "vp344": "utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"}[sets[0]]
+           "vp344": "/VideoREPA/evaluation/videophy/videophy.txt"}[sets[0]]   # repo 자리 (baseline_dir) 와 무관한 꼬리
     assert prompts[0].endswith(txt) and prompts[1].endswith(f"/record/videophy2/{sets[1].split('_')[1]}/prompts.csv") and prompts[2].endswith(f"/record/phygenbench/{sets[2][3:]}/prompts.csv")
     n2, ng = sets[1].split("_")[1], sets[2][3:]
     a2, ag = ("full", "full") if mode == "offline" and not env else ("online10", "online10")
@@ -359,8 +359,9 @@ def test_shell_dry_run_each_bench_uses_own_prompts(mode, env, res, nfe, sets, jt
 
 
 def test_videophy_prompt_files_have_expected_counts():
+    from utils_local.common.baselines import baseline_dir
     from utils_local.jepa_reward import gen as G
-    for f, n in (("examples/assets/physical_aware/prompts_smoke1.txt", 1), ("examples/assets/physical_aware/prompts_vp10.txt", 10), ("utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt", 344)):
+    for f, n in (("examples/assets/physical_aware/prompts_smoke1.txt", 1), ("examples/assets/physical_aware/prompts_vp10.txt", 10), (baseline_dir("VideoREPA", "evaluation/videophy/videophy.txt"), 344)):
         assert len(G.read_prompts(os.path.join(ROOT, f))) == n
 
 

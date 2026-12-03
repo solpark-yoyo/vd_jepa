@@ -1,0 +1,216 @@
+--- a/shells/others/physical_aware/_todo.sh
++++ b/shells/others/physical_aware/_todo.sh
+@@ -82,5 +82,12 @@
+   echo "[${TODO_ID}] ${v}: ${msg}"
+   echo "[Done] ${TODO_ID} (${MODE}) → ${RES_JSON#"${ROOT}"/} (log ${LOG#"${ROOT}"/})"
+ }
++# TODO_RUN_LOCK=<파일 이름> (몸통이 이 파일을 source 하기 전에 정함; 2026-11-27): 같은 결과 폴더를 두 실행이 함께 쓰지 않게 log·상태 파일을
++#   쓰기 전에 RES_DIR/record/<이름> 을 fd 8 로 잡음 (단계 process 도 물려받아 끝까지). 못 잡으면 아무것도 쓰지 않고 exit 2.
++if [[ -n "${TODO_RUN_LOCK:-}" && "${DRY_RUN}" != 1 ]]; then
++  [[ "${TODO_RUN_LOCK}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "[${TODO_ID}] TODO_RUN_LOCK 는 파일 이름 하나: '${TODO_RUN_LOCK}'" >&2; exit 2; }
++  mkdir -p "${RES_DIR}/record" && exec 8> "${RES_DIR}/record/${TODO_RUN_LOCK}" && flock -n 8 \
++    || { echo "[${TODO_ID}] 다른 실행이 이 결과 폴더 (${RES_DIR}) 를 쓰는 중 → 그 실행이 끝난 뒤 같은 명령 (log·상태 파일은 안 건드림)" >&2; exit 2; }
++fi
+ trap 'finish "중단" "null" "신호를 받아 멈춤"; exit 130' INT TERM
+ echo "[${EXP_NAME:-${TODO_ID}}] ${TODO_NAME} (${TODO_ID}, ${MODE}) ${TODO_TITLE} | 판정 기준: ${TODO_CRITERION} | root=${ROOT} python=${PY}" | tee -a "${LOG}"
+--- a/shells/others/physical_aware/leading_sgv_body.sh
++++ b/shells/others/physical_aware/leading_sgv_body.sh
+@@ -10,14 +10,11 @@
+ unset TODO_RUN_DIR   # 결과 자리는 wd_analysis <결과 key> 만 (Codex truncated r2)
+ export WD_TOPIC=physical_aware   # 결과 자리 topic 고정 (env 로 workdir 밖을 가리키지 않게; Codex sv r8)
+ LS_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
++# 같은 결과 폴더를 두 실행이 함께 쓰지 않게 (GPU lock 은 GPU 마다라 다른 GPU 에서 같은 실험을 띄우면 못 막음; Codex n100 r1·r2): _todo.sh 가
++#   log·상태 파일을 쓰기 전에 record/.run.lock 을 fd 8 로 잡음 (단계 process 도 물려받음; 못 잡으면 아무것도 안 쓰고 exit 2; 2026-11-27)
++TODO_RUN_LOCK=.run.lock
+ source "${LS_SH_DIR}/_todo.sh" || exit 1
+ source "${LS_SH_DIR}/_stage.sh"
+-# 같은 결과 폴더를 두 실행이 함께 쓰지 않게 (GPU lock 은 GPU 마다라 다른 GPU 에서 같은 실험을 띄우면 못 막음; Codex n100 r1·r2: 상태 JSON 을 쓸 수 있는 die 보다 먼저).
+-#   단계 process 도 fd 8 을 물려받아 끝까지 잡음. 못 잡으면 상태 파일을 건드리지 않고 exit 2.
+-if [[ "${DRY_RUN}" != 1 ]]; then
+-  mkdir -p "${RES_DIR}/record" && exec 8> "${RES_DIR}/record/.run.lock" && flock -n 8 \
+-    || { echo "[${TODO_ID}] 다른 실행이 이 결과 폴더 (${RES_DIR}) 를 쓰는 중 → 그 실행이 끝난 뒤 같은 명령 (상태 파일은 안 건드림)" >&2; exit 2; }
+-fi
+ need_ori
+ # 1. [Parser]
+ JM="${MODEL_KEY:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256}"; VP1="${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics"
+--- a/shells/others/physical_aware/truncated_vjs_body.sh
++++ b/shells/others/physical_aware/truncated_vjs_body.sh
+@@ -15,12 +15,9 @@
+ unset TODO_RUN_DIR   # 결과 자리는 wd_analysis <결과 key> 만 (밖에서 준 경로로 workdir 밖에 쓰지 않게; Codex r2)
+ export WD_TOPIC=physical_aware   # 결과 자리 topic 고정 (env 로 workdir 밖을 가리키지 않게; Codex sv r8)
+ TV_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
++TODO_RUN_LOCK=.run.lock   # 같은 결과 폴더를 두 실행이 함께 쓰지 않게: _todo.sh 가 log·상태 파일을 쓰기 전에 잡음 (2026-11-27)
+ source "${TV_SH_DIR}/_todo.sh" || exit 1
+ source "${TV_SH_DIR}/_stage.sh"
+-if [[ "${DRY_RUN}" != 1 ]]; then   # 같은 결과 폴더를 두 실행이 함께 쓰지 않게 (상태 JSON 을 쓰는 die 보다 먼저)
+-  mkdir -p "${RES_DIR}/record" && exec 8> "${RES_DIR}/record/.run.lock" && flock -n 8 \
+-    || { echo "[${TODO_ID}] 다른 실행이 이 결과 폴더 (${RES_DIR}) 를 쓰는 중 → 그 실행이 끝난 뒤 같은 명령 (상태 파일은 안 건드림)" >&2; exit 2; }
+-fi
+ # 1. [Parser]
+ RESULTS_DIR="${RES_DIR}/results"; EVAL_DIR="${RES_DIR}/eval"; RECORD_DIR="${RES_DIR}/record"; ST="${RECORD_DIR}/stage_times.csv"
+ LS_DIR="$(wd_analysis "${TV_LS_KEY}")" || die "TV_LS_KEY 이름이 규칙에 안 맞음: ${TV_LS_KEY}" 2
+--- /dev/null
++++ b/shells/offline/exp_add/infer_batch/batch_n_matches_batch1.sh
+@@ -0,0 +1,67 @@
++#!/bin/bash
++# 추론 batch·shard 가 결과를 바꾸지 않음 (2026-11-27; 폐쇄망 H100 80GB × 4 에서 한 번 돌려 확인; 이 서버에서는 돌리지 않음)
++# =====================================================================================================
++# Exp:      같은 입력을 batch 1 (GPU 하나) 로 한 번, batch N + GPU 4 장 shard (shells/offline/common/multi_gpu.sh run_sharded) 로 한 번 →
++#           항목마다 출력이 tol 안에서 같은지. 단계: ① 생성 (jepa_reward/gen.py, Wan2.2, prompt 2 × seed 2) ② 정확 VJS (jepa_score/measure.py)
++#           ③ PGML 식 지표 u_mag 등 (physical_aware/b5_metrics.py) ④ VideoPhy (physbench/videophy_eval.py). 끊고 다시 돌려도 같은 결과인지는 CPU pytest 가 봄.
++# 판정 기준: 비교 4 개가 모두 pass (utils_local/check/batch_equiv.py: gen latent max|차|/max|A| ≤ BC_TOL_GEN (0.05), 점수 상대 차 ≤ BC_TOL (1e-3)).
++#           bf16·batch 별 kernel 차이로 생성 latent 는 bit 단위로 같지 않을 수 있음 → 수치는 eval/batch_equiv_*.json 에 남김 (판정은 사람이).
++# Run:      GPUS=0,1,2,3 bash shells/offline/exp_add/infer_batch/batch_n_matches_batch1.sh     (DRY_RUN=1 = 명령만; 끊기면 같은 명령 → 끝난 것 건너뜀)
++# Env:      BC_N_PROMPTS (2) BC_N_SEEDS (2) BC_GEN_BATCH (4) BC_VJS_BATCH (4) BC_B5_BATCH (8) BC_VP_BATCH (8) BC_H·BC_W·BC_T (256·448·17) BC_NFE (20)
++# 결과:     workdir/_analysis/physical_aware/batch_n_matches_batch1/{results/, eval/batch_equiv_<단계>.json, record/{b1,bN}/…, record/log/}
++# =====================================================================================================
++set -o pipefail
++SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
++source "${SH_DIR}/../../../others/_common.sh" || exit 2
++source "${ROOT}/shells/others/_paths.sh" || exit 2
++source "${ROOT}/shells/offline/common/multi_gpu.sh" || exit 2
++cd "${ROOT}" || exit 1
++# 1. [Parser]
++GPUS="${GPUS:-0,1,2,3}"; G0="${GPUS%%,*}"
++NP="${BC_N_PROMPTS:-2}"; NS="${BC_N_SEEDS:-2}"; H="${BC_H:-256}"; W="${BC_W:-448}"; T="${BC_T:-17}"; NFE="${BC_NFE:-20}"
++GB="${BC_GEN_BATCH:-4}"; JB="${BC_VJS_BATCH:-4}"; B5B="${BC_B5_BATCH:-8}"; VB="${BC_VP_BATCH:-8}"; TOL="${BC_TOL:-1e-3}"; TOLG="${BC_TOL_GEN:-0.05}"
++for v in NP NS H W T NFE GB JB B5B VB; do [[ "${!v}" =~ ^[1-9][0-9]*$ ]] || { echo "[batch_check] ${v} 는 양의 정수: ${!v}" >&2; exit 2; }; done
++CKO="${ROOT}/ckpt/original_ckpt"; WAN="${CKO}/ours/Wan2.2-TI2V-5B-Diffusers"; JM="${CKO}/vjepa2-vitl-fpc64-256"; VP1="${CKO}/evaluator/phyeval/videocon_physics"
++PROMPTS="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"
++for f in "${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/config.json" "${PROMPTS}"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || { echo "[batch_check] 없음: ${f}" >&2; exit 3; }; done
++OUT="$(wd_analysis batch_n_matches_batch1)" || exit 2
++REC="${OUT}/record"; EV="${OUT}/eval"; export RECORD_DIR="${REC}"
++[[ "${DRY_RUN}" == 1 ]] || mkdir -p "${REC}/log" "${EV}" "${OUT}/results"
++if [[ "${DRY_RUN}" != 1 ]]; then   # 같은 결과 폴더를 두 실행이 함께 쓰지 않게 (log 쓰기 전)
++  exec 9> "${REC}/.run.lock" && flock -n 9 || { echo "[batch_check] 다른 실행이 ${OUT} 를 쓰는 중" >&2; exit 2; }
++fi
++LOG="${REC}/log/batch_n_matches_batch1.log"; [[ "${DRY_RUN}" == 1 ]] && LOG=/dev/null
++PYE=(/usr/bin/env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True "${PY}")
++one() { echo "+ CUDA_VISIBLE_DEVICES=${G0} $*" | tee -a "${LOG}"; [[ "${DRY_RUN}" == 1 ]] && return 0; CUDA_VISIBLE_DEVICES="${G0}" SHARD_ID=0 NUM_SHARDS=1 "$@" 2>&1 | tee -a "${LOG}"; return "${PIPESTATUS[0]}"; }
++many() { local d="$1"; shift; SHARD_LOG_DIR="${REC}/log/$d" run_sharded "$@" 2>&1 | tee -a "${LOG}"; return "${PIPESTATUS[0]}"; }
++cmp() { echo "+ batch_equiv $*" | tee -a "${LOG}"; [[ "${DRY_RUN}" == 1 ]] && return 0; "${PYE[@]}" -m utils_local.check.batch_equiv "$@" 2>&1 | tee -a "${LOG}"; return "${PIPESTATUS[0]}"; }
++FAIL=()
++echo "[batch_check] GPUS=${GPUS} gen ${NP}×${NS} ${H}×${W}×${T} nfe ${NFE} | batch gen ${GB} vjs ${JB} b5 ${B5B} vp ${VB} | out ${OUT#"${ROOT}"/}" | tee -a "${LOG}"
++# 2. [Run]
++GEN=(-m utils_local.jepa_reward.gen --ckpt "${WAN}" --prompts "${PROMPTS}" --limit_prompts "${NP}" --n_seeds "${NS}" --seed0 0 --H "${H}" --W "${W}" --T "${T}" --nfe "${NFE}" --cpu_offload 0)
++one "${PYE[@]}" "${GEN[@]}" --out "${REC}/b1/gen" --batch_size 1 || FAIL+=(gen_b1)
++many gen_bN "${PYE[@]}" "${GEN[@]}" --out "${REC}/bN/gen" --batch_size "${GB}" || FAIL+=(gen_bN)
++cmp gen --a "${REC}/b1/gen" --b "${REC}/bN/gen" --tol "${TOLG}" --out "${EV}/batch_equiv_gen.json" || FAIL+=(cmp_gen)
++# 같은 영상으로 다음 단계 (생성 차이가 평가 비교에 섞이지 않게 둘 다 b1 영상)
++VJ=(-m utils_local.jepa_score.measure --data_root "${REC}/b1/gen" --list "${REC}/b1/gen/list.csv" --model_key "${JM}" --T 16 --fps 4 --window center --save_sv 1 --device cuda)
++one "${PYE[@]}" "${VJ[@]}" --out "${REC}/b1/vjs" --batch_size 1 || FAIL+=(vjs_b1)
++many vjs_bN "${PYE[@]}" "${VJ[@]}" --out "${REC}/bN/vjs" --batch_size "${JB}" || FAIL+=(vjs_bN)
++cmp jsonl --a "${REC}/b1/vjs" --b "${REC}/bN/vjs" --keys score,sv_max,sv_min --tol "${TOL}" --out "${EV}/batch_equiv_vjs.json" || FAIL+=(cmp_vjs)
++B5=(-m utils_local.physical_aware.b5_metrics --gen_dir "${REC}/b1/gen" --device cuda)
++one "${PYE[@]}" "${B5[@]}" --out "${REC}/b1/b5/metrics.jsonl" --batch_size 1 || FAIL+=(b5_b1)
++many b5_bN "${PYE[@]}" "${B5[@]}" --out "${REC}/bN/b5/metrics.jsonl" --batch_size "${B5B}" || FAIL+=(b5_bN)
++one "${PYE[@]}" "${B5[@]}" --out "${REC}/bN/b5/metrics.jsonl" --num_shards "$(awk -F, '{print NF}' <<< "${GPUS}")" --merge 1 || FAIL+=(b5_merge)
++cmp jsonl --a "${REC}/b1/b5/metrics.jsonl" --b "${REC}/bN/b5/metrics.jsonl" --keys lpmc_trans,valid_frac,u_mag,pgml_trans,clip_temp,clip_text --tol "${TOL}" \
++  --out "${EV}/batch_equiv_b5.json" || FAIL+=(cmp_b5)
++CAP="${REC}/captions.csv"
++[[ "${DRY_RUN}" == 1 ]] || "${PYE[@]}" -c 'import csv,os,sys
++r=list(csv.DictReader(open(sys.argv[1]))); w=csv.writer(open(sys.argv[2]+".tmp","w",newline="")); w.writerow(["video","caption"])
++[w.writerow([os.path.basename(x["video"]),x["prompt"]]) for x in r]; os.replace(sys.argv[2]+".tmp",sys.argv[2])' "${REC}/b1/gen/list.csv" "${CAP}" || FAIL+=(captions)
++VP=(-m utils_local.physbench.videophy_eval --bench videophy --videos "${REC}/b1/gen/videos" --captions "${CAP}" --ckpt "${VP1}")
++one "${PYE[@]}" "${VP[@]}" --eval_dir "${EV}/vp_b1" --record_dir "${REC}/b1/videophy" --batch_size 1 || FAIL+=(vp_b1)
++many vp_bN "${PYE[@]}" "${VP[@]}" --eval_dir "${EV}/vp_bN" --record_dir "${REC}/bN/videophy" --batch_size "${VB}" || FAIL+=(vp_bN)
++one "${PYE[@]}" "${VP[@]}" --eval_dir "${EV}/vp_bN" --record_dir "${REC}/bN/videophy" --batch_size "${VB}" --num_shards 1 || FAIL+=(vp_merge)
++cmp csv --a "${EV}/vp_b1/videophy_per_video.csv" --b "${EV}/vp_bN/videophy_per_video.csv" --keys sa,pc --tol "${TOL}" --out "${EV}/batch_equiv_videophy.json" || FAIL+=(cmp_vp)
++# [Done]
++if (( ${#FAIL[@]} )); then echo "[batch_check] 실패·차이: ${FAIL[*]} (수치 ${EV#"${ROOT}"/}/batch_equiv_*.json, log ${LOG#"${ROOT}"/}; 같은 명령으로 이어서)" | tee -a "${LOG}"; exit 1; fi
++echo "[Done] batch_check: batch N + shard = batch 1 (tol gen ${TOLG}, 점수 ${TOL}) → ${EV#"${ROOT}"/}" | tee -a "${LOG}"
+--- /dev/null
++++ b/utils_local/check/batch_equiv.py
+@@ -0,0 +1,92 @@
++"""batch 1 실행과 batch N (또는 shard) 실행의 출력이 같은지 (2026-11-27; shells/offline/exp_add/infer_batch/batch_n_matches_batch1.sh 가 부름).
++
++  python -m utils_local.check.batch_equiv gen   --a <gen out A> --b <gen out B> [--tol 0.05]     latents/*.pt (같은 이름) 최대 |차| / max|A|, list.csv 같음
++  python -m utils_local.check.batch_equiv jsonl --a <파일 또는 폴더> --b … --keys score,sv_max [--tol 1e-3]   id 마다 숫자 key 의 상대 차 (폴더면 scores*.jsonl)
++  python -m utils_local.check.batch_equiv csv   --a <per_video.csv> --b … --id video --keys sa,pc [--tol 1e-3]
++출력: 한 줄 json (n, 최대 차, 넘은 것 예) → --out 에도 (tmp → rename). rc 0 = 모두 tol 안, 1 = 넘음, 2 = 비교할 것이 없거나 목록이 다름.
++"""
++import argparse
++import csv
++import glob
++import json
++import math
++import os
++import sys
++
++
++def _rel(a, b):
++    d = abs(a - b)
++    return d / max(abs(a), abs(b), 1e-12) if d else 0.0
++
++
++def cmp_gen(a, b):
++    import torch
++    la, lb = (sorted(os.listdir(os.path.join(x, "latents"))) for x in (a, b))
++    if not la or la != lb:
++        return {"error": f"latent 목록이 다름 ({len(la)} vs {len(lb)})"}, None
++    la_csv, lb_csv = (open(os.path.join(x, "list.csv")).read() for x in (a, b))
++    worst, rows = 0.0, []
++    for f in la:
++        x, y = (torch.load(os.path.join(d, "latents", f), map_location="cpu").float() for d in (a, b))
++        r = float((x - y).abs().max() / x.abs().max().clamp_min(1e-12))
++        rows.append((f, r)); worst = max(worst, r)
++    return {"n": len(la), "max_rel": worst, "list_same": la_csv == lb_csv, "worst": sorted(rows, key=lambda t: -t[1])[:3]}, worst
++
++
++def _jsonl_rows(p):
++    from utils_local.common.shard import read_jsonl
++    files = sorted(glob.glob(os.path.join(p, "scores*.jsonl"))) if os.path.isdir(p) else [p]
++    out = {}
++    for f in files:
++        for r in read_jsonl(f):
++            if "id" in r:
++                out[r["id"]] = r
++    return out
++
++
++def cmp_rows(ra, rb, keys):
++    if not ra or set(ra) != set(rb):
++        return {"error": f"id 목록이 다름 ({len(ra)} vs {len(rb)})"}, None
++    worst, bad = 0.0, []
++    for i in ra:
++        for k in keys:
++            x, y = ra[i].get(k), rb[i].get(k)
++            try:
++                x, y = float(x), float(y)
++            except (TypeError, ValueError):
++                return {"error": f"{i}.{k} 가 숫자가 아님 ({x!r}, {y!r})"}, None
++            if not (math.isfinite(x) and math.isfinite(y)):
++                return {"error": f"{i}.{k} 가 유한하지 않음"}, None
++            r = _rel(x, y); worst = max(worst, r); bad.append((i, k, x, y, r))
++    return {"n": len(ra), "keys": keys, "max_rel": worst, "worst": sorted(bad, key=lambda t: -t[4])[:3]}, worst
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("kind", choices=["gen", "jsonl", "csv"]); ap.add_argument("--a", required=True); ap.add_argument("--b", required=True)
++    ap.add_argument("--keys", default="score"); ap.add_argument("--id", default="video"); ap.add_argument("--tol", type=float, default=None)
++    ap.add_argument("--out", default="")
++    a = ap.parse_args(argv)
++    keys = [k for k in a.keys.split(",") if k]
++    if a.kind == "gen":
++        res, worst = cmp_gen(a.a, a.b); tol = 0.05 if a.tol is None else a.tol
++    elif a.kind == "jsonl":
++        res, worst = cmp_rows(_jsonl_rows(a.a), _jsonl_rows(a.b), keys); tol = 1e-3 if a.tol is None else a.tol
++    else:
++        rd = lambda p: {r[a.id]: r for r in csv.DictReader(open(p, newline=""))}
++        res, worst = cmp_rows(rd(a.a), rd(a.b), keys); tol = 1e-3 if a.tol is None else a.tol
++    res.update(kind=a.kind, a=a.a, b=a.b, tol=tol)
++    rc = 2 if worst is None else (0 if worst <= tol and res.get("list_same", True) else 1)
++    res["pass"] = rc == 0
++    line = json.dumps(res, ensure_ascii=False)
++    print(line, flush=True)
++    if a.out:
++        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
++        with open(a.out + ".tmp", "w") as f:
++            f.write(line + "\n")
++        os.replace(a.out + ".tmp", a.out)
++    return rc
++
++
++if __name__ == "__main__":
++    sys.exit(main())

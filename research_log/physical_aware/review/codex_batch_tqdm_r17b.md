@@ -1,0 +1,8 @@
+- [truncated_vjs.py:74](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:74) — **MAJOR** — `TVJS_ALLOW_OUT_ANYWHERE=1`이면 `workdir/` 밖에도 결과를 쓰고 기존 결과를 지울 수 있다. 수정: 환경변수 우회를 제거하고 테스트 임시 결과도 `workdir/` 아래에 둔다.
+- [truncated_vjs.py:769](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:769) — **MAJOR** — VideoPhy CSV가 fingerprint보다 나중에 수정됐다는 조건만으로 동일 실행 결과라고 판단하므로 다른 실행의 PC를 결합할 수 있다. 수정: 평가 시 CSV의 콘텐츠 해시를 실행 기록에 묶어 검증한다.
+- [truncated_vjs.py:771](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:771) — **MAJOR** — `--video_sha`가 없으면 클립 원본과 VJS 측정 원본을 대조하지 않아 동일 ID·구간의 다른 영상을 결합할 수 있으며, 실제 `gen` 경로도 이를 전달하지 않는다. 수정: 측정 당시 원본 해시를 필수로 전달하고 manifest와 대조한다.
+- [truncated_vjs.py:847](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:847) — **MAJOR** — `--motion_clips_dir` 없이 외부 motion 파일을 주면 영상 지문 검증 없이 이름만으로 결합해 다른 영상의 값으로 partial correlation을 계산할 수 있다. 수정: motion 입력에 측정 대상 영상의 지문을 요구하고 현재 클립과 대조한다.
+- [truncated_vjs.py:878](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:878) — **MAJOR** — DB 이름이 중복되면 요약은 덮어쓰고 행은 모두 유지해 k 선택과 독립 검정 역할을 잘못 계산할 수 있다. 수정: 표 생성 전에 중복 DB 이름과 입력 디렉터리를 거부한다.
+- [truncated_vjs.py:519](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:519) — **MINOR** — AUROC bootstrap을 반복마다 개별 계산해 실험 코드의 batch 연산 요구를 충족하지 못한다. 수정: 난수 소비 순서를 유지하면서 bootstrap 표본을 batch 단위로 처리한다.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

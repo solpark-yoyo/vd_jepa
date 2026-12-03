@@ -6,7 +6,14 @@
 #   값은 env/IMAGE.json: tag (이 폴더의 image 이름), ddiff_tag (tar 가 복원하는 이름), base, python, ddiff_tar
 # =====================================================================================================
 set -o pipefail
-ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="$(dirname "${ENVD}")"
+_code_root() {   # _code_root <폴더>: 그 폴더가 code ROOT (utils_local/ + shells/) 이면 그것, 아니면 그 아래 code 폴더가 하나일 때 그것 (env 를 ROOT 옆으로 옮긴 경우; 이름은 적지 않음)
+  local p="$1" c r="" n=0
+  [[ -d "${p}/utils_local" && -d "${p}/shells" ]] && { echo "${p}"; return 0; }
+  for c in "${p}"/*/; do c="${c%/}"; [[ -d "${c}/utils_local" && -d "${c}/shells" ]] && { r="${c}"; n=$((n + 1)); }; done
+  (( n == 1 )) && echo "${r}"
+}
+ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="${ROOT:-$(_code_root "$(dirname "${ENVD}")")}"   # env 는 ROOT/env 또는 ROOT 옆 (vd_jepa/env)
+[[ -n "${ROOT}" ]] || { echo "Error: env 위 폴더에서 code ROOT (utils_local/ + shells/) 를 하나로 못 정함 → ROOT=<code 폴더> 를 주세요" >&2; exit 2; }
 j() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],""))' "${ENVD}/IMAGE.json" "$1"; }
 TAG="${TAG:-$(j tag)}"; DTAG="$(j ddiff_tag)"; DTAG="${DTAG:-${TAG}}"; BASE="$(j base)"; IPY="$(j python)"
 TAR="${TAR:-${ENVD}/ddiff/$(j ddiff_tar)}"; DDIFF_BIN="${DDIFF_BIN:-ddiff}"; DRY_RUN="${DRY_RUN:-0}"
@@ -22,6 +29,6 @@ run "${DDIFF_BIN}" load "${TAR}" || exit 1
 [[ "${DTAG}" == "${TAG}" ]] || run docker tag "${DTAG}" "${TAG}" || exit 1
 cat <<EOF
 [Done] image ${TAG}. 실행 예 (ROOT 를 /workspace/root 에, GPU 전부):
-  docker run --rm -it --user 0:0 -e HOME=/root --gpus all --shm-size 64g -v ${ROOT}:/workspace/root -w /workspace/root ${TAG} bash
+  docker run --rm -it --user 0:0 -e HOME=/root --gpus all --shm-size 64g -v ${ROOT}:/workspace/root -v ${ENVD}:/workspace/env:ro -w /workspace/root ${TAG} bash   # env 는 ROOT 옆 → container 안 ../env
   # container 안: export B_PYTHON=${IPY}; bash shells/others/check/smoke.sh
 EOF

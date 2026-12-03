@@ -1,0 +1,64 @@
+--- a/utils_local/jepa_score/measure.py
++++ b/utils_local/jepa_score/measure.py
+@@ -21,6 +21,10 @@
+                  keys other code compares as a whole. A later run with another data_root, checkpoint path or checkpoint
+                  content stops (exit 2). A folder written before it (2026-11-17) gets one on its next run, after its
+                  args*.json is checked for the same data_root and model_key (the old checkpoint content cannot be checked).
++Several GPUs (2026-11-27): --shard_id/--num_shards default to env SHARD_ID/NUM_SHARDS (shells/offline/common/multi_gpu.sh run_sharded);
++every shard writes its own *_s{k}of{n} files and readers glob scores*.jsonl. Completeness check after all shards: run the same command
++with --num_shards 1 (it reads every shard's scores, measures what is still missing and exits 0 only when every id is done).
++Progress: a tqdm bar on stderr (total = ids of this shard, initial = already done).
+ Rerunning the same command skips the ids that already have a finite score in scores*.jsonl (an interrupted last line
+ is ignored; a "score": null line, from an unreadable video or a non-finite score, does not count as done and is tried again).
+ Exit code: 0 = all done (every id of this shard has a finite score), 3 = incomplete (the run went through the list but
+@@ -49,6 +53,7 @@
+ import torch
+ 
+ from utils_local.check import gpu_guard
++from utils_local.common import shard as SH
+ from . import videos
+ from . import vjepa2_score as V
+ 
+@@ -271,8 +276,7 @@
+     ap.add_argument("--eps", type=float, default=1e-6)
+     ap.add_argument("--limit", type=int, default=0, help="first n videos of the list (0 = all)")
+     ap.add_argument("--train_T", type=int, default=0, help="> 0: CogVideoX 학습 frame (T 장, VideoREPA 공식 규칙) 안에서 --stride·--window 로 고름 (--fps 는 안 씀)")
+-    ap.add_argument("--shard_id", type=int, default=0)
+-    ap.add_argument("--num_shards", type=int, default=1, help="split the list over processes / GPUs (item i goes to shard i %% n)")
++    SH.add_shard_args(ap)   # --shard_id/--num_shards, defaults from env SHARD_ID/NUM_SHARDS (item i goes to shard i % n)
+     ap.add_argument("--device", default="cuda")
+     ap.add_argument("--yield_gpu", type=int, default=0, help="1 = stop with exit code 75 between videos when another compute process is on the GPU")
+     ap.add_argument("--min_free_ram_gib", type=float, default=4.0, help="pause (75) when holding J on the CPU would leave less free RAM than this (0 = off)")
+@@ -418,6 +422,7 @@
+             if on:
+                 os.makedirs(os.path.join(args.out, sub), exist_ok=True)
+         chunk = args.jac_chunk
++        bar = SH.progress(len(mine), n_before, f"measure{sfx}", "video")
+         t_run = time.time()
+         n_run = n_fin = 0
+         with open(score_path, "a") as fs, open(timing_path, "a", newline="") as ft:
+@@ -455,6 +460,7 @@
+                 state["n_error"] += len(bad)
+                 if not ids:
+                     progress()
++                    bar.update(len(bad))
+                     continue
+                 x = torch.stack(clips).to(device)  # [B, T, 3, H, W]
+                 del clips
+@@ -534,6 +540,7 @@
+                 progress(done_this_run=n_run, mean_s=round(mean_s, 2),
+                          eta_min=round(max(0, left) * mean_s / 60, 1), last_id=ids[-1], last_score=float(val) if finite else None,
+                          jac_chunk=chunk)
++                bar.update(len(ids) + len(bad))
+         return finish(t_run, n_run)
+     except (KeyboardInterrupt, SystemExit) as e:  # Ctrl-C / kill: the finished videos are kept, run again to go on
+         progress(status="stopped", message=f"{type(e).__name__} {e}".strip())
+@@ -543,6 +550,8 @@
+         raise
+     finally:
+         signal.signal(signal.SIGTERM, old_term)
++        if "bar" in locals():
++            bar.close()
+ 
+ 
+ if __name__ == "__main__":

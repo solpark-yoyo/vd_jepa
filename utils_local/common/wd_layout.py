@@ -32,20 +32,23 @@ COMMON_KEYS = ("res", "clips", "steps", "lr", "rank")
 #   nneg batch 안 negative 수 · K anchor 당 positive 수 · tau InfoNCE 온도 · topk rSVD k · jT/js JEPA 창 frame 수·stride ·
 #   beta/sign/group reward 가중 β·부호·그룹 · teacher/layer/ds/coef/margin VideoREPA · ncand Best-of-N 후보 수
 METHOD_KEYS = ("alpha", "warmup", "lam_mode", "lam", "neg", "batch", "nneg", "K", "tau", "topk", "jT", "js",
-               "beta", "sign", "group", "teacher", "layer", "ds", "coef", "margin", "ncand", "guide", "gstart", "gend", "gevery")
+               "beta", "sign", "group", "teacher", "layer", "ds", "coef", "margin", "ncand", "guide", "gstart", "gend", "gevery",
+               "db", "G", "kl", "clip", "nfe")   # 2026-11-24 vjs_triplet_*: db = triplet DB 이름, G·kl·clip·nfe = GRPO group·KL·ratio clip·rollout step
 KEY_ORDER = COMMON_KEYS + METHOD_KEYS
 CODE2METHOD = {
     "baseline": "baseline", "base": "base", "repa": "videorepa", "videorepa": "videorepa",
     "aprx_vjs_loss": "aprx_vjs", "vjs_rw": "vjs_rw", "vjs_rw_contrastive": "vjs_rw_temporal", "vjs_draft": "vjs_draft",
     "pgml_loss": "pgml", "pgml_trans_loss": "pgml_trans", "ours_trans_loss": "lpmc_trans",
     "vjs_infonce": "vjs_infonce", "vjs_infonce_temporal": "vjs_infonce_temporal", "wmreward_bon": "wmreward", "physvid": "physvid", "vjs_guidance": "vjs_guidance",
-    "vjs_rank": "vjs_rank", "bon_base": "bon_base", "bon_wmreward": "bon_wmreward", "bon_vjs": "bon_vjs",   # 2026-11-19 B20·B21·B24
+    "vjs_rank": "vjs_rank", "bon_base": "bon_base", "bon_wmreward": "bon_wmreward", "bon_vjs": "bon_vjs", "bon_voe": "bon_voe", "bon_pc_oracle": "bon_pc_oracle",   # 2026-11-19 B20·B21·B24 (bon_voe 2026-11-29)
+    "vjs_triplet_dpo": "vjs_triplet_dpo", "vjs_triplet_dpo_random": "vjs_triplet_dpo_random", "vjs_triplet_grpo": "vjs_triplet_grpo",
+    "vjs_triplet_grpo_offline": "vjs_triplet_grpo_offline", "vjs_triplet_grpo_offline_random": "vjs_triplet_grpo_offline_random",   # 2026-11-24·25
     "CogVideoX-5B": "baseline", "VideoREPA-5B_released": "videorepa_released",
     "CogVideoX-5B_authors_videos": "baseline_authors_videos", "VideoREPA-5B_released_authors_videos": "videorepa_released_authors_videos",
 }
 METHODS = tuple(sorted(set(CODE2METHOD.values())))
 NO_TRAIN = ("baseline", "videorepa_released", "baseline_authors_videos", "videorepa_released_authors_videos", "wmreward", "physvid", "vjs_guidance",
-            "vjs_rank", "bon_base", "bon_wmreward", "bon_vjs")
+            "vjs_rank", "bon_base", "bon_wmreward", "bon_vjs", "bon_voe", "bon_pc_oracle")
 LAM_MODE_DEFAULT = {"aprx_vjs": "gradnorm", "vjs_infonce": "gradnorm", "vjs_infonce_temporal": "gradnorm",
                     "pgml": "sched", "pgml_trans": "sched", "lpmc_trans": "sched"}
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")

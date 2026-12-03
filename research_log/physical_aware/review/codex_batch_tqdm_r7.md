@@ -1,0 +1,7 @@
+- [apply.sh:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:18) — **MAJOR**: 새 결과 폴더에서 다른 실행이 먼저 잠금을 잡으면, `apply.sh` 실패 시 `cleanup`이 점유 중인 잠금 파일을 삭제해 후속 동시 실행을 허용합니다. **수정:** 잠금 파일을 삭제하지 말고 유지하세요.
+- [apply.sh:30](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:30) — **MAJOR**: 기존 proxy 잠금 파일이 명시 목록과 `PXL`에 중복되면 같은 잠금의 재획득에 실패해 적용과 롤백이 중단됩니다. **수정:** 잠금 경로를 중복 제거한 뒤 각각 한 번만 획득하세요.
+- [truncated_vjs_body.sh:54](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/truncated_vjs_body.sh:54) — **MAJOR**: WMReward 파일 전체의 수정 시각만 확인하므로 clip 변경 후 부분 재측정이 중단되면 이전 영상의 점수가 새 점수와 섞여 분석됩니다. **수정:** 사용되는 각 행의 `video_fp`를 현재 clip과 대조하고 불일치나 누락 시 중단하거나 WMReward를 제외하세요.
+- [leading_sgv_body.sh:84](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:84) — **MAJOR**: `LS_CLIP_ALLOW_SHORT=1`이면 짧은 영상을 표에서 제외해도 모든 영상의 구축을 요구하는 실행 shell의 기준과 달리 `완료`로 기록합니다. **수정:** 제외가 있으면 미완료로 기록하거나 실제 포함 집단에 맞게 판정 기준을 명시하세요.
+- [leading_sgv_body.sh:33](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:33) — **MINOR**: 상속된 `GPU_LOCK`이 `workdir` 밖을 가리키면 그곳에 디렉터리와 잠금 파일을 만듭니다. **수정:** 잠금 경로가 `workdir` 내부인지 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

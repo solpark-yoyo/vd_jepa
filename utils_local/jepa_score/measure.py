@@ -21,6 +21,11 @@ Files in <out> (with --num_shards n > 1 every shard writes its own set, "_s{k}of
                  keys other code compares as a whole. A later run with another data_root, checkpoint path or checkpoint
                  content stops (exit 2). A folder written before it (2026-11-17) gets one on its next run, after its
                  args*.json is checked for the same data_root and model_key (the old checkpoint content cannot be checked).
+Several GPUs (2026-11-27): --shard_id/--num_shards default to env SHARD_ID/NUM_SHARDS (shells/offline/common/multi_gpu.sh run_sharded);
+every shard writes its own *_s{k}of{n} files and readers glob scores*.jsonl. Completeness check after all shards: run the same command
+with --shard_id 0 --num_shards 1 (it reads every shard's scores, measures what is still missing and exits 0 only when every id is done),
+then python -m utils_local.jepa_score.merge_scores --dir <out> --list <list.csv> for one scores.jsonl (code that reads only that file).
+Progress: a tqdm bar on stderr (total = ids of this shard, initial = already done).
 Rerunning the same command skips the ids that already have a finite score in scores*.jsonl (an interrupted last line
 is ignored; a "score": null line, from an unreadable video or a non-finite score, does not count as done and is tried again).
 Exit code: 0 = all done (every id of this shard has a finite score), 3 = incomplete (the run went through the list but
@@ -49,6 +54,8 @@ import numpy as np
 import torch
 
 from utils_local.check import gpu_guard
+from utils_local.common import multi_gpu as MG
+from utils_local.common import shard as SH
 from . import videos
 from . import vjepa2_score as V
 
@@ -83,11 +90,24 @@ def is_finite_score(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def read_done(out_dir):
-    """ids already measured with a finite score by any shard of this output folder ("score": null = not done)."""
-    done = set()
-    for p in glob.glob(os.path.join(out_dir, "scores*.jsonl")):
-        done.update(r["id"] for r in read_jsonl(p) if is_finite_score(r.get("score")))
+def last_lines(out_dir):
+    """id -> (its last line, the file of that line). Files in mtime order (scores.jsonl and shard files; a line measured again comes later)."""
+    last = {}
+    for p in sorted(glob.glob(os.path.join(out_dir, "scores*.jsonl")), key=os.path.getmtime):
+        for r in read_jsonl(p):
+            if "id" in r:
+                last[r["id"]] = (r, p)
+    return last
+
+
+def read_done(out_dir, need_sv=False, need_emb=False):
+    """ids already measured by any shard of this output folder: the LAST line of the id (files in mtime order) has a finite
+    score ("score": null = not done) and, when this run saves them, the sv/ and emb/ files of that id exist (an id measured
+    again because its arrays were missing counts only by its new line)."""
+    done = {i for i, (r, _) in last_lines(out_dir).items() if is_finite_score(r.get("score"))}
+    for sub, on in (("sv", need_sv), ("emb", need_emb)):
+        if on:
+            done = {i for i in done if os.path.isfile(os.path.join(out_dir, sub, sv_name(i)))}
     return done
 
 
@@ -136,11 +156,19 @@ def sv_collisions(ids):
     return {k: v for k, v in by.items() if len(v) > 1}
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
 def rel(path):
-    """ROOT (the working directory) relative when inside it, else absolute (not tied to the folder name ori_vd_jepa_<N>)."""
+    """ROOT relative when inside it, else absolute (not tied to the folder name ori_vd_jepa_<N>, nor to the working directory)."""
     ap_ = os.path.abspath(path)
-    r = os.path.relpath(ap_)
+    r = os.path.relpath(ap_, ROOT)
     return ap_ if r.startswith("..") else r
+
+
+def root_abs(path):
+    """a rel() value back to an absolute path (relative = under ROOT)."""
+    return path if os.path.isabs(path) else os.path.join(ROOT, path)
 
 
 def file_sha(path, block=1 << 24):
@@ -224,7 +252,10 @@ def check_source(args):
             return {}
         # else another shard wrote it just now: compare with that one
     old = read_json_retry(path)
-    return {k: (old.get(k), v) for k, v in src.items() if old.get(k) != v}
+    # paths: the same folder counts as the same (old rel() was relative to the working directory = ROOT in every shell; now ROOT)
+    same = lambda k: old.get(k) == src[k] or (k in ("data_root", "model_key") and isinstance(old.get(k), str)
+                                               and same_path(root_abs(old[k]), root_abs(src[k])))
+    return {k: (old.get(k), v) for k, v in src.items() if not same(k)}
 
 
 COND_KEYS = ("T", "fps", "stride", "window", "transform", "transform_seed", "eps")
@@ -271,8 +302,8 @@ def parse(argv=None):
     ap.add_argument("--eps", type=float, default=1e-6)
     ap.add_argument("--limit", type=int, default=0, help="first n videos of the list (0 = all)")
     ap.add_argument("--train_T", type=int, default=0, help="> 0: CogVideoX 학습 frame (T 장, VideoREPA 공식 규칙) 안에서 --stride·--window 로 고름 (--fps 는 안 씀)")
-    ap.add_argument("--shard_id", type=int, default=0)
-    ap.add_argument("--num_shards", type=int, default=1, help="split the list over processes / GPUs (item i goes to shard i %% n)")
+    SH.add_shard_args(ap)   # --shard_id/--num_shards, defaults from env SHARD_ID/NUM_SHARDS (item i goes to shard i % n)
+    MG.add_args(ap)         # --num_gpus N: one process per GPU (common/multi_gpu.py), --batch_size per GPU, merged into the N = 1 file names
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--yield_gpu", type=int, default=0, help="1 = stop with exit code 75 between videos when another compute process is on the GPU")
     ap.add_argument("--min_free_ram_gib", type=float, default=4.0, help="pause (75) when holding J on the CPU would leave less free RAM than this (0 = off)")
@@ -283,7 +314,78 @@ def parse(argv=None):
         ap.error("--T must be even (tubelet size 2) or 1")
     if not 0 <= args.shard_id < args.num_shards:
         ap.error("--shard_id must be in [0, num_shards)")
+    if args.limit < 0:
+        ap.error("--limit must be >= 0 (0 = all)")
+    if args.num_gpus > 1 and args.num_shards > 1:
+        ap.error("--num_gpus and --num_shards are not used together")
+    if args.num_gpus > 1:
+        MG.check_num_gpus(args.num_gpus)   # exit 2 when fewer GPUs are visible
+        if not MG.device_ok(args.device):
+            ap.error("--num_gpus > 1 needs --device cuda (every worker sees its one GPU as cuda:0)")
+        if args.yield_gpu:
+            ap.error("--num_gpus > 1 with --yield_gpu 1: the workers would see each other as other jobs")
     return args
+
+
+def merge_shard_files(out_dir, names, need_sv=False, need_emb=False, stale=()):
+    """scores_s*of*.jsonl / timing_s*of*.csv (any N) → scores.jsonl / timing.csv, the file names of an N = 1 run. The lines of an id go
+    after the lines already in scores.jsonl, ids in list order; ids already finite there are not added again. A shard whose
+    lock is held (a live run) is left alone. The merged shard files (scores, timing, progress, args, lock) are removed."""
+    order = {n: k for k, n in enumerate(names)}
+    sp, tp = os.path.join(out_dir, "scores.jsonl"), os.path.join(out_dir, "timing.csv")
+    for f in (sp, tp):
+        if os.path.exists(f):
+            end_with_newline(f)
+    # an id whose last line (files in mtime order) is in scores.jsonl is already there; else its shard lines are taken (a newer
+    # measurement, e.g. one done again because its arrays were missing, wins over an older line in scores.jsonl, also after a crash)
+    base_ok = {i for i, (r, f) in last_lines(out_dir).items() if f == sp}
+    t_have = {r.get("id") for r in csv.DictReader(open(tp, newline=""))} if os.path.exists(tp) and os.path.getsize(tp) else set()
+    t_have -= set(stale)
+    add, add_t, merged = [], [], []
+    # 옛 shard 부터 (mtime 순): 같은 id 를 여러 N 의 shard 가 쟀으면 가장 나중 것 하나만 (sv/emb 파일도 마지막 측정이 씀)
+    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl")), key=os.path.getmtime):
+        sfx = os.path.basename(p)[len("scores"):-len(".jsonl")]
+        fd = run_lock(os.path.join(out_dir, f".measure{sfx}.lock"))
+        if fd is None:
+            print(f"[measure] {p}: another run holds this shard, not merged", flush=True); continue
+        merged.append((sfx, fd))
+        add += [r for r in read_jsonl(p) if r.get("id") not in base_ok]
+        q = os.path.join(out_dir, f"timing{sfx}.csv")
+        if os.path.exists(q):
+            add_t += [r for r in csv.DictReader(open(q, newline="")) if r.get("id") not in t_have]   # timing 은 timing.csv 에 없는 id 만 (scores 만 합치고 끊겨도 다시 맞음)
+    if not merged:
+        return 0
+    last = {r.get("id"): k for k, r in enumerate(add) if is_finite_score(r.get("score"))}
+    add = [r for k, r in enumerate(add) if last.get(r.get("id"), k) == k]   # an id measured by several shards: its last finite line only
+    lt = {r.get("id"): k for k, r in enumerate(add_t)}
+    add_t = [r for k, r in enumerate(add_t) if lt[r.get("id")] == k]
+    add.sort(key=lambda r: order.get(r.get("id"), len(order)))          # stable: an id keeps its own line order
+    add_t.sort(key=lambda r: order.get(r.get("id"), len(order)))
+    with open(sp + ".tmp", "w") as f:
+        if os.path.exists(sp):
+            f.write(open(sp).read())
+        for r in add:
+            f.write(json.dumps(r) + "\n")
+        f.flush(); os.fsync(f.fileno())
+    os.replace(sp + ".tmp", sp)
+    new = not os.path.exists(tp) or os.path.getsize(tp) == 0
+    with open(tp + ".tmp", "w", newline="") as f:
+        if not new:
+            f.write(open(tp).read())
+        w = csv.DictWriter(f, fieldnames=TIMING_COLS, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerows(add_t)
+    os.replace(tp + ".tmp", tp)
+    for sfx, fd in merged:
+        for name in (f"scores{sfx}.jsonl", f"timing{sfx}.csv", f"progress{sfx}.json", f"args{sfx}.json", f".measure{sfx}.lock"):
+            try:
+                os.unlink(os.path.join(out_dir, name))
+            except FileNotFoundError:
+                pass
+        os.close(fd)
+    print(f"[measure] merged {len(merged)} shard file set(s): {len(add)} score lines -> {sp}", flush=True)
+    return len(merged)
 
 
 def run_lock(path):
@@ -346,9 +448,9 @@ def run(argv, held):
         print(f"[measure] the list names {n_listed - len(names)} id(s) more than once: each is measured once", flush=True)
     if args.limit:
         names = names[:args.limit]
-    mine = [n for i, n in enumerate(names) if i % args.num_shards == args.shard_id]
-    done = read_done(args.out)
-    clash = sv_collisions(set(names) | done)
+    mine = SH.shard_items(names, args.shard_id, args.num_shards, args.batch_size)   # batch 통째로 한 shard 에 (batch 구성이 N = 1 과 같게)
+    done = read_done(args.out, args.save_sv, args.save_emb)
+    clash = sv_collisions(set(names) | read_done(args.out))   # every recorded id (also those whose sv/ emb/ file is missing)
     if clash:
         print(f"Error: these ids would share one sv/ emb/ file: {dict(list(clash.items())[:5])}. Rename the files.", flush=True)
         return 2
@@ -368,7 +470,7 @@ def run(argv, held):
 
     def finish(t_run=None, n_run=0):
         """completed when every id of this shard has a finite score, else incomplete (exit 3)."""
-        have = read_done(args.out)
+        have = read_done(args.out, args.save_sv, args.save_emb)
         missing = [n for n in mine if n not in have]
         state["done"] = len(mine) - len(missing)
         if missing:
@@ -381,6 +483,18 @@ def run(argv, held):
             print(f"[Done] {score_path}  ({n_run} measured in this run, {(time.time() - t_run) / 60:.1f} min)", flush=True)
         return 0
 
+    if args.num_gpus > 1 and todo:   # N GPUs: workers measure shard k % N, then the shard files are merged into scores.jsonl / timing.csv
+        stale = set(todo) & read_done(args.out)   # finite score but sv/emb missing: measured again, the new line must win at the merge
+        rc = MG.run_on_gpus("utils_local.jepa_score.measure", argv if argv is not None else sys.argv[1:], args.num_gpus, os.path.join(args.out, "log"),
+                            done_fn=lambda: len(read_done(args.out, args.save_sv, args.save_emb) & set(mine)), total=len(mine),
+                            desc=f"measure ×{args.num_gpus}gpu")
+        merge_shard_files(args.out, names, args.save_sv, args.save_emb, stale)
+        if rc:
+            progress(status="stopped" if rc == MG.SIG_RC else "failed", message=f"worker rc {rc}")
+            return rc
+        return finish()
+    if args.num_shards == 1:                     # 예전 N > 1 실행이 남긴 shard 파일 (살아 있는 shard 는 lock 으로 건너뜀) → N = 1 이름으로
+        merge_shard_files(args.out, names, args.save_sv, args.save_emb)
     if not todo:
         return finish()
 
@@ -418,6 +532,7 @@ def run(argv, held):
             if on:
                 os.makedirs(os.path.join(args.out, sub), exist_ok=True)
         chunk = args.jac_chunk
+        bar = SH.progress(len(mine), n_before, f"measure{sfx}", "video")
         t_run = time.time()
         n_run = n_fin = 0
         with open(score_path, "a") as fs, open(timing_path, "a", newline="") as ft:
@@ -455,6 +570,7 @@ def run(argv, held):
                 state["n_error"] += len(bad)
                 if not ids:
                     progress()
+                    bar.update(len(bad))
                     continue
                 x = torch.stack(clips).to(device)  # [B, T, 3, H, W]
                 del clips
@@ -534,6 +650,7 @@ def run(argv, held):
                 progress(done_this_run=n_run, mean_s=round(mean_s, 2),
                          eta_min=round(max(0, left) * mean_s / 60, 1), last_id=ids[-1], last_score=float(val) if finite else None,
                          jac_chunk=chunk)
+                bar.update(len(ids) + len(bad))
         return finish(t_run, n_run)
     except (KeyboardInterrupt, SystemExit) as e:  # Ctrl-C / kill: the finished videos are kept, run again to go on
         progress(status="stopped", message=f"{type(e).__name__} {e}".strip())
@@ -543,6 +660,8 @@ def run(argv, held):
         raise
     finally:
         signal.signal(signal.SIGTERM, old_term)
+        if "bar" in locals():
+            bar.close()
 
 
 if __name__ == "__main__":

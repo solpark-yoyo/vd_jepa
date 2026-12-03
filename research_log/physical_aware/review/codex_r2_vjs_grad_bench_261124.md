@@ -1,0 +1,7 @@
+- [utils_local/jepa_reward/jepa_grad.py:137](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/jepa_grad.py:137) — **MAJOR**: 고정 `eps_fd`를 쓰는 float32 차분에서 power iteration의 작은 섭동이 반올림으로 사라져 잘못된 rSVD gradient가 정상값으로 기록될 수 있다. 영상 크기의 선형 예제에서 두 번째 `Jv`의 입력 원소가 모두 변하지 않는 현상을 재현했다. **수정:** 정확한 JVP 또는 방향 크기에 맞춘 차분을 사용하고 실제 입력 크기로 검증한다.
+- [shells/others/physical_aware/vjs_grad_bench_body.sh:38](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_grad_bench_body.sh:38) — **MAJOR**: 일부 영상·방법이 실패해도 성공한 행만 집계하고 실험을 `완료` 처리해, 누락된 표본의 평균으로 판정할 수 있다. **수정:** 요청한 모든 영상·방법의 성공 여부를 확인하고 누락이 있으면 미완료로 처리한다.
+- [utils_local/physical_aware/vjs_grad_bench.py:216](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:216) — **MAJOR**: 재개 조건에 계산 코드의 지문이 없어 구현을 수정한 뒤 같은 명령을 실행하면 이전 행을 건너뛰고 서로 다른 구현의 결과를 섞는다. **수정:** 벤치와 gradient·전처리 구현의 지문을 조건에 포함하고 변경 시 재개를 막는다.
+- [shells/others/physical_aware/vjs_grad_bench_body.sh:44](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_grad_bench_body.sh:44) — **MAJOR**: 요약의 `VRAM×`는 영상별 peak 비율의 **평균**이어서 헤더의 peak VRAM 0.5배 기준과 다른 판정을 유도할 수 있다. **수정:** 기준에 맞는 peak 비율을 표시하고 평균 비율에는 평균임을 명시한다.
+- [utils_local/physical_aware/vjs_grad_bench.py:300](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:300) — **MINOR**: 정확 gradient의 norm이 0이어도 정의되지 않은 cosine과 norm 비율을 0으로 기록하고 정상 표본으로 집계한다. **수정:** 기준 norm이 0 또는 수치 임계치 미만이면 비교를 실패 처리한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

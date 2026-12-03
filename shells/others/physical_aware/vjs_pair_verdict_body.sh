@@ -21,7 +21,7 @@ WAN="${WAN_CKPT:-${ORI_DIR}/ckpt/original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers}"
 JM="${MODEL_KEY:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256}"
 VP1="${B11_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
 VP2="${B11_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
-EP="${B11_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
+EP="${B11_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
 for f in "${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/pytorch_model.bin" "${EP}"; do
   [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "가중치·입력 없음: ${f}" 3
 done

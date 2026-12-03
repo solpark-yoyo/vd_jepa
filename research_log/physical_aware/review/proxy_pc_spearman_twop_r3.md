@@ -1,0 +1,8 @@
+- [utils_local/physical_aware/proxy_pc_spearman.py:120](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:120) — **MAJOR**: 파일 간 성공·실패 기록이 충돌해도 유한한 과거 점수를 채택하고, 점수가 같으면 측정 구간 차이도 무시해 잘못된 영상을 표에 포함할 수 있습니다. 수정: 파일별 마지막 기록의 성공 여부와 구간 메타데이터를 비교하고 충돌 시 중단하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:183](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:183) — **MAJOR**: 장면별 label이 비어 있거나 중복돼도 검사를 통과하므로 조건 대응이 목록 순서에 좌우되고 장면 순열 p값이 틀릴 수 있습니다. 수정: 각 장면의 label이 존재하고 유일하며 조건 구성이 동일한지 검증하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:289](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:289) — **MAJOR**: IntPhys 2의 유의 표시에는 영상과 장면 p값이 모두 기준을 통과해야 하지만 실행 shell 헤더는 단일 순열 p 기준을 명시합니다. 수정: 합의된 판정 규칙에 맞춰 헤더와 계산을 일치시키세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:343](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:343) — **MAJOR**: 합친 CSV에는 장면 p값과 최종 유의 여부가 빠져 있어 IntPhys 2의 실제 판정을 복원할 수 없습니다. 수정: DB별 `spearman_p_scene`과 최종 `sig`를 CSV에도 기록하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:287](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:287) — **MINOR**: 장면이 묶인 경우 `p_method`에 `cluster=scene`을 붙이지만 `spearman_p` 자체는 영상 단위 순열 결과입니다. 수정: 영상과 장면 p값의 계산 방법을 각각 명시하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:224](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:224) — **MINOR**: `table`과 `merge`의 인수 검증이 기존 표 삭제보다 먼저 실패하면 이전 결과가 남아 재실행 결과로 오인될 수 있습니다. 수정: 검증 실패도 이전 결과를 무효화하거나 완료 상태를 별도로 기록하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 2 MINOR)

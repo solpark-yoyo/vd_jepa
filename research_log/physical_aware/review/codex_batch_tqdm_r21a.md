@@ -1,0 +1,5 @@
+- **MAJOR** — `workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:430`: `videophy_record`와 `videophy_fp`가 같은 평가 실행의 산출물인지 확인하지 않아, 이전 PC 기록과 새 영상의 fingerprint를 조합해도 `verified=true`가 될 수 있습니다. **수정:** 실행 ID 또는 기록 파일 해시로 두 산출물을 연결해 검증하세요.
+- **MAJOR** — `utils_local/jepa_score/sv_trunc.py:102`: 중복 측정의 충돌 검사에서 `native_fps`, `short`, `eof_filled`를 빠뜨려 값이 다른 shard 중 파일 수정 시각에 따라 선택된 행이 클립 속도와 표의 영상 포함 여부를 바꿀 수 있습니다. **수정:** 소비하는 구간·품질 필드를 모두 비교하고 충돌 시 중단하세요.
+- **MAJOR** — `workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:449`: full VJS 합이 같아도 서로 다른 singular value 배열일 수 있어, 예를 들어 `[4, 1]`과 `[2, 2]`는 검사를 통과하지만 top-1 점수는 다릅니다. 재측정 중단으로 이전 score와 새 배열이 섞여도 이를 놓칠 수 있습니다. **수정:** 측정 행에 저장 배열의 해시나 측정 ID를 기록하고 표 생성 시 대조하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

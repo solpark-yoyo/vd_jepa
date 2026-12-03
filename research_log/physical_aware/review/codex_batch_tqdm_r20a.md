@@ -1,0 +1,4 @@
+- **MAJOR** — [utils_local/jepa_score/sv_trunc.py:91](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:91): 파일 전체의 수정 시각으로 행의 선후를 정하므로, A 파일의 영상 성공 후 B 파일에 같은 영상의 실패가 기록되고 A에 다른 영상이 추가되면 오래된 성공을 최신 결과로 잘못 선택한다. 수정: 측정 행마다 순서를 기록하고 영상별 최신 행을 선택한다.
+- **MAJOR** — [utils_local/jepa_score/sv_trunc.py:100](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:100): 이전 성공 행까지 다른 shard의 성공 행과 비교하므로, 누락된 `sv`를 재측정한 뒤 병합 도중 중단되어 이전 점수와 새 점수가 두 파일에 남으면 정상적인 재개 결과도 충돌로 거부한다. 수정: 영상별 최신 측정을 식별한 뒤 병합이 중단된 중복 행을 처리한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 0 MINOR)

@@ -1,0 +1,5 @@
+- **MAJOR** — [utils_local/check/batch_equiv.py:54](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/batch_equiv.py:54): 양쪽에서 같은 항목의 `score`가 `null`이면 그 항목을 모두 제외하고 나머지만 비교해 통과할 수 있습니다. 수정: 기대 ID 전체를 확인하고 각 ID에 유효한 점수가 있는지 검사하세요.
+- **MAJOR** — [shells/offline/common/multi_gpu.sh:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:73): worker 시작과 PID 기록 사이에 부모가 `SIGKILL`되면 감시자가 worker를 놓쳐 재개 실행과 동시에 결과를 쓸 수 있습니다. 수정: PID 등록과 부모 생존 확인을 마친 뒤 worker가 작업을 시작하도록 동기화하세요.
+- **MAJOR** — [shells/others/check/batch_n_matches_batch1.sh:46](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/batch_n_matches_batch1.sh:46): `many()`가 상속된 `SHARD_ID`와 `NUM_SHARDS`를 초기화하지 않아 기존 shard 환경에서 `--num_gpus`와 충돌합니다. 수정: `one()`처럼 `SHARD_ID=0 NUM_SHARDS=1`을 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

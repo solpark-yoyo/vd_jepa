@@ -1,0 +1,9 @@
+- [utils_local/physical_aware/b24_bon.py:176](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:176) — **MAJOR** — WMReward 점수의 `file_fp`는 영상 앞뒤 1 MiB만 검사하므로, `cand_fp.json` 최초 기록 전에 영상 중간이 바뀌면 이전 `surprise`를 재사용할 수 있습니다. **수정:** 점수 생성·재개·선택 시 영상 전체 SHA-256을 저장하고 비교하세요.
+- [utils_local/physical_aware/b24_bon.py:178](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:178) — **MAJOR** — `cand_fp.json`이 `--vjs` 측정 결과와 연결되어 있지 않아, 같은 ID의 다른 영상으로 측정한 VJS 폴더를 지정해도 그 점수를 사용할 수 있습니다. **수정:** VJS 측정 기록에 입력 영상의 전체 해시를 저장하고 선택 시 대조하세요.
+- [utils_local/physical_aware/b24_bon.py:85](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:85) — **MAJOR** — 전체 로그 합·최대·최소·clipped 개수가 같아도 특이값 배열은 다를 수 있어 잘못된 top-k 점수가 검사를 통과합니다. **수정:** 측정 기록에 해당 `sv` 파일의 해시를 저장하고 선택 시 검증하세요.
+- [utils_local/physical_aware/b24_bon.py:241](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:241) — **MAJOR** — 표 작성 시 `--arm` 이름과 selection 메타데이터의 `rule`을 대조하지 않아 WMReward 결과를 VJS 결과로 표시할 수 있습니다. **수정:** 각 selection의 `rule`이 arm 이름과 일치하는지 확인하세요.
+- [utils_local/jepa_score/sv_trunc.py:43](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:43) — **MINOR** — 유한한 특이값도 제곱 시 overflow 또는 underflow하여 `topk_energy`가 `NaN`이나 `None`을 반환할 수 있습니다. **수정:** 최댓값으로 정규화한 뒤 제곱합의 비율을 계산하세요.
+- [utils_local/jepa_score/sv_trunc.py:31](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:31) — **MINOR** — `eps=0`에서 특이값이 0이면 `truncated_vjs`와 `full_vjs`가 `-inf`를 반환합니다. **수정:** 두 함수에서 `eps`가 유한한 양수인지 검증하세요.
+- [utils_local/jepa_score/sv_trunc.py:29](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:29) — **MINOR** — `k=1.9` 같은 값을 `int(k)`로 잘라 `truncated_vjs`와 `topk_energy`가 요청과 다른 개수의 특이값을 사용합니다. **수정:** `k`가 정수인지 먼저 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 3 MINOR)

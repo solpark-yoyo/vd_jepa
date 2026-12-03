@@ -32,6 +32,7 @@ batch: --batch_size = 한 번에 decode 하는 video 수. 공식 compute_vjepa_l
 import argparse
 import copy
 import csv
+import glob
 import hashlib
 import importlib.machinery
 import importlib.util
@@ -43,9 +44,10 @@ import subprocess
 import sys
 import time
 import types
+from utils_local.common.baselines import baseline_dir
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-WM_ROOT = os.path.join(ROOT, "utils_local", "third_party", "WMReward")
+WM_ROOT = baseline_dir("WMReward")   # common/baselines.py
 VITL_URL = "https://dl.fbaipublicfiles.com/vjepa2/vitl.pt"
 VITL_LOCAL = os.path.join(ROOT, "ckpt", "original_ckpt", "vjepa2-vitl-fpc64-256", "original", "model.pth")
 # generator_i2v_multinode.py (sampling_method 'rejection') 의 argparse 기본값 = BoN 공식 설정
@@ -258,13 +260,16 @@ def condition(local_ckpt, wm_root):
 
 
 def cmd_score(a):
+    if a.num_gpus > 1:
+        return score_multi_gpu(a)
     import torch
     from utils_local.jepa_reward.wan import file_fp
     rows = list(csv.DictReader(open(a.cands)))
     cond = condition(a.vjepa_ckpt, a.wm_root)
     cp = os.path.join(os.path.dirname(os.path.abspath(a.out)), "condition.json")
-    if not os.path.exists(cp) and read_jsonl(a.out):    # Codex r2: 조건 기록 없는 옛 점수는 재사용하지 않음
-        raise SystemExit(f"[wmreward_bon] {a.out} 에 점수가 있는데 {cp} 가 없음 → 조건을 모르는 점수와 섞지 않음 (옛 파일을 옮긴 뒤 다시)")
+    olds = [x for x in [a.out] + glob.glob(f"{a.out[:-6]}.s*of*.jsonl") if read_jsonl(x)] if a.out.endswith(".jsonl") else ([a.out] if read_jsonl(a.out) else [])
+    if not os.path.exists(cp) and olds:              # Codex r2 (+ H100 r1: shard 파일도): 조건 기록 없는 옛 점수는 재사용하지 않음
+        raise SystemExit(f"[wmreward_bon] {olds[:2]} 에 점수가 있는데 {cp} 가 없음 → 조건을 모르는 점수와 섞지 않음 (옛 파일을 옮긴 뒤 다시)")
     if os.path.exists(cp):
         old = json.load(open(cp))
         if old != cond:
@@ -272,17 +277,20 @@ def cmd_score(a):
     missing = [r["cand_video"] for r in rows if not os.path.isfile(os.path.join(a.cand_root, r["cand_video"]))]
     if missing:
         raise SystemExit(f"[wmreward_bon] 후보 video 없음 {len(missing)} 개: {missing[:3]} (gen 단계를 먼저)")
-    trim_partial(a.out)                              # 끊긴 마지막 줄을 먼저 잘라 낸 뒤 완료 목록을 읽음 (Codex r1)
-    done = read_jsonl(a.out)
+    out_w = shard_out(a.out, a.shard_id, a.num_shards)  # shard 마다 따로 쓰고 (scores.s<i>of<n>.jsonl) merge 로 합침 (2026-11-27 H100 × 4)
+    trim_partial(out_w)                              # 끊긴 마지막 줄을 먼저 잘라 낸 뒤 완료 목록을 읽음 (Codex r1)
+    done = {**read_jsonl(a.out), **read_jsonl(out_w)} if out_w != a.out else read_jsonl(a.out)
     fps = {r["cand_video"]: file_fp(os.path.join(a.cand_root, r["cand_video"])) for r in rows}
     ok = lambda r: (r["cand_video"] in done and done[r["cand_video"]].get("video_fp") == fps[r["cand_video"]]
                     and isinstance(done[r["cand_video"]].get("surprise"), float) and math.isfinite(done[r["cand_video"]]["surprise"]))
-    todo = [r for r in rows if not ok(r)]
-    print(f"[wmreward_bon] score: {len(rows) - len(todo)} done, {len(todo)} to do -> {a.out}", flush=True)
+    mine = [r for i, r in enumerate(rows) if i % a.num_shards == a.shard_id]       # 고정 i % n 분할 (공용 shard_items 와 같은 규칙)
+    todo = [r for r in mine if not ok(r)]
+    print(f"[wmreward_bon] score (shard {a.shard_id}/{a.num_shards}): {len(mine) - len(todo)} done, {len(todo)} to do -> {out_w}", flush=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(cp + ".tmp", "w") as f:
+    tmp = f"{cp}.tmp.{os.getpid()}"                  # shard 가 동시에 써도 겹치지 않게 (내용은 같음)
+    with open(tmp, "w") as f:
         json.dump(cond, f, indent=1)
-    os.replace(cp + ".tmp", cp)
+    os.replace(tmp, cp)
     if not todo:
         return 0
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -292,7 +300,9 @@ def cmd_score(a):
     models = build_models(backbones, a.vjepa_ckpt, dev)
     print(f"[wmreward_bon] ViT-L load {time.time() - t0:.1f} s on {dev} (timm shim {shim})", flush=True)
     bad = 0
-    with open(a.out, "a") as f:
+    from tqdm import tqdm
+    pbar = tqdm(total=len(todo), desc=f"wmreward score s{a.shard_id}/{a.num_shards}", unit="video", mininterval=30, file=sys.stdout)
+    with open(out_w, "a") as f:
         for s in range(0, len(todo), a.batch_size):
             chunk = todo[s:s + a.batch_size]
             tensors = [frames_to_tensor(load_frames(os.path.join(a.cand_root, r["cand_video"]))) for r in chunk]
@@ -303,19 +313,93 @@ def cmd_score(a):
                 try:
                     v = surprise(wm, models, vt)
                 except Exception as e:                       # 한 video 실패는 기록하고 계속 (끝에 exit 1)
-                    print(f"[wmreward_bon] {r['cand_video']}: 실패 {e!r}", flush=True); bad += 1; continue
+                    print(f"[wmreward_bon] {r['cand_video']}: 실패 {e!r}", flush=True); bad += 1; pbar.update(1); continue
                 if not math.isfinite(v):
-                    print(f"[wmreward_bon] {r['cand_video']}: surprise 가 유한하지 않음 → 완료로 치지 않음", flush=True); bad += 1; continue
+                    print(f"[wmreward_bon] {r['cand_video']}: surprise 가 유한하지 않음 → 완료로 치지 않음", flush=True); bad += 1; pbar.update(1); continue
                 peak = torch.cuda.max_memory_allocated() / (1 << 20) if torch.cuda.is_available() else 0
                 rec = {"cand_video": r["cand_video"], "prompt_id": r["prompt_id"], "slot_seed": int(r["slot_seed"]), "cand_k": int(r["cand_k"]),
                        "cand_seed": int(r["cand_seed"]), "surprise": v, "similarity": 1.0 - v, "n_frames": int(vt.shape[2]),
                        "video_fp": fps[r["cand_video"]], "sec": round(time.time() - t1, 3), "peak_vram_mib": round(peak)}
                 f.write(json.dumps(rec) + "\n"); f.flush()
                 print(f"[wmreward_bon] {r['cand_video']}  surprise {v:.6f}  {rec['sec']} s", flush=True)
+                pbar.update(1)
+    pbar.close()
     if bad:
         print(f"[wmreward_bon] 실패 {bad} 개 (같은 명령으로 다시)", flush=True)
         return 1
-    print(f"[Done] score -> {a.out}", flush=True)
+    print(f"[Done] score -> {out_w}", flush=True)
+    return 0
+
+
+def score_multi_gpu(a):
+    """--num_gpus N (2026-11-27, 폐쇄망 H100 × 4): 처음 N 개 보이는 GPU 마다 이 명령을 --shard_id i --num_shards N 으로 하나씩 띄우고
+    (GPU 마다 scorer 하나, --batch_size 는 GPU 하나당), 모두 끝나면 merge 로 N=1 과 같은 --out 을 씀. 점수는 영상별 (scorer 는 영상 하나씩).
+    이어 하기: 각 shard 가 본 파일·자기 shard 파일의 완료를 건너뜀 → 같은 명령으로 다시 (N 을 바꿔도 본 파일에 합친 것은 재사용).
+    신호를 받으면 모든 shard 에 TERM 을 보내고 기다린 뒤 130."""
+    import signal
+    vis = [x for x in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if x.strip()]
+    if not vis:
+        import torch
+        vis = [str(i) for i in range(torch.cuda.device_count())]
+    if len(vis) < a.num_gpus:
+        raise SystemExit(f"[wmreward_bon] --num_gpus {a.num_gpus} > 보이는 GPU {len(vis)} 개 ({vis})")
+    base = [sys.executable, "-m", "utils_local.physical_aware.wmreward_bon", "score", "--cands", a.cands, "--cand_root", a.cand_root, "--out", a.out,
+            "--batch_size", str(a.batch_size), "--vjepa_ckpt", a.vjepa_ckpt, "--wm_root", a.wm_root, "--num_gpus", "1", "--num_shards", str(a.num_gpus)]
+    procs = []
+    def stop(signum, frame):
+        for p in procs:
+            if p.poll() is None:
+                p.terminate()
+        for p in procs:
+            p.wait()
+        raise SystemExit(130)
+    signal.signal(signal.SIGTERM, stop); signal.signal(signal.SIGINT, stop)
+    for i in range(a.num_gpus):
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=vis[i], SHARD_ID=str(i), NUM_SHARDS=str(a.num_gpus))
+        print(f"[wmreward_bon] shard {i}/{a.num_gpus} → GPU {vis[i]}", flush=True)
+        procs.append(subprocess.Popen(base + ["--shard_id", str(i)], env=env, stdin=subprocess.DEVNULL))
+    rcs = [p.wait() for p in procs]
+    if any(r < 0 or r in (130, 137, 143) for r in rcs):
+        return 130
+    if any(rcs):
+        print(f"[wmreward_bon] shard 실패 rc={rcs} (같은 명령으로 이어서)", flush=True)
+        return next(r for r in rcs if r)
+    return cmd_merge(argparse.Namespace(cands=a.cands, cand_root=a.cand_root, out=a.out, num_shards=a.num_gpus))
+
+
+def shard_out(out, shard_id, num_shards):
+    if num_shards == 1:
+        return out
+    if not out.endswith(".jsonl"):
+        raise SystemExit(f"[wmreward_bon] --out 은 .jsonl: {out}")
+    return f"{out[:-6]}.s{shard_id}of{num_shards}.jsonl"
+
+
+def cmd_merge(a):
+    """shard 점수 (scores.s<i>of<n>.jsonl) 를 --out 에 합침 (tmp → rename). 후보마다 유효한 마지막 기록 (본 파일 → shard 0..n−1 순).
+    --cands 의 모든 후보에 지금 영상 지문과 같은 유한 점수가 있어야 씀 (빠지면 exit 3: score 를 같은 명령으로 이어서)."""
+    from utils_local.jepa_reward.wan import file_fp
+    rows = list(csv.DictReader(open(a.cands)))
+    cp = os.path.join(os.path.dirname(os.path.abspath(a.out)), "condition.json")
+    if not os.path.exists(cp):
+        raise SystemExit(f"[wmreward_bon] merge: {cp} 없음 → 조건을 모르는 점수는 합치지 않음")
+    fps = {r["cand_video"]: file_fp(os.path.join(a.cand_root, r["cand_video"])) for r in rows}
+    parts = [a.out] + [shard_out(a.out, i, a.num_shards) for i in range(a.num_shards)]
+    merged = {}
+    for p in parts:                                  # 지금 영상 지문과 같은 유한 점수만 (옛 영상·순서가 바뀐 shard 의 기록은 버림; Codex H100 r1)
+        for k, r in read_jsonl(p).items():
+            if k in fps and r.get("video_fp") == fps[k] and isinstance(r.get("surprise"), float) and math.isfinite(r["surprise"]):
+                merged[k] = r
+    miss = [r["cand_video"] for r in rows if r["cand_video"] not in merged]
+    if miss:
+        print(f"[wmreward_bon] merge: 점수가 없거나 영상과 다른 후보 {len(miss)} 개 (예 {miss[:3]}) → score 를 같은 명령으로 이어서", flush=True)
+        return 3
+    tmp = f"{a.out}.tmp.{os.getpid()}"
+    with open(tmp, "w") as f:
+        for r in rows:
+            f.write(json.dumps(merged[r["cand_video"]]) + "\n")
+    os.replace(tmp, a.out)
+    print(f"[wmreward_bon] merge: {len(rows)} 후보 ← {len(parts)} 파일 → {a.out}", flush=True)
     return 0
 
 
@@ -508,6 +592,12 @@ def main(argv=None):
     p.add_argument("--cands", required=True); p.add_argument("--cand_root", required=True); p.add_argument("--out", required=True)
     p.add_argument("--batch_size", type=int, default=4, help="한 번에 decode 하는 video 수 (scorer 는 video 하나씩)")
     p.add_argument("--vjepa_ckpt", default=VITL_LOCAL); p.add_argument("--wm_root", default=WM_ROOT)
+    p.add_argument("--shard_id", type=int, default=int(os.environ.get("SHARD_ID", 0)), help="후보 i 중 i %% num_shards == shard_id 만 (기본 env SHARD_ID)")
+    p.add_argument("--num_shards", type=int, default=int(os.environ.get("NUM_SHARDS", 1)), help="1 = 나누지 않음 (기본 env NUM_SHARDS)")
+    p.add_argument("--num_gpus", type=int, default=1, help="N > 1: 처음 N 개 보이는 GPU 마다 shard 하나 (batch_size 는 GPU 하나당) 뒤 merge")
+    p = sp.add_parser("merge")
+    p.add_argument("--cands", required=True); p.add_argument("--cand_root", required=True); p.add_argument("--out", required=True)
+    p.add_argument("--num_shards", type=int, required=True)
     p = sp.add_parser("select")
     p.add_argument("--cands", required=True); p.add_argument("--cand_root", required=True); p.add_argument("--scores", required=True)
     p.add_argument("--gen_out", required=True); p.add_argument("--results", required=True); p.add_argument("--captions", required=True)
@@ -523,7 +613,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if getattr(a, "batch_size", 1) < 1:
         raise SystemExit("--batch_size 는 1 이상")
-    return {"plan": cmd_plan, "score": cmd_score, "select": cmd_select, "check": cmd_check, "check_base": cmd_check_base}[a.cmd](a)
+    if hasattr(a, "num_shards") and (a.num_shards < 1 or not 0 <= getattr(a, "shard_id", 0) < a.num_shards):
+        raise SystemExit("--num_shards ≥ 1, 0 ≤ --shard_id < --num_shards")
+    if getattr(a, "num_gpus", 1) < 1 or (getattr(a, "num_gpus", 1) > 1 and getattr(a, "num_shards", 1) != 1):
+        raise SystemExit("--num_gpus ≥ 1, --num_gpus > 1 이면 --num_shards 는 주지 않음 (스스로 나눔)")
+    return {"plan": cmd_plan, "score": cmd_score, "select": cmd_select, "check": cmd_check, "check_base": cmd_check_base, "merge": cmd_merge}[a.cmd](a)
 
 
 if __name__ == "__main__":

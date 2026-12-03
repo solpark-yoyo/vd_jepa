@@ -69,11 +69,12 @@ OLD_HP = {   # 2026-11-18 ckpt/lora_ckpt 의 B9 clips8 steps40 hp 폴더 (B2c Lo
 
 
 def test_b9_dirs_sh_matches_lora_hp_and_python():
+    from utils_local.common.baselines import baseline_dir   # 공식 repo 자리 (2026-11-27 baselines/ 로 옮김)
     """_lora_loss_arms_dirs.sh 의 b9_mdir (online B2c 값) = wd_layout.method_dir(parse_lora_hp(옛 hp) + seed) 이고, setting 이름이 맞는지."""
     env = dict(os.environ, ROOT=ROOT, B9_CLIPS="8", B9_STEPS="40", B9_EVAL_SEEDS="2", PATH="/usr/local/bin:/usr/bin:/bin:" + os.environ.get("PATH", ""))
     arms = list(OLD_HP)
     script = (f'set -e; source "{ROOT}/shells/online/physical_aware/_cfg.sh" >/dev/null 2>&1; source "{ROOT}/shells/others/_paths.sh"; '
-              f'WAN=/x/Wan2.2-TI2V-5B-Diffusers; EP="{ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"; '
+              f'WAN=/x/Wan2.2-TI2V-5B-Diffusers; EP="{baseline_dir("VideoREPA", "evaluation/videophy/videophy.txt")}"; '
               f'source "$(wd_shell common/physical_aware/_lora_loss_arms_dirs.sh)"; echo "$SETTING"; echo "$B9_TAG"; '
               + "".join(f'b9_mdir {a}; ' for a in arms) + "b9_mdir baseline")
     out = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, check=True).stdout.split("\n")

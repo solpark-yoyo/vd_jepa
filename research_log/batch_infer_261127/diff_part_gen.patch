@@ -1,0 +1,99 @@
+--- a/utils_local/jepa_reward/gen.py
++++ b/utils_local/jepa_reward/gen.py
+@@ -19,7 +19,11 @@
+   pipeline·LoRA fuse (scale = lora_alpha/rank)·DPM trailing·VAE slicing/tiling = physbench/vrepa_gen.build_pipe 그대로 (lora_train/cogvideox.load_pipeline),
+   기본 480×720×49, 50 step, guidance 6 (use_dynamic_cfg), fps 8, negative prompt 없음, prompt = 주어진 줄 그대로 (긴 prompt 변환 없음).
+   --lora = <폴더>/pytorch_lora_weights.safetensors (train.py --backbone cogvideox 출력 또는 공개 VideoREPA_5B), rank·alpha 는 옆 .json 또는
+-  --rank·--lora_alpha. latent 는 [16, F, H/8, W/8] (VAE scaling 된 공간), emb [226, 4096]. VideoPhy 평가용 영상은 physbench/vrepa_gen 을 씀."""
++  --rank·--lora_alpha. latent 는 [16, F, H/8, W/8] (VAE scaling 된 공간), emb [226, 4096]. VideoPhy 평가용 영상은 physbench/vrepa_gen 을 씀.
++여러 GPU (2026-11-27): --shard_id/--num_shards (기본 env SHARD_ID/NUM_SHARDS; shells/offline/common/multi_gpu.sh run_sharded) 이면 (prompt × seed)
++  목록의 자리 k 를 shard k % n 이 생성 (같은 --out·--videos_dir 를 함께 씀; seed 는 항목마다 고정이라 shard·batch 와 무관). 함께 쓰는 파일
++  (gen_conf·list·prompt_log·emb) 은 process 마다 다른 tmp → rename, gen_log 는 shard 마다 gen_log.s<i>of<n>.csv. 끝난 뒤 확인:
++  python -m utils_local.common.shard check_files --list <out>/list.csv --root <out> (영상 전부 있는지). 진행 = tqdm (stderr)."""
+ import argparse
+ import csv
+ import hashlib
+@@ -31,6 +35,7 @@
+ 
+ import torch
+ 
++from utils_local.common import shard as SH
+ from utils_local.common import video_out as VO
+ from utils_local.jepa_reward import wan
+ 
+@@ -120,9 +125,10 @@
+     if bad:
+         raise SystemExit(f"[gen] {path}: prompt_id {bad[:3]} 가 예전에 다른 prompt 로 쓰였음 → 다른 --out 을 쓰거나 옛 결과를 옮긴 뒤 다시")
+     log.update(cur)
+-    with open(path + ".tmp", "w") as f:
++    tmp = f"{path}.tmp.{os.getpid()}"   # shard 가 함께 씀: tmp 이름이 겹치지 않게
++    with open(tmp, "w") as f:
+         json.dump(log, f, indent=1, sort_keys=True)
+-    os.replace(path + ".tmp", path)
++    os.replace(tmp, path)
+ 
+ 
+ def emb_ok(path):
+@@ -153,6 +159,7 @@
+     ap.add_argument("--lora_alpha", type=float, default=None, help="cogvideox 만 (없으면 LoRA 옆 .json)")
+     ap.add_argument("--batch_size", type=int, default=1, help="한 pipeline 호출의 video 수")
+     ap.add_argument("--cpu_offload", type=int, default=1)
++    SH.add_shard_args(ap)
+     ap.add_argument("--adopt_legacy", type=int, default=0, help="1 = gen_conf.json 이 없는 Wan2.2 옛 폴더를 지금 조건으로 채택")
+     ap.add_argument("--videos_dir", default="", help="mp4 를 여기에 바로 씀 (이름 = prompt 글의 hash; 없으면 <out>/videos). list·log·latent 는 --out")
+     a = ap.parse_args(argv)
+@@ -204,19 +211,24 @@
+     check_prompt_log(os.path.join(a.out, "prompt_log.json"), prompts)
+     if legacy:                                   # gen_conf 가 없던 옛 폴더: 지금 조건을 그 폴더의 조건으로 기록 (같은 shell 이 만든 결과라는 가정, 표시해 둠)
+         print(f"[gen] {cp} 가 없던 옛 폴더 → 지금 조건으로 기록 (legacy_adopted)", flush=True)
+-    with open(cp + ".tmp", "w") as f:
++    tag = f"{os.getpid()}"
++    with open(f"{cp}.tmp.{tag}", "w") as f:
+         json.dump(dict(conf, legacy_adopted=True) if legacy else conf, f, indent=1)
+-    os.replace(cp + ".tmp", cp)
+-    with open(lp + ".tmp", "w", newline="") as f:
++    os.replace(f"{cp}.tmp.{tag}", cp)
++    with open(f"{lp}.tmp.{tag}", "w", newline="") as f:        # 목록은 shard 와 상관없이 전체 (shard 마다 같은 내용)
+         w = csv.writer(f); w.writerow(["video", "prompt_id", "seed", "prompt"])
+         for pid, p, s, vid in todo_all:
+             w.writerow([VO.list_entry(a.out, a.videos_dir, vid), pid, s, p])
+-    os.replace(lp + ".tmp", lp)
++    os.replace(f"{lp}.tmp.{tag}", lp)
+     mp4 = lambda vid: VO.video_path(a.out, a.videos_dir, vid)
+     done = lambda vid: os.path.exists(mp4(vid)) and (bool(a.videos_dir) or os.path.exists(os.path.join(a.out, "latents", f"{vid}.pt")))     # --videos_dir: 다른 실행이 만든 영상은 latent 가 여기 없음
+-    todo = [x for x in todo_all if not done(x[3])]
+-    need_emb = [(pid, p) for pid, p in prompts if not emb_ok(os.path.join(a.out, "emb", f"{pid}.pt")) and (not a.videos_dir or pid in {x[0] for x in todo})]
+-    print(f"[gen] {len(todo_all) - len(todo)} done, {len(todo)} to do, emb {len(need_emb)} to do -> {a.out} (lora={a.lora or 'none'})", flush=True)
++    mine = SH.shard_items(todo_all, a.shard_id, a.num_shards)     # 이 shard 의 항목 (num_shards 1 이면 전부)
++    todo = [x for x in mine if not done(x[3])]
++    mine_p = {x[0] for x in mine}
++    need_emb = [(pid, p) for pid, p in prompts if not emb_ok(os.path.join(a.out, "emb", f"{pid}.pt")) and (not a.videos_dir or pid in {x[0] for x in todo})
++                and (a.num_shards == 1 or pid in mine_p)]
++    sh = f" shard {a.shard_id}/{a.num_shards}" if a.num_shards > 1 else ""
++    print(f"[gen]{sh} {len(mine) - len(todo)} done, {len(todo)} to do, emb {len(need_emb)} to do -> {a.out} (lora={a.lora or 'none'})", flush=True)
+     if not todo and not need_emb:
+         return 0
+     if cog:
+@@ -231,10 +243,11 @@
+         if not torch.isfinite(e.float()).all():
+             raise SystemExit(f"[gen] {pid}: prompt embedding 이 유한하지 않음")
+         ep = os.path.join(a.out, "emb", f"{pid}.pt")
+-        torch.save(e, ep + ".tmp"); os.replace(ep + ".tmp", ep)
++        torch.save(e, f"{ep}.tmp.{os.getpid()}"); os.replace(f"{ep}.tmp.{os.getpid()}", ep)
+     bad = []
+-    log = os.path.join(a.out, "gen_log.csv"); new = not os.path.exists(log)
+-    with open(log, "a", newline="") as fl:
++    log = SH.part_path(os.path.join(a.out, "gen_log.csv"), a.shard_id, a.num_shards); new = not os.path.exists(log)
++    bar = SH.progress(len(mine), len(mine) - len(todo), f"gen{sh}", "video")
++    with open(log, "a", newline="") as fl, bar:
+         lw = csv.writer(fl)
+         if new:
+             lw.writerow(["id", "sec", "peak_vram_mib", "batch", "lora"])
+@@ -270,6 +283,7 @@
+                 wan.write_mp4(mp4(vid), out.frames[k], a.fps)
+                 lw.writerow([vid, f"{sec:.1f}", f"{peak:.0f}", len(chunk), a.lora or ""]); fl.flush()
+                 print(f"[gen] {vid}  {sec:.1f} s  peak {peak:.0f} MiB", flush=True)
++            bar.update(len(chunk))
+     if bad:
+         print(f"[gen] 실패: 유한하지 않은 video {len(bad)} 개 {bad[:5]}", flush=True)
+         return 1

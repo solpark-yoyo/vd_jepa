@@ -7,8 +7,9 @@
 # =====================================================================================================
 source "$(dirname "${BASH_SOURCE[0]}")/../_common.sh"
 cd "${ROOT}" || exit 1
-[[ -f env/requirements_code.txt ]] && REQ="${REQ:-env/requirements_code.txt}"   # code 가 import 하는 목록 (있으면), 없으면 image build 목록
-REQ="${REQ:-env/requirements.txt}"; IMPORTS="${IMPORTS:-torch,numpy}"
+source "${ROOT}/shells/others/_paths.sh" || exit 2; ENVD="$(env_dir)"   # env 자리 (ROOT/env 또는 ROOT 옆; 2026-11-27)
+[[ -f "${ENVD}/requirements_code.txt" ]] && REQ="${REQ:-${ENVD}/requirements_code.txt}"   # code 가 import 하는 목록 (있으면), 없으면 image build 목록
+REQ="${REQ:-${ENVD}/requirements.txt}"; IMPORTS="${IMPORTS:-torch,numpy}"
 OUT="${OUT:-workdir/check/env_check_$(echo "${PY}" | tr '/' '_' | sed 's/^_//').json}"
 [[ "${DRY_RUN}" == 1 ]] || mkdir -p "$(dirname "${OUT}")"
 run_cmd "${PY}" -m utils_local.check.env_check --req "${REQ}" --import_mods "${IMPORTS}" --json_out "${OUT}"

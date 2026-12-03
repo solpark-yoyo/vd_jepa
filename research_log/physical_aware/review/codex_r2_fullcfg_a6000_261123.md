@@ -1,0 +1,5 @@
+- **MAJOR** — [wmreward_bon.py:277](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:277): B24에서 WMReward 채점 후 `cand_list` 지문 기록 전에 중단되면, 후보 영상의 가운데 부분만 바뀌어도 부분 해시가 같아 이전 점수를 새 영상에 재사용할 수 있습니다. 수정: 채점과 선택의 영상 지문을 전체 SHA-256으로 기록·검증하세요.
+- **MAJOR** — [_runtime_env.sh:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:18): 공통 초기화가 기본적으로 `${HOME}/.cache`와 `${HOME}/tmp`를 만들고 임시 경로로 사용해 `workdir/` 밖에 씁니다. 수정: 캐시와 `TMPDIR`을 `workdir/` 아래로 지정하세요.
+- **MINOR** — [videophy_eval.py:257](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:257): VideoPhy-2 파싱 실패 값 `0`을 재개 시 완료된 점수로 건너뛰지만 B21 상관 분석에서는 결측으로 처리하므로, 같은 명령으로 재실행해도 해당 결측이 복구되지 않습니다. 수정: B21에서 파싱 실패를 명시하고 해당 항목을 재평가할 수 있게 하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

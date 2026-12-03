@@ -1,0 +1,8 @@
+- [utils_local/physical_aware/sgv_order.py:178](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:178) — **MAJOR**: 마지막 유한 score 행에 구간 정보가 없으면 이전 행의 구간과 마지막 score를 결합할 수 있습니다. 수정: 마지막 유한 score 행의 구간 정보가 없으면 중단하세요.
+- [utils_local/physical_aware/truncated_vjs.py:652](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:652) — **MAJOR**: manifest의 자체 길이만 검사하므로 현재 VJS와 다른 구간의 VideoPhy 결과를 결합할 수 있습니다. 수정: score의 프레임 범위 및 VideoPhy 입력 영상 지문을 manifest와 대조하세요.
+- [utils_local/physical_aware/truncated_vjs.py:676](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:676) — **MAJOR**: `--exclude_short 1`로 짝을 제외한 뒤 원래 `--expect_pairs`와 비교하므로 짧은 짝이 하나라도 있으면 분석이 실패합니다. 수정: 제외 전 짝 수를 검증하고 제외 후 수를 별도로 보고하세요.
+- [workdir/_tmp/staging_leading_sgv_261127/apply.sh:15](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:15) — **MAJOR**: 아직 결과 디렉터리가 없는 실험은 잠금을 건너뛰어 `pgrep` 검사 직후 시작된 기존 body와 코드 교체가 겹칠 수 있습니다. 수정: 모든 대상 잠금을 미리 획득하고 실행 여부를 다시 검사하세요.
+- [workdir/_tmp/staging_leading_sgv_261127/apply.sh:21](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:21) — **MAJOR**: 파일을 순차적으로 직접 덮어쓰다 중단되면 파일이 잘리거나 버전이 혼재하고, 재시도도 해시 검사에 막힙니다. 수정: 원자적 교체와 중단 후 복구 또는 롤백을 지원하세요.
+- [workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:356](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:356) — **MINOR**: `--exclude_short 1`로 모든 영상이 제외되면 빈 목록을 처리하다 예외가 발생합니다. 수정: 제외 후 남은 영상 수를 검사하고 명시적 오류를 반환하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

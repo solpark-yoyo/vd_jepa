@@ -1,0 +1,8 @@
+- [select.py:382](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/select.py:382) — **MAJOR** — 기본 VoE·V-JEPA·WMReward 선택은 원본 가운데 4초의 점수를 쓰지만 FT는 처음 81프레임을 사용하므로, 선택한 장면과 학습 장면이 다를 수 있어 arm 비교의 해석이 흔들린다. **수정:** 실행 스크립트에서 `ft_window`와 `--window ft` 경로를 연결해 선택과 FT 구간을 맞춘다.
+- [ft_window.py:107](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/ft_window.py:107) — **MAJOR** — 정상적인 16fps·81프레임 영상은 `clip_io`로 학습할 수 있지만, 24fps 재표집 결과가 121프레임이라 `N24=122` 검사에서 매번 실패한다. **수정:** 지원하는 원본 fps마다 동일한 길이가 나오도록 끝 프레임 처리 규칙을 정한다.
+- [clip_io.py:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/clip_io.py:48) — **MAJOR** — 가변 프레임레이트 영상도 평균 fps와 decode 인덱스로 표본화해 실제 목표 시각의 프레임과 어긋날 수 있다. **수정:** PTS와 time base로 프레임을 고르거나 가변 fps 입력을 거부한다.
+- [select.py:329](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/select.py:329) — **MAJOR** — `motion_mag`가 flow의 `conf_fp`를 현재 원본과 설정에 대조하지 않아 중단되거나 설정이 바뀐 실행의 오래된 flow와 새 flow를 섞어 선택할 수 있다. **수정:** 각 flow 지문을 현재 원본·전처리·tracker 설정과 비교하고 불일치 시 중단한다.
+- [wmreward_ftwin.py:27](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/wmreward_ftwin.py:27) — **MINOR** — 122프레임을 넘겨도 WMReward의 길이 16·stride 4 window는 마지막 두 프레임을 사용하지 않아 FT 구간 전체를 점수화한다는 설명과 다르다. **수정:** 끝에 맞춘 window를 추가하거나 동일한 padding을 적용하고 조건 지문을 갱신한다.
+- [select.py:675](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/select.py:675), [ft_window.py:165](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/ft_window.py:165) — **MINOR** — 두 CPU 단계는 공통 `--num_gpus N` 인자를 받지 않으며, `select`의 입력 순회에는 batch·진행 표시도 없다. **수정:** 결과 순서를 유지하는 batch·진행 표시와 공통 인자 처리를 추가한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 2 MINOR)

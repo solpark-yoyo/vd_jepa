@@ -1,0 +1,6 @@
+- [utils_local/physical_aware/truncated_vjs.py:253](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:253) — **MAJOR** — `b5_metrics`의 `src`는 딕셔너리인데 SHA-256 문자열과 비교해 유효한 `u_mag` 행을 모두 제외하므로, `src.video_fp`를 해당 지문 규약으로 검증하고 문자열 형식도 별도로 지원하세요.
+- [utils_local/physical_aware/truncated_vjs.py:145](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:145) — **MAJOR** — `scores*.jsonl`을 파일명순으로 읽고 마지막 유한 행을 선택해 재측정 후 오래된 shard 값이나 실패 전 점수를 사용할 수 있으므로, `measure`와 동일하게 수정 시각순의 마지막 행을 선택하고 그 값이 유한한지 검사하세요; `read_windows`에도 같은 규칙을 적용하세요.
+- [utils_local/physical_aware/truncated_vjs.py:776](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:776) — **MAJOR** — 직접 `db` 실행 시 검증 묶음을 생략하면 서로 다른 영상이나 구간의 VJS와 PC를 결합하고 독립 검증으로 표시할 수 있으므로, 묶음을 필수화하거나 미검증 결과를 판정에서 제외하세요.
+- [utils_local/check/tests/physical_aware/test_truncated_vjs.py:14](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/physical_aware/test_truncated_vjs.py:14) — **MINOR** — 테스트가 출력 위치 검사를 우회하고 기본 `tmp_path`에 결과를 쓰므로, 테스트용 임시 디렉터리를 `workdir/` 아래에 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

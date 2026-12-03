@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/b5_metrics.py:235](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b5_metrics.py:235) — **MAJOR**: `no_clip`이 다른 shard의 CLIP 점수를 확인하지 않아 체크포인트 변경 후 서로 다른 모델의 점수를 병합할 수 있음. 수정: 모든 shard의 결과를 검사하고 모델 지문을 각 결과에 기록해 병합 시 검증.
+- [utils_local/physbench/videophy_eval.py:209](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:209) — **MAJOR**: shard 병합 시 평가 코드와 전처리 버전을 확인하지 않아 `baseline_dir`이 다른 VideoREPA를 선택하면 서로 다른 평가 결과를 섞을 수 있음. 수정: 실제 평가 코드와 전처리의 지문을 기록하고 일치할 때만 병합.
+- [utils_local/physbench/videophy_eval.py:223](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:223) — **MAJOR**: main CSV에 직접 append하므로 쓰기가 원자적이지 않으며, 여러 줄 caption을 쓰다 중단되면 재개 시 후속 행까지 손상될 수 있음. 수정: 완성된 CSV를 임시 파일에 쓰고 `os.replace`로 교체.
+- [utils_local/physbench/videophy_eval.py:214](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:214) — **MAJOR**: 끊긴 마지막 줄을 정리하기 전에 점수를 읽어 정상 shard 결과를 건너뛰고 해당 영상을 다시 평가할 수 있음. 수정: `src`와 `dst`의 불완전한 CSV 레코드를 읽기 전에 복구.
+- [utils_local/physical_aware/b5_metrics.py:292](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b5_metrics.py:292) — **MINOR**: 완료 검사에서 무효한 shard 행이 유효한 main 행을 덮어써 잘못된 `rc 3`을 반환할 수 있음. 수정: `todo` 판정과 같이 두 파일 중 유효한 행이 하나라도 있으면 완료로 인정.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

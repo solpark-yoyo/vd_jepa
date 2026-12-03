@@ -44,8 +44,8 @@ _fr_check_set() {   # _fr_check_set <EVAL_SET> <prompt 파일>: 폴더 이름의
 _fr_limit() {   # EVAL_SET → 생성·평가에 쓸 prompt 수 (vp10·vp344 = 파일 전체 0, vpfirst<N> = N, 그 밖 = 빈 값: 몸통 기본)
   case "$1" in vp10|vp344) echo 0;; vpfirst*) echo "${1#vpfirst}";; esac
 }
-VP_FULL="${ROOT}/utils_local/third_party/VideoREPA/inference/videophy.txt"   # VideoPhy 공식 344 prompt (B15 inference)
-VP_EVAL="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"   # 같은 344 prompt 의 평가 쪽 파일 (B16 몸통 기본)
+VP_FULL="$(baseline_dir VideoREPA)/inference/videophy.txt"   # VideoPhy 공식 344 prompt (B15 inference)
+VP_EVAL="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"   # 같은 344 prompt 의 평가 쪽 파일 (B16 몸통 기본)
 RUN_ID="${FM}_cogvideox"
 export B15_VP2=0 B16_VP2=0
 if [[ "${SMOKE:-0}" == 1 ]]; then   # 아주 짧게: clip 4 · 3 step (공식 optimizer 의 최소) · prompt 1 개 · 생성 2 step

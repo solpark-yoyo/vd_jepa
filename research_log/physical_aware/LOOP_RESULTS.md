@@ -10399,3 +10399,2511 @@ shells/others/exp_main/physical_aware/run_<TODO>.sh 가 끝날 때마다 `## <TO
 - 값: null
 - GPU-h: 0.11
 - 결과: `workdir/_analysis/physical_aware/B26/eval/B26.json`
+
+## [online] leading_sgv_orders_like_pc: VJS leading singular value 분석 (leading_sgv_orders_like_pc) — PC 로 줄 세운 순서 대 full VJS · 근사 top-k VJS 로 줄 세운 순서 (OpenVid · IntPhys 2) — 2026-11-23T11:37:38Z — 중단
+- 결론: vjs_openvid: GPU 를 다른 작업에 양보 (exit 75; 같은 명령으로 이어서)
+- 판정 기준: 구축: dataset 마다 영상 전부에 full VJS · singular value · PC 가 있고 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 0.23
+- 결과: `workdir/_analysis/physical_aware/leading_sgv_orders_like_pc/eval/leading_sgv_orders_like_pc.json`
+
+## [online] _gen_rank_stage: 생성 영상 VJS 측정·상하위 선별 (B20) — 같은 prompt × 여러 seed 생성 영상의 정확 VJS 순위와 상위·하위 목록 — 2026-11-23T11:38:44Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 예 = 모든 영상에 유한 정확 VJS, prompt 마다 상위·하위 k 개 목록 (구축 완료)
+- 값: null
+- GPU-h: 0.25
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/B20/eval/B20.json`
+
+## [online] leading_sgv_orders_like_pc_fullcfg: VJS leading singular value 분석 (본 config) (leading_sgv_orders_like_pc_fullcfg) — PC 로 줄 세운 순서 대 full VJS · 근사 top-k VJS 로 줄 세운 순서 (OpenVid · IntPhys 2) — 2026-11-23T13:40:10Z — 완료
+- 결론: openvid full_vjs τ_b 0.0222; openvid approx_top1 τ_b 0.111; openvid approx_top2 τ_b 0.111; openvid approx_top4 τ_b 0.111; openvid approx_top8 τ_b -0.0222; openvid approx_top16 τ_b -0.0222; openvid approx_top32 τ_b -0.0667; openvid approx_top64 τ_b -0.0667; openvid approx_top128 τ_b -0.0222; openvid approx_top256 τ_b -0.0222; openvid approx_top512 τ_b -0.0667; intphys2 full_vjs τ_b -0.244; intphys2 approx_top1 τ_b 0.111; intphys2 approx_top2 τ_b -0.0222; intphys2 approx_top4 τ_b -0.0667; intphys2 approx_top8 τ_b -0.111; intphys2 approx_top16 τ_b -0.0667; intphys2 approx_top32 τ_b -0.0667; intphys2 approx_top64 τ_b -0.156; intphys2 approx_top128 τ_b -0.244; intphys2 approx_top256 τ_b -0.156; intphys2 approx_top512 τ_b -0.244; 
+- 판정 기준: 구축: dataset 마다 영상 전부에 full VJS · singular value · PC 가 있고 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 1.52
+- 결과: `workdir/_analysis/physical_aware/leading_sgv_orders_like_pc_fullcfg/eval/leading_sgv_orders_like_pc_fullcfg.json`
+
+## [online] _gen_rank_stage_fullcfg: 생성 영상 VJS 측정·상하위 선별 (본 config) (B20_fullcfg) — 같은 prompt × 여러 seed 생성 영상의 정확 VJS 순위와 상위·하위 목록 — 2026-11-23T22:04:55Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 예 = 모든 영상에 유한 정확 VJS, prompt 마다 상위·하위 k 개 목록 (구축 완료)
+- 값: null
+- GPU-h: 9.94
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/B20_fullcfg/eval/B20_fullcfg.json`
+
+## [online] _gen_rank_stage_fullcfg: 생성 영상 VJS 측정·상하위 선별 (본 config) (B20_fullcfg) — 같은 prompt × 여러 seed 생성 영상의 정확 VJS 순위와 상위·하위 목록 — 2026-11-24T04:46:37Z — 예
+- 결론: 구축 완료 | prompt 1 × 영상 100 순위, 상위·하위 10 개씩 | p00: VJS 407.91±336.28 (상위−하위 1148.43)
+- 판정 기준: 예 = 모든 영상에 유한 정확 VJS, prompt 마다 상위·하위 k 개 목록 (구축 완료)
+- 값: {
+ "definition": "prompt 마다 sign·VJS 내림차순 순위 (같은 값은 seed 오름차순); 상위 k = 순위 1..k, 하위 k = 순위 n−k+1..n; 2k > n 이면 멈춤; VJS 가 빠진 영상이 있으면 목록을 쓰지 않음 (exit 3)",
+ "k": 10,
+ "vjs_sign": 1,
+ "n_prompts": 1,
+ "n_videos": 100,
+ "per_prompt": {
+  "p00": {
+   "n": 100,
+   "mean": 407.91189712524414,
+   "std": 336.27795395216344,
+   "min": -410.4119873046875,
+   "max": 1210.7847900390625,
+   "top_minus_bottom": 1148.4349639892578
+  }
+ },
+ "list": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/record/videophy/first1/gen/list.csv",
+ "vjs": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/record/videophy/first1/vjs"
+}
+- GPU-h: 6.69
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/B20_fullcfg/eval/B20_fullcfg.json`
+
+## [online] _rank_corr_stage_fullcfg: VJS 와 PC·WMReward 상관 (본 config) (B21_fullcfg) — B20 영상에서 정확 VJS 순위 대 VideoPhy PC·WMReward reward (prompt 안 Spearman, 상위·하위 차) — 2026-11-24T05:16:42Z — 판정 안 함
+- 결론: videophy_pc: ρ(prompt 안) 0.121 (순열 p 0.232), ρ(전체) 0.121, 상위−하위 0.0181 (MWU p 0.568) | wmreward: ρ(prompt 안) 0.018 (순열 p 0.857), ρ(전체) 0.018, 상위−하위 -0.00524 (MWU p 0.473) | videophy2_pc: ρ(prompt 안) -0.0436 (순열 p 0.667), ρ(전체) -0.0436, 상위−하위 -0.1 (MWU p 0.786) | videophy_sa: ρ(prompt 안) 0.0322 (순열 p 0.751), ρ(전체) 0.0322, 상위−하위 0.0698 (MWU p 0.495)
+- 판정 기준: 표로 판단 (online 몸통은 판정 안 함): PC prompt 안 ρ 평균 > 0, 순열 p < 0.05, 상위−하위 PC > 0, 그 순열 p < 0.05
+- 값: {
+ "definition": "VJS 클수록 타당, WMReward reward = −surprise; 판정 지표 = prompt 안 Spearman ρ 평균 + seed 묶음 순열 검정 (양쪽); 상위−하위 = b20 group top·bottom 평균 차 + seed 묶음 순열 p (MWU 는 참고); 판정 (offline) 예 = PC ρ 평균 > 0, 순열 p < 0.05, 상위−하위 PC > 0, 그 순열 p < 0.05",
+ "n_perm": 10000,
+ "seed": 0,
+ "evaluators": {
+  "videophy_pc": {
+   "n_videos": 100,
+   "n_missing": 0,
+   "rho_within_mean": 0.12083124465040677,
+   "rho_within_perm_p": 0.23197680231976803,
+   "n_prompts_rho": 1,
+   "rho_within": {
+    "p00": 0.12083124465040677
+   },
+   "rho_pooled": 0.12083124465040677,
+   "top_bottom": {
+    "n_top": 10,
+    "n_bottom": 10,
+    "mean_top": 0.435498046875,
+    "mean_bottom": 0.4173828125,
+    "diff": 0.01811523437500001,
+    "mwu_p": 0.5684145695779503,
+    "perm_p": 0.8092190780921907,
+    "prompt_sign": {
+     "pos": 1,
+     "neg": 0,
+     "zero": 0
+    }
+   }
+  },
+  "videophy_sa": {
+   "n_videos": 100,
+   "n_missing": 0,
+   "rho_within_mean": 0.03215989953191106,
+   "rho_within_perm_p": 0.7508249175082492,
+   "n_prompts_rho": 1,
+   "rho_within": {
+    "p00": 0.03215989953191106
+   },
+   "rho_pooled": 0.03215989953191106,
+   "top_bottom": {
+    "n_top": 10,
+    "n_bottom": 10,
+    "mean_top": 0.65625,
+    "mean_bottom": 0.58642578125,
+    "diff": 0.06982421875,
+    "mwu_p": 0.49482822787670633,
+    "perm_p": 0.38246175382461756,
+    "prompt_sign": {
+     "pos": 1,
+     "neg": 0,
+     "zero": 0
+    }
+   }
+  },
+  "videophy2_pc": {
+   "n_videos": 100,
+   "n_missing": 0,
+   "rho_within_mean": -0.04355674466062523,
+   "rho_within_perm_p": 0.6673332666733327,
+   "n_prompts_rho": 1,
+   "rho_within": {
+    "p00": -0.04355674466062523
+   },
+   "rho_pooled": -0.04355674466062523,
+   "top_bottom": {
+    "n_top": 10,
+    "n_bottom": 10,
+    "mean_top": 4.2,
+    "mean_bottom": 4.3,
+    "diff": -0.09999999999999964,
+    "mwu_p": 0.7863507532043057,
+    "perm_p": 0.7953204679532047,
+    "prompt_sign": {
+     "pos": 0,
+     "neg": 1,
+     "zero": 0
+    }
+   }
+  },
+  "wmreward": {
+   "n_videos": 100,
+   "n_missing": 0,
+   "rho_within_mean": 0.01795379537953795,
+   "rho_within_perm_p": 0.8569143085691431,
+   "n_prompts_rho": 1,
+   "rho_within": {
+    "p00": 0.01795379537953795
+   },
+   "rho_pooled": 0.01795379537953795,
+   "top_bottom": {
+    "n_top": 10,
+    "n_bottom": 10,
+    "mean_top": -0.4578376770019531,
+    "mean_bottom": -0.4525994062423706,
+    "diff": -0.005238270759582497,
+    "mwu_p": 0.47267559351158717,
+    "perm_p": 0.555044495550445,
+    "prompt_sign": {
+     "pos": 0,
+     "neg": 1,
+     "zero": 0
+    }
+   }
+  }
+ },
+ "verdict": {
+  "verdict": "판정 안 함",
+  "reason": "online 은 code 확인용 (판정은 offline 본 실험)"
+ },
+ "inputs": {
+  "ranks": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/eval/physical_aware/vjs/first1/b20_ranks.csv",
+  "videophy": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/eval/physical_aware/videophy/first1/videophy_per_video.csv",
+  "videophy2": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/eval/physical_aware/videophy2/first1/videophy2_per_video.csv",
+  "wmreward": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_rank/record/videophy/first1/wmreward/scores.jsonl"
+ }
+}
+- GPU-h: 0.50
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/B21_fullcfg/eval/B21_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_fullcfg: WMReward 재현·VJS reward 교체 (본 config) (vjs_bon_matches_wmreward_bon_fullcfg) — 같은 후보 묶음의 Best-of-N: 후보 0 · WMReward (공식) · 정확 VJS reward, VideoPhy SA·PC — 2026-11-24T08:27:51Z — 예
+- 결론: 구축 완료 (판정은 offline 본 실험) | base: PC 0.125 SA 0.400 (PC−base 0.000, PC 승·무·패 [0, 40, 0]), surprise 0.482, VJS 510.163 | wmreward: PC 0.125 SA 0.475 (PC−base 0.000, PC 승·무·패 [1, 38, 1]), surprise 0.460, VJS 447.213 | vjs: PC 0.125 SA 0.450 (PC−base 0.000, PC 승·무·패 [0, 40, 0]), surprise 0.485, VJS 862.476
+- 판정 기준: 구축 예 = 세 arm 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 40,
+   "n_scored": 40,
+   "pc": 0.125,
+   "sa": 0.4,
+   "pc_raw_mean": 0.2313323974609375,
+   "sa_raw_mean": 0.4143235802650452,
+   "surprise": 0.48245964497327803,
+   "vjs": 510.1627298355103,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    40,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    40,
+    0
+   ],
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    40,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    40,
+    0
+   ]
+  },
+  "wmreward": {
+   "n_slots": 40,
+   "n_scored": 40,
+   "pc": 0.125,
+   "sa": 0.475,
+   "pc_raw_mean": 0.2483367919921875,
+   "sa_raw_mean": 0.4129439353942871,
+   "surprise": 0.4603463813662529,
+   "vjs": 447.21298599243164,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.01700439453125,
+   "pc_win_tie_loss_vs_base": [
+    1,
+    38,
+    1
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    14,
+    15,
+    11
+   ],
+   "sa_minus_base": 0.075,
+   "sa_raw_minus_base": -0.0013796448707580566,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    33,
+    2
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    8,
+    16,
+    16
+   ]
+  },
+  "vjs": {
+   "n_slots": 40,
+   "n_scored": 40,
+   "pc": 0.125,
+   "sa": 0.45,
+   "pc_raw_mean": 0.2535430908203125,
+   "sa_raw_mean": 0.4315980553627014,
+   "surprise": 0.4849222421646118,
+   "vjs": 862.4761425018311,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.022210693359375,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    40,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    12,
+    21,
+    7
+   ],
+   "sa_minus_base": 0.05,
+   "sa_raw_minus_base": 0.01727447509765625,
+   "sa_win_tie_loss_vs_base": [
+    4,
+    34,
+    2
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    7,
+    22,
+    11
+   ]
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first"
+ }
+}
+- GPU-h: 18.79
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_fullcfg/eval/vjs_bon_matches_wmreward_bon_fullcfg.json`
+
+## [online] _gen_rank_stage_fullcfg: 생성 영상 VJS 측정·상하위 선별 (본 config) (B20_fullcfg) — 같은 prompt × 여러 seed 생성 영상의 정확 VJS 순위와 상위·하위 목록 — 2026-11-24T11:56:53Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 예 = 모든 영상에 유한 정확 VJS, prompt 마다 상위·하위 k 개 목록 (구축 완료)
+- 값: null
+- GPU-h: 4.54
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/B20_fullcfg/eval/B20_fullcfg.json`
+
+## [online] aprx_vjs_grad_matches_exact_grad: VJS gradient 근사 대 정확 (aprx_vjs_grad_matches_exact_grad) — full VJS 입력 gradient: 근사 방법의 방향 (cos) · VRAM · 시간 대 정확 gradient — 2026-11-24T12:48:08Z — 완료
+- 결론: exact cos 1.000 peakVRAM×1.0(max) time×1.0; fwd_n1 cos 0.001 peakVRAM×(max) time×; fwd_n64 cos 0.006 peakVRAM×(max) time×; hcg_m1 cos 0.413 peakVRAM×0.31220518480560266(max) time×0.03445753953635117; hcg_m4 cos 0.013 peakVRAM×0.31220518480560266(max) time×0.1366061634008226; rsvd_k128 cos 0.894 peakVRAM×0.2748104642148554(max) time×0.209701568209539; rsvd_k32 cos 0.787 peakVRAM×0.22938231700106426(max) time×0.05480146557054332; rsvd_k8 cos 0.658 peakVRAM×0.21802462322782398(max) time×0.01630136580179343; 
+- 판정 기준: 표로 판단: cos 평균 ≥ 0.9 이고 peak VRAM ≤ 0.5 × 정확
+- 값: null
+- GPU-h: 0.64
+- 결과: `workdir/_analysis/physical_aware/aprx_vjs_grad_matches_exact_grad/eval/aprx_vjs_grad_matches_exact_grad.json`
+
+## [online] aprx_vjs_grad_matches_exact_grad: VJS gradient 근사 대 정확 (aprx_vjs_grad_matches_exact_grad) — full VJS 입력 gradient: 근사 방법의 방향 (cos) · VRAM · 시간 대 정확 gradient — 2026-11-24T13:22:21Z — 완료
+- 결론: exact cos 1.000 peakVRAM×1.0(max) time×1.0; fwd_n1 cos 0.001 peakVRAM×(max) time×; fwd_n64 cos 0.006 peakVRAM×(max) time×; hcg_m1 cos 0.413 peakVRAM×0.31220518480560266(max) time×0.03445753953635117; hcg_m4 cos 0.013 peakVRAM×0.31220518480560266(max) time×0.1366061634008226; rsvd_k128 cos 0.894 peakVRAM×0.2748104642148554(max) time×0.209701568209539; rsvd_k256 cos 0.942 peakVRAM×0.33517168931783864(max) time×0.41528614472437936; rsvd_k32 cos 0.787 peakVRAM×0.22938231700106426(max) time×0.05480146557054332; rsvd_k512 cos 0.965 peakVRAM×0.4565283088283601(max) time×0.8303472600790534; rsvd_k8 cos 0.658 peakVRAM×0.21802462322782398(max) time×0.01630136580179343; 
+- 판정 기준: 표로 판단: cos 평균 ≥ 0.9 이고 peak VRAM ≤ 0.5 × 정확
+- 값: null
+- GPU-h: 0.55
+- 결과: `workdir/_analysis/physical_aware/aprx_vjs_grad_matches_exact_grad/eval/aprx_vjs_grad_matches_exact_grad.json`
+
+## [online] aprx_vjs_grad_matches_exact_grad: VJS gradient 근사 대 정확 (aprx_vjs_grad_matches_exact_grad) — full VJS 입력 gradient: 근사 방법의 방향 (cos) · VRAM · 시간 대 정확 gradient — 2026-11-24T17:31:43Z — 완료
+- 결론: exact cos 1.000 peakVRAM×1.0(max) time×1.0; eig_n256 cos 0.849 peakVRAM×0.21306306898046581(max) time×0.40096341373074074; eig_n64 cos 0.659 peakVRAM×0.2130446776926816(max) time×0.24790051949398315; fwd_n64 cos 0.006 peakVRAM×(max) time×; mfree cos 1.000 peakVRAM×0.21314188878525545(max) time×1.015884297665934; rsvd_k128 cos 0.852 peakVRAM×0.27412214442415567(max) time×0.22203365585252063; rsvd_k256 cos 0.928 peakVRAM×0.33468202777084455(max) time×0.4425314573126707; rsvd_k32 cos 0.710 peakVRAM×0.2287035455775521(max) time×0.05928897841834881; rsvd_k512 cos 0.976 peakVRAM×0.45580179446422237(max) time×0.8883827627109419; rsvd_k8 cos 0.575 peakVRAM×0.21734823903419467(max) time×0.0172692300560101; 
+- 판정 기준: 표로 판단: cos 평균 ≥ 0.9 이고 peak VRAM ≤ 0.5 × 정확
+- 값: null
+- GPU-h: 1.90
+- 결과: `workdir/_analysis/physical_aware/aprx_vjs_grad_matches_exact_grad/eval/aprx_vjs_grad_matches_exact_grad.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-24T22:49:20Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 세 arm 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 2.46
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_triplet_dpo_improves_phys: VJS triplet Flow-DPO 대 base·무작위 짝 (vjs_triplet_dpo_improves_phys) — base (학습 없음, vjs/baselines/base.sh) · dpo_vjs · dpo_random 을 같은 VideoPhy 344 seed 42 로 생성·평가해 arm × SA·PC·VP2·u_mag 표 — 2026-11-24T22:57:14Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 표만 (미리 정한 비교: dpo_vjs − base 와 dpo_random − base 의 VideoPhy PC 원점수 짝 차이·95% CI·부호 p, SA·VP2·u_mag 같이; 판정 문구 없음)
+- 값: null
+- GPU-h: 0.40
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_dpo_improves_phys/eval/vjs_triplet_dpo_improves_phys.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-25T08:22:05Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 세 arm 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 9.54
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_triplet_real_db_agrees_pc: 실영상 VJS triplet DB (SSv2) (vjs_triplet_real_db_agrees_pc) — SSv2 물리 행동 caption 마다 실영상 K 개의 정확 VJS 최대·최소 짝 + VideoPhy PC 일치율 — 2026-11-25T08:22:16Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 완료 = triplets.jsonl·db_summary.json; PC 일치율·이항 p·순열 p 는 결과 (판정 아님)
+- 값: null
+- GPU-h: 7.84
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_db_agrees_pc/ssv2100x4_jT16fps4/eval/vjs_triplet_real_db_agrees_pc.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-26T11:16:41Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs·aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 2.16
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-26T14:16:53Z — 예
+- 결론: 구축 완료 (판정은 offline 본 실험) | base: PC 0.300 SA 0.700 (PC−base 0.000, PC 승·무·패 [0, 10, 0]), surprise 0.481, VJS 793.445 | wmreward: PC 0.200 SA 0.400 (PC−base -0.100, PC 승·무·패 [1, 7, 2]), surprise 0.455, VJS 339.094 | vjs: PC 0.300 SA 0.700 (PC−base 0.000, PC 승·무·패 [0, 10, 0]), surprise 0.478, VJS 861.888 | aprx_top1: PC 0.200 SA 0.700 (PC−base -0.100, PC 승·무·패 [1, 7, 2]), surprise 0.479, VJS 608.047
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs·aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 10,
+   "n_scored": 10,
+   "pc": 0.3,
+   "sa": 0.7,
+   "pc_raw_mean": 0.37418212890625,
+   "sa_raw_mean": 0.5814186096191406,
+   "surprise": 0.4808811068534851,
+   "vjs": 793.4445449829102,
+   "vp2_n_scored": 10,
+   "vp2_sa_mean": 4.2,
+   "vp2_pc_mean": 4.4,
+   "vp2_sa_ge4": 0.7,
+   "vp2_pc_ge4": 0.9,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "pc_minus_wmreward": 0.1,
+   "pc_raw_minus_wmreward": 0.02041015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "sa_minus_wmreward": 0.3,
+   "sa_raw_minus_wmreward": 0.16156845092773436
+  },
+  "wmreward": {
+   "n_slots": 10,
+   "n_scored": 10,
+   "pc": 0.2,
+   "sa": 0.4,
+   "pc_raw_mean": 0.35377197265625,
+   "sa_raw_mean": 0.41985015869140624,
+   "surprise": 0.4545796990394592,
+   "vjs": 339.09351959228513,
+   "vp2_n_scored": 10,
+   "vp2_sa_mean": 4.3,
+   "vp2_pc_mean": 4.1,
+   "vp2_sa_ge4": 0.7,
+   "vp2_pc_ge4": 0.8,
+   "pc_minus_base": -0.1,
+   "pc_raw_minus_base": -0.02041015625,
+   "pc_win_tie_loss_vs_base": [
+    1,
+    7,
+    2
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    3,
+    3,
+    4
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.3,
+   "sa_raw_minus_base": -0.16156845092773436,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    7,
+    3
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    4,
+    2,
+    4
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 10,
+   "n_scored": 10,
+   "pc": 0.3,
+   "sa": 0.7,
+   "pc_raw_mean": 0.33948974609375,
+   "sa_raw_mean": 0.6036506652832031,
+   "surprise": 0.478406822681427,
+   "vjs": 861.888070678711,
+   "vp2_n_scored": 10,
+   "vp2_sa_mean": 4.3,
+   "vp2_pc_mean": 4.3,
+   "vp2_sa_ge4": 0.8,
+   "vp2_pc_ge4": 0.9,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": -0.0346923828125,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    8,
+    2
+   ],
+   "pc_minus_wmreward": 0.1,
+   "pc_raw_minus_wmreward": -0.0142822265625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0222320556640625,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    1,
+    8,
+    1
+   ],
+   "sa_minus_wmreward": 0.3,
+   "sa_raw_minus_wmreward": 0.18380050659179686
+  },
+  "aprx_top1": {
+   "n_slots": 10,
+   "n_scored": 10,
+   "pc": 0.2,
+   "sa": 0.7,
+   "pc_raw_mean": 0.31907958984375,
+   "sa_raw_mean": 0.5874885559082031,
+   "surprise": 0.47903352975845337,
+   "vjs": 608.0465187072754,
+   "vp2_n_scored": 10,
+   "vp2_sa_mean": 4.4,
+   "vp2_pc_mean": 4.1,
+   "vp2_sa_ge4": 0.8,
+   "vp2_pc_ge4": 0.8,
+   "pc_minus_base": -0.1,
+   "pc_raw_minus_base": -0.0551025390625,
+   "pc_win_tie_loss_vs_base": [
+    1,
+    7,
+    2
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    3,
+    2,
+    5
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": -0.0346923828125,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0060699462890625,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    10,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    4,
+    3,
+    3
+   ],
+   "sa_minus_wmreward": 0.3,
+   "sa_raw_minus_wmreward": 0.16763839721679688
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "aprx_top1": "argmax(sign·S_1), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first"
+ }
+}
+- GPU-h: 1.63
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_triplet_real_db_agrees_pc: 실영상 VJS triplet DB (SSv2) (vjs_triplet_real_db_agrees_pc) — SSv2 물리 행동 caption 마다 실영상 K 개의 정확 VJS 최대·최소 짝 + VideoPhy PC 일치율 — 2026-11-26T14:17:32Z — 완료
+- 결론: 실영상 DB 짝 10 (small 2): VJS pos 의 PC 가 더 높음 3/10 (동점 2) = 0.3, 순열 p 0.7981009495252374
+- 판정 기준: 구축 완료 = triplets.jsonl·db_summary.json; PC 일치율·이항 p·순열 p 는 결과 (판정 아님)
+- 값: {
+ "source": "Something-Something v2",
+ "n_videos": 40,
+ "n_captions": 10,
+ "n_pairs": 10,
+ "vjs_sign": 1,
+ "d_vjs_median": 1406.7768325805664,
+ "small_frac": 0.5,
+ "n_small_margin": 2,
+ "pc_agree_all": {
+  "agree": 3,
+  "disagree": 5,
+  "tie": 2,
+  "n": 10,
+  "rate_all": 0.3,
+  "rate": 0.375,
+  "binom_p": 0.7265625
+ },
+ "pc_agree_not_small": {
+  "agree": 2,
+  "disagree": 5,
+  "tie": 1,
+  "n": 8,
+  "rate_all": 0.25,
+  "rate": 0.2857142857142857,
+  "binom_p": 0.453125
+ },
+ "sa_agree_all": {
+  "agree": 4,
+  "disagree": 6,
+  "tie": 0,
+  "n": 10,
+  "rate_all": 0.4,
+  "rate": 0.4,
+  "binom_p": 0.75390625
+ },
+ "pc_perm_p": 0.7981009495252374,
+ "n_perm": 2000,
+ "n_umag_missing": 0,
+ "abs_d_umag_mean": 1.0240478277206422,
+ "vjs_dir": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_data/physical_aware/vjs_triplets/ssv210x4_jT16fps4/record/vjs",
+ "metrics": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_data/physical_aware/vjs_triplets/ssv210x4_jT16fps4/eval/umag/metrics.jsonl",
+ "videophy": "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_data/physical_aware/vjs_triplets/ssv210x4_jT16fps4/eval/videophy/videophy_per_video.csv"
+}
+- GPU-h: 3.00
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_db_agrees_pc/ssv210x4_jT16fps4/eval/vjs_triplet_real_db_agrees_pc.json`
+
+## [online] vjs_triplet_real_dpo_improves_phys: 실영상 VJS triplet Flow-DPO 대 base·무작위 짝 (vjs_triplet_real_dpo_improves_phys) — base (학습 없음, vjs/baselines/base.sh) · dpo_vjs · dpo_random 을 같은 VideoPhy 앞 100 (TP_EVAL_SET) seed 42 로 생성·평가해 arm × SA·PC·VP2·u_mag 표 — 2026-11-26T15:40:33Z — 실패
+- 결론: 표에는 base arm 이 있어야 함 (TP_ARMS 에 base)
+- 판정 기준: 표만 (미리 정한 비교: dpo_vjs − base 와 dpo_random − base 의 VideoPhy PC 원점수 짝 차이·95% CI·부호 p, SA·VP2·u_mag 같이; 판정 문구 없음)
+- 값: null
+- GPU-h: 1.36
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_dpo_improves_phys/ssv210x4_jT16fps4/eval/vjs_triplet_real_dpo_improves_phys.json`
+
+## [online] vjs_triplet_real_dpo_improves_phys: 실영상 VJS triplet Flow-DPO 대 base·무작위 짝 (vjs_triplet_real_dpo_improves_phys) — base (학습 없음, vjs/baselines/base.sh) · dpo_vjs · dpo_random 을 같은 VideoPhy 앞 100 (TP_EVAL_SET) seed 42 로 생성·평가해 arm × SA·PC·VP2·u_mag 표 — 2026-11-27T03:03:55Z — 실패
+- 결론: 표에는 base arm 이 있어야 함 (TP_ARMS 에 base)
+- 판정 기준: 표만 (미리 정한 비교: dpo_vjs − base 와 dpo_random − base 의 VideoPhy PC 원점수 짝 차이·95% CI·부호 p, SA·VP2·u_mag 같이; 판정 문구 없음)
+- 값: null
+- GPU-h: 1.77
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_dpo_improves_phys/ssv210x4_jT16fps4/eval/vjs_triplet_real_dpo_improves_phys.json`
+
+## [online] vjs_triplet_real_dpo_improves_phys: 실영상 VJS triplet Flow-DPO 대 base·무작위 짝 (vjs_triplet_real_dpo_improves_phys) — base (학습 없음, vjs/baselines/base.sh) · dpo_vjs · dpo_random 을 같은 VideoPhy 앞 100 (TP_EVAL_SET) seed 42 로 생성·평가해 arm × SA·PC·VP2·u_mag 표 — 2026-11-27T04:27:10Z — 실패
+- 결론: 표에는 base arm 이 있어야 함 (TP_ARMS 에 base)
+- 판정 기준: 표만 (미리 정한 비교: dpo_vjs − base 와 dpo_random − base 의 VideoPhy PC 원점수 짝 차이·95% CI·부호 p, SA·VP2·u_mag 같이; 판정 문구 없음)
+- 값: null
+- GPU-h: 3.16
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_dpo_improves_phys/ssv210x4_jT16fps4/eval/vjs_triplet_real_dpo_improves_phys.json`
+
+## [online] B9: baseline (Wan, online) (B9) — baseline 한 arm: 학습 → 생성 → VideoPhy·VideoPhy-2·정확 VJS·지표 — 2026-11-27T05:54:31Z — 완료
+- 결론: arm baseline 학습·생성·VideoPhy·VJS·지표 끝 (B9_SKIP_TABLE=1: 표는 make_table_<model>.sh) | workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/baseline 
+- 판정 기준: 표 없음 (arm 하나; 비교는 make_full_table_wan22.sh)
+- 값: null
+- GPU-h: 0.43
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/baseline/eval/B9.json`
+
+## [online] vjs_triplet_real_dpo_improves_phys: 실영상 VJS triplet Flow-DPO 대 base·무작위 짝 (vjs_triplet_real_dpo_improves_phys) — base (학습 없음, vjs/baselines/base.sh) · dpo_vjs · dpo_random 을 같은 VideoPhy 앞 100 (TP_EVAL_SET) seed 42 로 생성·평가해 arm × SA·PC·VP2·u_mag 표 — 2026-11-27T05:57:15Z — 완료
+- 결론: base: SA 0.5 PC 0.3 (raw 0.531/0.366) VP2 SA 4.3 PC 4.4 u_mag 2.88; dpo_vjs: SA 0.4 PC 0.4 (raw 0.428/0.385) VP2 SA 4.1 PC 4.4 u_mag 2.71; dpo_random: SA 0.5 PC 0.3 (raw 0.481/0.372) VP2 SA 4.1 PC 4.4 u_mag 2.99; grpo_vjs: SA 0.4 PC 0.1 (raw 0.369/0.223) VP2 SA 3.7 PC 4.3 u_mag 2.94; grpo_random: SA 0.5 PC 0.3 (raw 0.454/0.354) VP2 SA 4.1 PC 4.4 u_mag 2.63 | dpo_vjs−base ΔPC raw 0.0195 CI ['-0.0838', '0.134'] p 1; dpo_random−base ΔPC raw 0.00588 CI ['-0.0384', '0.043'] p 0.727; grpo_vjs−base ΔPC raw -0.143 CI ['-0.223', '-0.074'] p 0.0215; grpo_random−base ΔPC raw -0.0124 CI ['-0.0661', '0.0423'] p 0.754 | DB: VJS chosen PC 높음 3/10
+- 판정 기준: 표만 (미리 정한 비교: dpo_vjs − base 와 dpo_random − base 의 VideoPhy PC 원점수 짝 차이·95% CI·부호 p, SA·VP2·u_mag 같이; 판정 문구 없음)
+- 값: {
+ "ref": "base",
+ "arms": {
+  "base": {
+   "n_videophy": 10,
+   "SA_raw": 0.5308822631835938,
+   "PC_raw": 0.3659912109375,
+   "SA": 0.5,
+   "PC": 0.3,
+   "n_videophy2": 10,
+   "VP2_SA": 4.3,
+   "VP2_PC": 4.4,
+   "VP2_SA_ge4": 0.7,
+   "VP2_PC_ge4": 0.8,
+   "n_umag": 10,
+   "u_mag": 2.881680488586426,
+   "files": [
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/baseline/eval/physical_aware/videophy/first10/videophy_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/baseline/eval/physical_aware/videophy2/first10/videophy2_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/baseline/eval/physical_aware/pgml_metrics/first10/pgml_clip-vit-base-patch32_hed3b67cc/metrics.jsonl"
+   ]
+  },
+  "dpo_vjs": {
+   "n_videophy": 10,
+   "SA_raw": 0.4283638000488281,
+   "PC_raw": 0.3854736328125,
+   "SA": 0.4,
+   "PC": 0.4,
+   "n_videophy2": 10,
+   "VP2_SA": 4.1,
+   "VP2_PC": 4.4,
+   "VP2_SA_ge4": 0.7,
+   "VP2_PC_ge4": 0.9,
+   "n_umag": 10,
+   "u_mag": 2.7063625335693358,
+   "files": [
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy/first10/videophy_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy2/first10/videophy2_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/pgml_metrics/first10/pgml_clip-vit-base-patch32_hed3b67cc/metrics.jsonl"
+   ]
+  },
+  "dpo_random": {
+   "n_videophy": 10,
+   "SA_raw": 0.48080644607543943,
+   "PC_raw": 0.371875,
+   "SA": 0.5,
+   "PC": 0.3,
+   "n_videophy2": 10,
+   "VP2_SA": 4.1,
+   "VP2_PC": 4.4,
+   "VP2_SA_ge4": 0.7,
+   "VP2_PC_ge4": 0.9,
+   "n_umag": 10,
+   "u_mag": 2.9876132249832152,
+   "files": [
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy/first10/videophy_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy2/first10/videophy2_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_dpo_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=2/beta=5000/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/pgml_metrics/first10/pgml_clip-vit-base-patch32_hed3b67cc/metrics.jsonl"
+   ]
+  },
+  "grpo_vjs": {
+   "n_videophy": 10,
+   "SA_raw": 0.3685960292816162,
+   "PC_raw": 0.22333221435546874,
+   "SA": 0.4,
+   "PC": 0.1,
+   "n_videophy2": 10,
+   "VP2_SA": 3.7,
+   "VP2_PC": 4.3,
+   "VP2_SA_ge4": 0.6,
+   "VP2_PC_ge4": 0.8,
+   "n_umag": 10,
+   "u_mag": 2.9428478240966798,
+   "files": [
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy/first10/videophy_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy2/first10/videophy2_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/pgml_metrics/first10/pgml_clip-vit-base-patch32_hed3b67cc/metrics.jsonl"
+   ]
+  },
+  "grpo_random": {
+   "n_videophy": 10,
+   "SA_raw": 0.45412683486938477,
+   "PC_raw": 0.35361328125,
+   "SA": 0.5,
+   "PC": 0.3,
+   "n_videophy2": 10,
+   "VP2_SA": 4.1,
+   "VP2_PC": 4.4,
+   "VP2_SA_ge4": 0.7,
+   "VP2_PC_ge4": 0.9,
+   "n_umag": 10,
+   "u_mag": 2.634136128425598,
+   "files": [
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy/first10/videophy_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/videophy2/first10/videophy2_per_video.csv",
+    "/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/vjs_triplet_grpo_offline_random/res=480x832x49/steps=200/lr=5e-5/rank=16/batch=1/beta=5000/group=adv/db=ssv210x4_jT16fps4/seed=0/eval/physical_aware/pgml_metrics/first10/pgml_clip-vit-base-patch32_hed3b67cc/metrics.jsonl"
+   ]
+  }
+ },
+ "vs_ref": {
+  "dpo_vjs": {
+   "videophy_SA_raw": {
+    "n": 10,
+    "mean_diff": -0.10251846313476562,
+    "ci95": [
+     -0.20255109786987305,
+     -0.016915168762207042
+    ],
+    "sign_p": 0.109375,
+    "up": 2,
+    "down": 8
+   },
+   "videophy_PC_raw": {
+    "n": 10,
+    "mean_diff": 0.019482421875,
+    "ci95": [
+     -0.08384521484374999,
+     0.13419433593749994
+    ],
+    "sign_p": 1.0,
+    "up": 5,
+    "down": 5
+   },
+   "videophy2_SA": {
+    "n": 10,
+    "mean_diff": -0.2,
+    "ci95": [
+     -0.5,
+     0.0
+    ],
+    "sign_p": 0.5,
+    "up": 0,
+    "down": 2
+   },
+   "videophy2_PC": {
+    "n": 10,
+    "mean_diff": 0.0,
+    "ci95": [
+     -0.4,
+     0.4
+    ],
+    "sign_p": 1.0,
+    "up": 2,
+    "down": 2
+   },
+   "u_mag": {
+    "n": 10,
+    "mean_diff": -0.17531795501708985,
+    "ci95": [
+     -0.31769931912422184,
+     -0.051598922610282955
+    ],
+    "sign_p": 0.021484375,
+    "up": 1,
+    "down": 9
+   }
+  },
+  "dpo_random": {
+   "videophy_SA_raw": {
+    "n": 10,
+    "mean_diff": -0.0500758171081543,
+    "ci95": [
+     -0.12261487960815429,
+     0.02422350406646726
+    ],
+    "sign_p": 0.2890625,
+    "up": 2,
+    "down": 6
+   },
+   "videophy_PC_raw": {
+    "n": 10,
+    "mean_diff": 0.0058837890625,
+    "ci95": [
+     -0.03837890625,
+     0.043043212890624995
+    ],
+    "sign_p": 0.7265625,
+    "up": 5,
+    "down": 3
+   },
+   "videophy2_SA": {
+    "n": 10,
+    "mean_diff": -0.2,
+    "ci95": [
+     -0.5,
+     0.0
+    ],
+    "sign_p": 0.5,
+    "up": 0,
+    "down": 2
+   },
+   "videophy2_PC": {
+    "n": 10,
+    "mean_diff": 0.0,
+    "ci95": [
+     -0.3,
+     0.3
+    ],
+    "sign_p": 1.0,
+    "up": 1,
+    "down": 1
+   },
+   "u_mag": {
+    "n": 10,
+    "mean_diff": 0.10593273639678955,
+    "ci95": [
+     -0.10746271550655365,
+     0.35747517049312577
+    ],
+    "sign_p": 0.75390625,
+    "up": 6,
+    "down": 4
+   }
+  },
+  "grpo_vjs": {
+   "videophy_SA_raw": {
+    "n": 10,
+    "mean_diff": -0.16228623390197755,
+    "ci95": [
+     -0.28567668318748474,
+     -0.055306669473648186
+    ],
+    "sign_p": 0.109375,
+    "up": 2,
+    "down": 8
+   },
+   "videophy_PC_raw": {
+    "n": 10,
+    "mean_diff": -0.14265899658203124,
+    "ci95": [
+     -0.22304889678955078,
+     -0.07403907775878911
+    ],
+    "sign_p": 0.021484375,
+    "up": 1,
+    "down": 9
+   },
+   "videophy2_SA": {
+    "n": 10,
+    "mean_diff": -0.6,
+    "ci95": [
+     -1.0,
+     -0.2
+    ],
+    "sign_p": 0.0625,
+    "up": 0,
+    "down": 5
+   },
+   "videophy2_PC": {
+    "n": 10,
+    "mean_diff": -0.1,
+    "ci95": [
+     -0.6,
+     0.5
+    ],
+    "sign_p": 0.6875,
+    "up": 2,
+    "down": 4
+   },
+   "u_mag": {
+    "n": 10,
+    "mean_diff": 0.061167335510253905,
+    "ci95": [
+     -0.41727263271808623,
+     0.4163210773468017
+    ],
+    "sign_p": 0.34375,
+    "up": 7,
+    "down": 3
+   }
+  },
+  "grpo_random": {
+   "videophy_SA_raw": {
+    "n": 10,
+    "mean_diff": -0.07675542831420898,
+    "ci95": [
+     -0.17588939666748046,
+     -0.0007852363586426048
+    ],
+    "sign_p": 0.1796875,
+    "up": 2,
+    "down": 7
+   },
+   "videophy_PC_raw": {
+    "n": 10,
+    "mean_diff": -0.0123779296875,
+    "ci95": [
+     -0.0661279296875,
+     0.042311401367187494
+    ],
+    "sign_p": 0.75390625,
+    "up": 4,
+    "down": 6
+   },
+   "videophy2_SA": {
+    "n": 10,
+    "mean_diff": -0.2,
+    "ci95": [
+     -0.5,
+     0.0
+    ],
+    "sign_p": 0.5,
+    "up": 0,
+    "down": 2
+   },
+   "videophy2_PC": {
+    "n": 10,
+    "mean_diff": 0.0,
+    "ci95": [
+     -0.5,
+     0.5
+    ],
+    "sign_p": 1.0,
+    "up": 3,
+    "down": 3
+   },
+   "u_mag": {
+    "n": 10,
+    "mean_diff": -0.24754436016082765,
+    "ci95": [
+     -0.478416581749916,
+     -0.03990249365568186
+    ],
+    "sign_p": 0.109375,
+    "up": 2,
+    "down": 8
+   }
+  }
+ }
+}
+- GPU-h: 0.48
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_triplet_real_dpo_improves_phys/ssv210x4_jT16fps4/eval/vjs_triplet_real_dpo_improves_phys.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-27T08:12:46Z — 예
+- 결론: 구축 완료 (판정은 offline 본 실험) | base: PC 0.000 SA 0.000 (PC−base 0.000, PC 승·무·패 [0, 4, 0]), surprise 0.473, VJS 698.000 | wmreward: PC 0.250 SA 0.000 (PC−base 0.250, PC 승·무·패 [1, 3, 0]), surprise 0.429, VJS 1043.873 | vjs: PC 0.000 SA 0.000 (PC−base 0.000, PC 승·무·패 [0, 4, 0]), surprise 0.434, VJS 1049.096 | aprx_top1: PC 0.000 SA 0.000 (PC−base 0.000, PC 승·무·패 [0, 4, 0]), surprise 0.453, VJS 797.121
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 4,
+   "n_scored": 4,
+   "pc": 0.0,
+   "sa": 0.0,
+   "pc_raw_mean": 0.2255859375,
+   "sa_raw_mean": 0.00029653310775756836,
+   "surprise": 0.47295109927654266,
+   "vjs": 698.0002822875977,
+   "vp2_n_scored": 4,
+   "vp2_sa_mean": 2.25,
+   "vp2_pc_mean": 5.0,
+   "vp2_sa_ge4": 0.0,
+   "vp2_pc_ge4": 1.0,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "pc_minus_wmreward": -0.25,
+   "pc_raw_minus_wmreward": -0.163818359375,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": -5.036592483520508e-05
+  },
+  "wmreward": {
+   "n_slots": 4,
+   "n_scored": 4,
+   "pc": 0.25,
+   "sa": 0.0,
+   "pc_raw_mean": 0.389404296875,
+   "sa_raw_mean": 0.00034689903259277344,
+   "surprise": 0.4289111942052841,
+   "vjs": 1043.8733673095703,
+   "vp2_n_scored": 4,
+   "vp2_sa_mean": 2.25,
+   "vp2_pc_mean": 4.75,
+   "vp2_sa_ge4": 0.0,
+   "vp2_pc_ge4": 1.0,
+   "pc_minus_base": 0.25,
+   "pc_raw_minus_base": 0.163818359375,
+   "pc_win_tie_loss_vs_base": [
+    1,
+    3,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    3,
+    0,
+    1
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 5.036592483520508e-05,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    2,
+    0,
+    2
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 4,
+   "n_scored": 4,
+   "pc": 0.0,
+   "sa": 0.0,
+   "pc_raw_mean": 0.239501953125,
+   "sa_raw_mean": 0.00028079748153686523,
+   "surprise": 0.4342101961374283,
+   "vjs": 1049.096206665039,
+   "vp2_n_scored": 4,
+   "vp2_sa_mean": 2.25,
+   "vp2_pc_mean": 4.75,
+   "vp2_sa_ge4": 0.0,
+   "vp2_pc_ge4": 1.0,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.013916015625,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    2,
+    1,
+    1
+   ],
+   "pc_minus_wmreward": -0.25,
+   "pc_raw_minus_wmreward": -0.14990234375,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": -1.5735626220703125e-05,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    1,
+    1,
+    2
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": -6.61015510559082e-05
+  },
+  "aprx_top1": {
+   "n_slots": 4,
+   "n_scored": 4,
+   "pc": 0.0,
+   "sa": 0.0,
+   "pc_raw_mean": 0.21826171875,
+   "sa_raw_mean": 0.00017637014389038086,
+   "surprise": 0.45296840369701385,
+   "vjs": 797.1205368041992,
+   "vp2_n_scored": 4,
+   "vp2_sa_mean": 2.25,
+   "vp2_pc_mean": 5.0,
+   "vp2_sa_ge4": 0.0,
+   "vp2_pc_ge4": 1.0,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": -0.00732421875,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    3,
+    1
+   ],
+   "pc_minus_wmreward": -0.25,
+   "pc_raw_minus_wmreward": -0.171142578125,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": -0.0001201629638671875,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    4,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    3,
+    1
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": -0.00017052888870239258
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "aprx_top1": "argmax(sign·S_1), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first"
+ }
+}
+- GPU-h: 1.12
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T08:15:10Z — 부분
+- 결론: proxy 대 PC Spearman 표: 표가 있는 DB gen (이번 실행 gen) → results/proxy_pc_spearman_table.md (판정은 표를 보고 사용자가)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 1.16
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T08:15:48Z — 부분
+- 결론: proxy 대 PC Spearman 표: 표가 있는 DB gen (이번 실행 gen) → results/proxy_pc_spearman_table.md (판정은 표를 보고 사용자가)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 0.01
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T08:44:14Z — 부분
+- 결론: proxy 대 PC Spearman 표: 표가 있는 DB gen (이번 실행 gen) → results/proxy_pc_spearman_table.md (판정은 표를 보고 사용자가)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 0.47
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] leading_sgv_orders_like_pc_a6000_n100: VJS leading singular value 분석 (A6000, 100 개) (leading_sgv_orders_like_pc_a6000_n100) — PC 로 줄 세운 순서 대 full VJS · 근사 top-k VJS 로 줄 세운 순서 (OpenVid · IntPhys 2) — 2026-11-27T13:47:46Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축: dataset 마다 영상 전부에 full VJS · singular value · PC 가 있고 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 2.64
+- 결과: `workdir/_analysis/physical_aware/leading_sgv_orders_like_pc_a6000_n100/eval/leading_sgv_orders_like_pc_a6000_n100.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T13:47:47Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 2.64
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T13:55:59Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 0.01
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-27T23:38:54Z — 부분
+- 결론: proxy 대 PC Spearman 표: 표가 있는 DB gen openvid (이번 실행 openvid gen) → results/proxy_pc_spearman_table.md (판정은 표를 보고 사용자가)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 9.63
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] leading_sgv_intphys2_pairs: VJS leading sgv IntPhys 2 짝 측정 (leading_sgv_intphys2_pairs) — PC 로 줄 세운 순서 대 full VJS · 근사 top-k VJS 로 줄 세운 순서 (OpenVid · IntPhys 2) — 2026-11-28T02:26:06Z — 완료
+- 결론: intphys2 full_vjs τ_b -0.334; intphys2 approx_top1 τ_b -0.189; intphys2 approx_top2 τ_b -0.221; intphys2 approx_top4 τ_b -0.257; intphys2 approx_top8 τ_b -0.279; intphys2 approx_top16 τ_b -0.302; intphys2 approx_top32 τ_b -0.315; intphys2 approx_top64 τ_b -0.32; intphys2 approx_top128 τ_b -0.324; intphys2 approx_top256 τ_b -0.329; intphys2 approx_top512 τ_b -0.333; 
+- 판정 기준: 구축: dataset 마다 영상 전부에 full VJS · singular value · PC 가 있고 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 13.47
+- 결과: `workdir/_analysis/physical_aware/leading_sgv_intphys2_pairs/eval/leading_sgv_intphys2_pairs.json`
+
+## [online] truncated_vjs_beats_full_vjs: truncated VJS 대 full VJS (truncated_vjs_beats_full_vjs) — leading sgv 로 자른 truncated VJS 가 full VJS 보다 물리 타당성 (PC · IntPhys 2 label) 과 더 맞는가 — 2026-11-28T02:47:10Z — 완료
+- 결론: openvid Full ρ 0.259 Δρ - p_boot0 - 짝 p -; openvid Top-16 ρ 0.144 Δρ -0.115 p_boot0 0.985 짝 p -; intphys2_pairs Full ρ -0.497 Δρ - p_boot0 - 짝 p -; intphys2_pairs Top-16 ρ -0.452 Δρ 0.046 p_boot0 0.119 짝 p 0.987; 
+- 판정 기준: 표로 판단: 고르는 데 안 쓴 DB 에서 Δρ_k > 0 Holm p < 0.05 (또는 고른 k 의 p_boot0 < 0.05), IntPhys 2 짝 순열 Holm p < 0.05 (sig_holm_pair)
+- 값: null
+- GPU-h: 0.00
+- 결과: `workdir/_analysis/physical_aware/truncated_vjs_beats_full_vjs/eval/truncated_vjs_beats_full_vjs.json`
+
+## [online] topk_vjs_and_wmreward_track_pc_db100: Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100) (topk_vjs_and_wmreward_track_pc_db100) — 생성형 (prompt 100 × seed 1)·OpenVid·IntPhys 2 각 100 영상에서 proxy 대 VideoPhy PC Spearman ρ (p < 0.05 표시) — 2026-11-29T04:00:21Z — 완료
+- 결론: proxy 대 PC Spearman 표: 표가 있는 DB gen openvid intphys2 (이번 실행 intphys2) → results/proxy_pc_spearman_table.md (판정은 표를 보고 사용자가)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 합친 표가 만들어짐 (판정은 표를 보고 사용자가)
+- 값: null
+- GPU-h: 0.90
+- 결과: `workdir/_analysis/physical_aware/topk_vjs_and_wmreward_track_pc_db100/eval/topk_vjs_and_wmreward_track_pc_db100.json`
+
+## [online] vjepa_proxy_holdout_db100: V-JEPA proxy 보류 영상 DB (생성형 seed 1000 · OpenVid seed 1) (vjepa_proxy_holdout_db100) — dev 와 겹치지 않는 영상 200 개의 PC·Full VJS·WMReward (proxy 확정용) — 2026-11-29T08:00:11Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 표가 만들어짐
+- 값: null
+- GPU-h: 3.08
+- 결과: `workdir/_analysis/physical_aware/vjepa_proxy_holdout_db100/eval/vjepa_proxy_holdout_db100.json`
+
+## [online] vjepa_proxy_holdout_db100: V-JEPA proxy 보류 영상 DB (생성형 seed 1000 · OpenVid seed 1) (vjepa_proxy_holdout_db100) — dev 와 겹치지 않는 영상 200 개의 PC·Full VJS·WMReward (proxy 확정용) — 2026-11-29T10:26:22Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축: DB 마다 영상 전부에 full VJS · sv · PC · WMReward 가 있고 표가 만들어짐
+- 값: null
+- GPU-h: 2.18
+- 결과: `workdir/_analysis/physical_aware/vjepa_proxy_holdout_db100/eval/vjepa_proxy_holdout_db100.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-29T11:00:14Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 0.04
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-29T11:09:28Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 0.15
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-29T15:21:47Z — 부분
+- 결론: 구축 부분 (arm base wmreward voe; 판정은 offline 본 실험) | base: PC 0.190 SA 0.430 (PC−base 0.000, PC 승·무·패 [0, 100, 0]), surprise 0.473, VJS 1064.220 | wmreward: PC 0.170 SA 0.390 (PC−base -0.020, PC 승·무·패 [8, 82, 10]), surprise 0.450, VJS 1064.220 | voe: PC 0.150 SA 0.350 (PC−base -0.040, PC 승·무·패 [6, 84, 10]), surprise 0.458, VJS n/a
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.19,
+   "sa": 0.43,
+   "pc_raw_mean": 0.281749267578125,
+   "sa_raw_mean": 0.40239309787750244,
+   "surprise": 0.4728016257286072,
+   "vjs": 1064.2197265625,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.0,
+   "vp2_sa_ge4": 0.64,
+   "vp2_pc_ge4": 0.73,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_minus_wmreward": 0.02,
+   "pc_raw_minus_wmreward": 0.00259185791015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.029218978881835937
+  },
+  "wmreward": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.17,
+   "sa": 0.39,
+   "pc_raw_mean": 0.27915740966796876,
+   "sa_raw_mean": 0.3731741189956665,
+   "surprise": 0.449885750412941,
+   "vjs": 1064.2197265625,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.83,
+   "vp2_pc_mean": 3.96,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.74,
+   "pc_minus_base": -0.02,
+   "pc_raw_minus_base": -0.00259185791015625,
+   "pc_win_tie_loss_vs_base": [
+    8,
+    82,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    39,
+    33,
+    28
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.029218978881835937,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    36,
+    31,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "voe": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.15,
+   "sa": 0.35,
+   "pc_raw_mean": 0.25306121826171873,
+   "sa_raw_mean": 0.35760711669921874,
+   "surprise": 0.4579584687948227,
+   "vjs": null,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 3.89,
+   "vp2_sa_ge4": 0.67,
+   "vp2_pc_ge4": 0.68,
+   "pc_minus_base": -0.04,
+   "pc_raw_minus_base": -0.02868804931640625,
+   "pc_win_tie_loss_vs_base": [
+    6,
+    84,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    31,
+    42
+   ],
+   "pc_minus_wmreward": -0.02,
+   "pc_raw_minus_wmreward": -0.02609619140625,
+   "sa_minus_base": -0.08,
+   "sa_raw_minus_base": -0.04478598117828369,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    82,
+    13
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    30,
+    36
+   ],
+   "sa_minus_wmreward": -0.04,
+   "sa_raw_minus_wmreward": -0.015567002296447753
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "voe": "argmax(VoE surprise 점수 = 후보 묶음 전체 rank 평균 of −max surprise, context 4·8·12), ties -> first"
+ }
+}
+- GPU-h: 4.20
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-29T23:43:45Z — 중단
+- 결론: 신호 TERM 를 받아 멈춤 (같은 명령으로 이어서)
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: null
+- GPU-h: 8.22
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-11-30T18:10:57Z — 예
+- 결론: 구축 예 (arm base wmreward vjs voe; 판정은 offline 본 실험) | base: PC 0.190 SA 0.430 (PC−base 0.000, PC 승·무·패 [0, 100, 0]), surprise 0.473, VJS 652.651 | wmreward: PC 0.170 SA 0.390 (PC−base -0.020, PC 승·무·패 [8, 82, 10]), surprise 0.450, VJS 242.036 | vjs: PC 0.180 SA 0.460 (PC−base -0.010, PC 승·무·패 [2, 95, 3]), surprise 0.473, VJS 700.267 | voe: PC 0.150 SA 0.350 (PC−base -0.040, PC 승·무·패 [6, 84, 10]), surprise 0.458, VJS 264.683
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.19,
+   "sa": 0.43,
+   "pc_raw_mean": 0.281749267578125,
+   "sa_raw_mean": 0.40239309787750244,
+   "surprise": 0.4728016257286072,
+   "vjs": 652.6512917327881,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.0,
+   "vp2_sa_ge4": 0.64,
+   "vp2_pc_ge4": 0.73,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_minus_wmreward": 0.02,
+   "pc_raw_minus_wmreward": 0.00259185791015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.029218978881835937
+  },
+  "wmreward": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.17,
+   "sa": 0.39,
+   "pc_raw_mean": 0.27915740966796876,
+   "sa_raw_mean": 0.3731741189956665,
+   "surprise": 0.449885750412941,
+   "vjs": 242.03553253173828,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.83,
+   "vp2_pc_mean": 3.96,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.74,
+   "pc_minus_base": -0.02,
+   "pc_raw_minus_base": -0.00259185791015625,
+   "pc_win_tie_loss_vs_base": [
+    8,
+    82,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    39,
+    33,
+    28
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.029218978881835937,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    36,
+    31,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.18,
+   "sa": 0.46,
+   "pc_raw_mean": 0.273763427734375,
+   "sa_raw_mean": 0.418672947883606,
+   "surprise": 0.4728550088405609,
+   "vjs": 700.2671161651612,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.97,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.72,
+   "pc_minus_base": -0.01,
+   "pc_raw_minus_base": -0.00798583984375,
+   "pc_win_tie_loss_vs_base": [
+    2,
+    95,
+    3
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    9,
+    78,
+    13
+   ],
+   "pc_minus_wmreward": 0.01,
+   "pc_raw_minus_wmreward": -0.00539398193359375,
+   "sa_minus_base": 0.03,
+   "sa_raw_minus_base": 0.016279850006103515,
+   "sa_win_tie_loss_vs_base": [
+    4,
+    95,
+    1
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    11,
+    80,
+    9
+   ],
+   "sa_minus_wmreward": 0.07,
+   "sa_raw_minus_wmreward": 0.045498828887939456
+  },
+  "voe": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.15,
+   "sa": 0.35,
+   "pc_raw_mean": 0.25306121826171873,
+   "sa_raw_mean": 0.35760711669921874,
+   "surprise": 0.4579584687948227,
+   "vjs": 264.6826554870606,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 3.89,
+   "vp2_sa_ge4": 0.67,
+   "vp2_pc_ge4": 0.68,
+   "pc_minus_base": -0.04,
+   "pc_raw_minus_base": -0.02868804931640625,
+   "pc_win_tie_loss_vs_base": [
+    6,
+    84,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    31,
+    42
+   ],
+   "pc_minus_wmreward": -0.02,
+   "pc_raw_minus_wmreward": -0.02609619140625,
+   "sa_minus_base": -0.08,
+   "sa_raw_minus_base": -0.04478598117828369,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    82,
+    13
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    30,
+    36
+   ],
+   "sa_minus_wmreward": -0.04,
+   "sa_raw_minus_wmreward": -0.015567002296447753
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "voe": "argmax(VoE surprise 점수 = 후보 묶음 전체 rank 평균 of −max surprise, context 4·8·12), ties -> first"
+ }
+}
+- GPU-h: 18.00
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-12-01T06:32:22Z — 예
+- 결론: 구축 예 (arm base wmreward vjs voe aprx_top1; 판정은 offline 본 실험) | base: PC 0.190 SA 0.430 (PC−base 0.000, PC 승·무·패 [0, 100, 0]), surprise 0.473, VJS 652.651 | wmreward: PC 0.170 SA 0.390 (PC−base -0.020, PC 승·무·패 [8, 82, 10]), surprise 0.450, VJS 242.036 | vjs: PC 0.180 SA 0.460 (PC−base -0.010, PC 승·무·패 [2, 95, 3]), surprise 0.473, VJS 700.267 | voe: PC 0.150 SA 0.350 (PC−base -0.040, PC 승·무·패 [6, 84, 10]), surprise 0.458, VJS 264.683 | aprx_top1: PC 0.080 SA 0.420 (PC−base -0.110, PC 승·무·패 [3, 83, 14]), surprise 0.480, VJS 398.767
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.19,
+   "sa": 0.43,
+   "pc_raw_mean": 0.281749267578125,
+   "sa_raw_mean": 0.40239309787750244,
+   "surprise": 0.4728016257286072,
+   "vjs": 652.6512917327881,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.0,
+   "vp2_sa_ge4": 0.64,
+   "vp2_pc_ge4": 0.73,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_minus_wmreward": 0.02,
+   "pc_raw_minus_wmreward": 0.00259185791015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.029218978881835937
+  },
+  "wmreward": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.17,
+   "sa": 0.39,
+   "pc_raw_mean": 0.27915740966796876,
+   "sa_raw_mean": 0.3731741189956665,
+   "surprise": 0.449885750412941,
+   "vjs": 242.03553253173828,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.83,
+   "vp2_pc_mean": 3.96,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.74,
+   "pc_minus_base": -0.02,
+   "pc_raw_minus_base": -0.00259185791015625,
+   "pc_win_tie_loss_vs_base": [
+    8,
+    82,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    39,
+    33,
+    28
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.029218978881835937,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    36,
+    31,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.18,
+   "sa": 0.46,
+   "pc_raw_mean": 0.273763427734375,
+   "sa_raw_mean": 0.418672947883606,
+   "surprise": 0.4728550088405609,
+   "vjs": 700.2671161651612,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.97,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.72,
+   "pc_minus_base": -0.01,
+   "pc_raw_minus_base": -0.00798583984375,
+   "pc_win_tie_loss_vs_base": [
+    2,
+    95,
+    3
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    9,
+    78,
+    13
+   ],
+   "pc_minus_wmreward": 0.01,
+   "pc_raw_minus_wmreward": -0.00539398193359375,
+   "sa_minus_base": 0.03,
+   "sa_raw_minus_base": 0.016279850006103515,
+   "sa_win_tie_loss_vs_base": [
+    4,
+    95,
+    1
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    11,
+    80,
+    9
+   ],
+   "sa_minus_wmreward": 0.07,
+   "sa_raw_minus_wmreward": 0.045498828887939456
+  },
+  "voe": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.15,
+   "sa": 0.35,
+   "pc_raw_mean": 0.25306121826171873,
+   "sa_raw_mean": 0.35760711669921874,
+   "surprise": 0.4579584687948227,
+   "vjs": 264.6826554870606,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 3.89,
+   "vp2_sa_ge4": 0.67,
+   "vp2_pc_ge4": 0.68,
+   "pc_minus_base": -0.04,
+   "pc_raw_minus_base": -0.02868804931640625,
+   "pc_win_tie_loss_vs_base": [
+    6,
+    84,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    31,
+    42
+   ],
+   "pc_minus_wmreward": -0.02,
+   "pc_raw_minus_wmreward": -0.02609619140625,
+   "sa_minus_base": -0.08,
+   "sa_raw_minus_base": -0.04478598117828369,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    82,
+    13
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    30,
+    36
+   ],
+   "sa_minus_wmreward": -0.04,
+   "sa_raw_minus_wmreward": -0.015567002296447753
+  },
+  "aprx_top1": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.08,
+   "sa": 0.42,
+   "pc_raw_mean": 0.22764617919921876,
+   "sa_raw_mean": 0.4030334520339966,
+   "surprise": 0.47994150936603547,
+   "vjs": 398.7669206237793,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.87,
+   "vp2_pc_mean": 3.81,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.63,
+   "pc_minus_base": -0.11,
+   "pc_raw_minus_base": -0.05410308837890625,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    83,
+    14
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    27,
+    46
+   ],
+   "pc_minus_wmreward": -0.09,
+   "pc_raw_minus_wmreward": -0.05151123046875,
+   "sa_minus_base": -0.01,
+   "sa_raw_minus_base": 0.0006403541564941407,
+   "sa_win_tie_loss_vs_base": [
+    6,
+    87,
+    7
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    41,
+    31,
+    28
+   ],
+   "sa_minus_wmreward": 0.03,
+   "sa_raw_minus_wmreward": 0.029859333038330077
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "voe": "argmax(VoE surprise 점수 = 후보 묶음 전체 rank 평균 of −max surprise, context 4·8·12), ties -> first",
+  "aprx_top1": "argmax(sign·S_1), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first"
+ }
+}
+- GPU-h: 0.39
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-12-01T07:10:59Z — 예
+- 결론: 구축 예 (arm base wmreward vjs voe aprx_top1 aprx_top2 aprx_top4; 판정은 offline 본 실험) | base: PC 0.190 SA 0.430 (PC−base 0.000, PC 승·무·패 [0, 100, 0]), surprise 0.473, VJS 652.651 | wmreward: PC 0.170 SA 0.390 (PC−base -0.020, PC 승·무·패 [8, 82, 10]), surprise 0.450, VJS 242.036 | vjs: PC 0.180 SA 0.460 (PC−base -0.010, PC 승·무·패 [2, 95, 3]), surprise 0.473, VJS 700.267 | voe: PC 0.150 SA 0.350 (PC−base -0.040, PC 승·무·패 [6, 84, 10]), surprise 0.458, VJS 264.683 | aprx_top1: PC 0.080 SA 0.420 (PC−base -0.110, PC 승·무·패 [3, 83, 14]), surprise 0.480, VJS 398.767 | aprx_top2: PC 0.080 SA 0.390 (PC−base -0.110, PC 승·무·패 [3, 83, 14]), surprise 0.480, VJS 457.932 | aprx_top4: PC 0.100 SA 0.420 (PC−base -0.090, PC 승·무·패 [3, 85, 12]), surprise 0.479, VJS 479.579
+- 판정 기준: 구축 예 = 모든 arm (base·wmreward·vjs + B24_APRX_KS 의 aprx_top<k>, 기본 aprx_top1) 의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.19,
+   "sa": 0.43,
+   "pc_raw_mean": 0.281749267578125,
+   "sa_raw_mean": 0.40239309787750244,
+   "surprise": 0.4728016257286072,
+   "vjs": 652.6512917327881,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.0,
+   "vp2_sa_ge4": 0.64,
+   "vp2_pc_ge4": 0.73,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_minus_wmreward": 0.02,
+   "pc_raw_minus_wmreward": 0.00259185791015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.029218978881835937
+  },
+  "wmreward": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.17,
+   "sa": 0.39,
+   "pc_raw_mean": 0.27915740966796876,
+   "sa_raw_mean": 0.3731741189956665,
+   "surprise": 0.449885750412941,
+   "vjs": 242.03553253173828,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.83,
+   "vp2_pc_mean": 3.96,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.74,
+   "pc_minus_base": -0.02,
+   "pc_raw_minus_base": -0.00259185791015625,
+   "pc_win_tie_loss_vs_base": [
+    8,
+    82,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    39,
+    33,
+    28
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.029218978881835937,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    36,
+    31,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.18,
+   "sa": 0.46,
+   "pc_raw_mean": 0.273763427734375,
+   "sa_raw_mean": 0.418672947883606,
+   "surprise": 0.4728550088405609,
+   "vjs": 700.2671161651612,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.97,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.72,
+   "pc_minus_base": -0.01,
+   "pc_raw_minus_base": -0.00798583984375,
+   "pc_win_tie_loss_vs_base": [
+    2,
+    95,
+    3
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    9,
+    78,
+    13
+   ],
+   "pc_minus_wmreward": 0.01,
+   "pc_raw_minus_wmreward": -0.00539398193359375,
+   "sa_minus_base": 0.03,
+   "sa_raw_minus_base": 0.016279850006103515,
+   "sa_win_tie_loss_vs_base": [
+    4,
+    95,
+    1
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    11,
+    80,
+    9
+   ],
+   "sa_minus_wmreward": 0.07,
+   "sa_raw_minus_wmreward": 0.045498828887939456
+  },
+  "voe": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.15,
+   "sa": 0.35,
+   "pc_raw_mean": 0.25306121826171873,
+   "sa_raw_mean": 0.35760711669921874,
+   "surprise": 0.4579584687948227,
+   "vjs": 264.6826554870606,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 3.89,
+   "vp2_sa_ge4": 0.67,
+   "vp2_pc_ge4": 0.68,
+   "pc_minus_base": -0.04,
+   "pc_raw_minus_base": -0.02868804931640625,
+   "pc_win_tie_loss_vs_base": [
+    6,
+    84,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    31,
+    42
+   ],
+   "pc_minus_wmreward": -0.02,
+   "pc_raw_minus_wmreward": -0.02609619140625,
+   "sa_minus_base": -0.08,
+   "sa_raw_minus_base": -0.04478598117828369,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    82,
+    13
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    30,
+    36
+   ],
+   "sa_minus_wmreward": -0.04,
+   "sa_raw_minus_wmreward": -0.015567002296447753
+  },
+  "aprx_top1": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.08,
+   "sa": 0.42,
+   "pc_raw_mean": 0.22764617919921876,
+   "sa_raw_mean": 0.4030334520339966,
+   "surprise": 0.47994150936603547,
+   "vjs": 398.7669206237793,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.87,
+   "vp2_pc_mean": 3.81,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.63,
+   "pc_minus_base": -0.11,
+   "pc_raw_minus_base": -0.05410308837890625,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    83,
+    14
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    27,
+    46
+   ],
+   "pc_minus_wmreward": -0.09,
+   "pc_raw_minus_wmreward": -0.05151123046875,
+   "sa_minus_base": -0.01,
+   "sa_raw_minus_base": 0.0006403541564941407,
+   "sa_win_tie_loss_vs_base": [
+    6,
+    87,
+    7
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    41,
+    31,
+    28
+   ],
+   "sa_minus_wmreward": 0.03,
+   "sa_raw_minus_wmreward": 0.029859333038330077
+  },
+  "aprx_top2": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.08,
+   "sa": 0.39,
+   "pc_raw_mean": 0.22410888671875,
+   "sa_raw_mean": 0.3882035207748413,
+   "surprise": 0.4802219033241272,
+   "vjs": 457.9321984863281,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.87,
+   "vp2_pc_mean": 3.82,
+   "vp2_sa_ge4": 0.66,
+   "vp2_pc_ge4": 0.65,
+   "pc_minus_base": -0.11,
+   "pc_raw_minus_base": -0.057640380859375,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    83,
+    14
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    22,
+    30,
+    48
+   ],
+   "pc_minus_wmreward": -0.09,
+   "pc_raw_minus_wmreward": -0.05504852294921875,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.014189577102661133,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    33,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.015029401779174804
+  },
+  "aprx_top4": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.1,
+   "sa": 0.42,
+   "pc_raw_mean": 0.23295166015625,
+   "sa_raw_mean": 0.4068660593032837,
+   "surprise": 0.47851283133029937,
+   "vjs": 479.5787869262695,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.86,
+   "vp2_sa_ge4": 0.68,
+   "vp2_pc_ge4": 0.67,
+   "pc_minus_base": -0.09,
+   "pc_raw_minus_base": -0.048797607421875,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    85,
+    12
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    23,
+    32,
+    45
+   ],
+   "pc_minus_wmreward": -0.07,
+   "pc_raw_minus_wmreward": -0.04620574951171875,
+   "sa_minus_base": -0.01,
+   "sa_raw_minus_base": 0.00447296142578125,
+   "sa_win_tie_loss_vs_base": [
+    7,
+    85,
+    8
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    35,
+    33,
+    32
+   ],
+   "sa_minus_wmreward": 0.03,
+   "sa_raw_minus_wmreward": 0.033691940307617185
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "voe": "argmax(VoE surprise 점수 = 후보 묶음 전체 rank 평균 of −max surprise, context 4·8·12), ties -> first",
+  "aprx_top1": "argmax(sign·S_1), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first",
+  "aprx_top2": "argmax(sign·S_2), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first",
+  "aprx_top4": "argmax(sign·S_4), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first"
+ }
+}
+- GPU-h: 0.64
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`
+
+## [online] vjs_bon_matches_wmreward_bon_100prompt_fullcfg: WMReward 재현·VJS reward 교체 main table prompt 100 (본 config) (vjs_bon_matches_wmreward_bon_100prompt_fullcfg) — 같은 후보 묶음의 Best-of-N (prompt 100 × seed 1): 후보 0 · WMReward (공식) · 정확 VJS · 근사 top-1 VJS reward, VideoPhy·VideoPhy-2 SA·PC — 2026-12-02T03:47:24Z — 예
+- 결론: 구축 예 (arm base wmreward vjs voe pc_oracle aprx_top1 aprx_top2 aprx_top4; 판정은 offline 본 실험) | base: PC 0.190 SA 0.430 (PC−base 0.000, PC 승·무·패 [0, 100, 0]), surprise 0.473, VJS 652.651 | wmreward: PC 0.170 SA 0.390 (PC−base -0.020, PC 승·무·패 [8, 82, 10]), surprise 0.450, VJS 242.036 | vjs: PC 0.180 SA 0.460 (PC−base -0.010, PC 승·무·패 [2, 95, 3]), surprise 0.473, VJS 700.267 | voe: PC 0.150 SA 0.350 (PC−base -0.040, PC 승·무·패 [6, 84, 10]), surprise 0.458, VJS 264.683 | pc_oracle: PC 0.350 SA 0.430 (PC−base 0.160, PC 승·무·패 [16, 84, 0]), surprise 0.469, VJS 306.864 | aprx_top1: PC 0.080 SA 0.420 (PC−base -0.110, PC 승·무·패 [3, 83, 14]), surprise 0.480, VJS 398.767 | aprx_top2: PC 0.080 SA 0.390 (PC−base -0.110, PC 승·무·패 [3, 83, 14]), surprise 0.480, VJS 457.932 | aprx_top4: PC 0.100 SA 0.420 (PC−base -0.090, PC 승·무·패 [3, 85, 12]), surprise 0.479, VJS 479.579
+- 판정 기준: 구축 예 = base·wmreward·vjs 와 B24_ARMS (또는 B24_APRX_KS) 로 고른 arm 모두의 선택·VideoPhy·표가 모든 slot 에 있음; 비교는 표의 vjs − wmreward PC 짝 차
+- 값: {
+ "arms": {
+  "base": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.19,
+   "sa": 0.43,
+   "pc_raw_mean": 0.281749267578125,
+   "sa_raw_mean": 0.40239309787750244,
+   "surprise": 0.4728016257286072,
+   "vjs": 652.6512917327881,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.0,
+   "vp2_sa_ge4": 0.64,
+   "vp2_pc_ge4": 0.73,
+   "pc_minus_base": 0.0,
+   "pc_raw_minus_base": 0.0,
+   "pc_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "pc_minus_wmreward": 0.02,
+   "pc_raw_minus_wmreward": 0.00259185791015625,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.0,
+   "sa_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    0,
+    100,
+    0
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.029218978881835937
+  },
+  "wmreward": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.17,
+   "sa": 0.39,
+   "pc_raw_mean": 0.27915740966796876,
+   "sa_raw_mean": 0.3731741189956665,
+   "surprise": 0.449885750412941,
+   "vjs": 242.03553253173828,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.83,
+   "vp2_pc_mean": 3.96,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.74,
+   "pc_minus_base": -0.02,
+   "pc_raw_minus_base": -0.00259185791015625,
+   "pc_win_tie_loss_vs_base": [
+    8,
+    82,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    39,
+    33,
+    28
+   ],
+   "pc_minus_wmreward": 0.0,
+   "pc_raw_minus_wmreward": 0.0,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.029218978881835937,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    36,
+    31,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.0
+  },
+  "vjs": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.18,
+   "sa": 0.46,
+   "pc_raw_mean": 0.273763427734375,
+   "sa_raw_mean": 0.418672947883606,
+   "surprise": 0.4728550088405609,
+   "vjs": 700.2671161651612,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.97,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.72,
+   "pc_minus_base": -0.01,
+   "pc_raw_minus_base": -0.00798583984375,
+   "pc_win_tie_loss_vs_base": [
+    2,
+    95,
+    3
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    9,
+    78,
+    13
+   ],
+   "pc_minus_wmreward": 0.01,
+   "pc_raw_minus_wmreward": -0.00539398193359375,
+   "sa_minus_base": 0.03,
+   "sa_raw_minus_base": 0.016279850006103515,
+   "sa_win_tie_loss_vs_base": [
+    4,
+    95,
+    1
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    11,
+    80,
+    9
+   ],
+   "sa_minus_wmreward": 0.07,
+   "sa_raw_minus_wmreward": 0.045498828887939456
+  },
+  "voe": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.15,
+   "sa": 0.35,
+   "pc_raw_mean": 0.25306121826171873,
+   "sa_raw_mean": 0.35760711669921874,
+   "surprise": 0.4579584687948227,
+   "vjs": 264.6826554870606,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 3.89,
+   "vp2_sa_ge4": 0.67,
+   "vp2_pc_ge4": 0.68,
+   "pc_minus_base": -0.04,
+   "pc_raw_minus_base": -0.02868804931640625,
+   "pc_win_tie_loss_vs_base": [
+    6,
+    84,
+    10
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    31,
+    42
+   ],
+   "pc_minus_wmreward": -0.02,
+   "pc_raw_minus_wmreward": -0.02609619140625,
+   "sa_minus_base": -0.08,
+   "sa_raw_minus_base": -0.04478598117828369,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    82,
+    13
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    30,
+    36
+   ],
+   "sa_minus_wmreward": -0.04,
+   "sa_raw_minus_wmreward": -0.015567002296447753
+  },
+  "pc_oracle": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.35,
+   "sa": 0.43,
+   "pc_raw_mean": 0.39685546875,
+   "sa_raw_mean": 0.41374287247657776,
+   "surprise": 0.469358726143837,
+   "vjs": 306.86445274353025,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.85,
+   "vp2_pc_mean": 4.18,
+   "vp2_sa_ge4": 0.62,
+   "vp2_pc_ge4": 0.83,
+   "pc_minus_base": 0.16,
+   "pc_raw_minus_base": 0.115106201171875,
+   "pc_win_tie_loss_vs_base": [
+    16,
+    84,
+    0
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    64,
+    36,
+    0
+   ],
+   "pc_minus_wmreward": 0.18,
+   "pc_raw_minus_wmreward": 0.11769805908203125,
+   "sa_minus_base": 0.0,
+   "sa_raw_minus_base": 0.011349774599075317,
+   "sa_win_tie_loss_vs_base": [
+    8,
+    84,
+    8
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    33,
+    37,
+    30
+   ],
+   "sa_minus_wmreward": 0.04,
+   "sa_raw_minus_wmreward": 0.040568753480911254
+  },
+  "aprx_top1": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.08,
+   "sa": 0.42,
+   "pc_raw_mean": 0.22764617919921876,
+   "sa_raw_mean": 0.4030334520339966,
+   "surprise": 0.47994150936603547,
+   "vjs": 398.7669206237793,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.87,
+   "vp2_pc_mean": 3.81,
+   "vp2_sa_ge4": 0.65,
+   "vp2_pc_ge4": 0.63,
+   "pc_minus_base": -0.11,
+   "pc_raw_minus_base": -0.05410308837890625,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    83,
+    14
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    27,
+    27,
+    46
+   ],
+   "pc_minus_wmreward": -0.09,
+   "pc_raw_minus_wmreward": -0.05151123046875,
+   "sa_minus_base": -0.01,
+   "sa_raw_minus_base": 0.0006403541564941407,
+   "sa_win_tie_loss_vs_base": [
+    6,
+    87,
+    7
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    41,
+    31,
+    28
+   ],
+   "sa_minus_wmreward": 0.03,
+   "sa_raw_minus_wmreward": 0.029859333038330077
+  },
+  "aprx_top2": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.08,
+   "sa": 0.39,
+   "pc_raw_mean": 0.22410888671875,
+   "sa_raw_mean": 0.3882035207748413,
+   "surprise": 0.4802219033241272,
+   "vjs": 457.9321984863281,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.87,
+   "vp2_pc_mean": 3.82,
+   "vp2_sa_ge4": 0.66,
+   "vp2_pc_ge4": 0.65,
+   "pc_minus_base": -0.11,
+   "pc_raw_minus_base": -0.057640380859375,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    83,
+    14
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    22,
+    30,
+    48
+   ],
+   "pc_minus_wmreward": -0.09,
+   "pc_raw_minus_wmreward": -0.05504852294921875,
+   "sa_minus_base": -0.04,
+   "sa_raw_minus_base": -0.014189577102661133,
+   "sa_win_tie_loss_vs_base": [
+    5,
+    86,
+    9
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    34,
+    33,
+    33
+   ],
+   "sa_minus_wmreward": 0.0,
+   "sa_raw_minus_wmreward": 0.015029401779174804
+  },
+  "aprx_top4": {
+   "n_slots": 100,
+   "n_scored": 100,
+   "pc": 0.1,
+   "sa": 0.42,
+   "pc_raw_mean": 0.23295166015625,
+   "sa_raw_mean": 0.4068660593032837,
+   "surprise": 0.47851283133029937,
+   "vjs": 479.5787869262695,
+   "vp2_n_scored": 100,
+   "vp2_sa_mean": 3.88,
+   "vp2_pc_mean": 3.86,
+   "vp2_sa_ge4": 0.68,
+   "vp2_pc_ge4": 0.67,
+   "pc_minus_base": -0.09,
+   "pc_raw_minus_base": -0.048797607421875,
+   "pc_win_tie_loss_vs_base": [
+    3,
+    85,
+    12
+   ],
+   "pc_raw_win_tie_loss_vs_base": [
+    23,
+    32,
+    45
+   ],
+   "pc_minus_wmreward": -0.07,
+   "pc_raw_minus_wmreward": -0.04620574951171875,
+   "sa_minus_base": -0.01,
+   "sa_raw_minus_base": 0.00447296142578125,
+   "sa_win_tie_loss_vs_base": [
+    7,
+    85,
+    8
+   ],
+   "sa_raw_win_tie_loss_vs_base": [
+    35,
+    33,
+    32
+   ],
+   "sa_minus_wmreward": 0.03,
+   "sa_raw_minus_wmreward": 0.033691940307617185
+  }
+ },
+ "metric": "pc·sa = VideoPhy 점수 ≥ 0.5 비율 (공식 집계), *_minus_base = 같은 slot 의 통과 여부 차 평균, *_raw_* = 원점수; vp2_* = VideoPhy-2 AutoRater (1–5) 평균·≥4 비율 (parse 실패 0 포함, 공식 집계)",
+ "rules": {
+  "base": "후보 0",
+  "wmreward": "np.argmin(surprise) (generator_i2v_multinode.py rejection; ties -> first candidate)",
+  "vjs": "argmax(sign·VJS), ties -> first",
+  "voe": "argmax(VoE surprise 점수 = 후보 묶음 전체 rank 평균 of −max surprise, context 4·8·12), ties -> first",
+  "pc_oracle": "argmax(후보 VideoPhy PC 원점수), ties -> first (oracle 상한; VideoPhy PC 칸은 순환)",
+  "aprx_top1": "argmax(sign·S_1), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first",
+  "aprx_top2": "argmax(sign·S_2), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first",
+  "aprx_top4": "argmax(sign·S_4), S_k = Σ_(i≤k) log max(σ_i, 1e-6), ties -> first"
+ }
+}
+- GPU-h: 0.81
+- 결과: `workdir/online/exp_main/Wan2.2-TI2V-5B-Diffusers/_runs/physical_aware/vjs_bon_matches_wmreward_bon_100prompt_fullcfg/eval/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.json`

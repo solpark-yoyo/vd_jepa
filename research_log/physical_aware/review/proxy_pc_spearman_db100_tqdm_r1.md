@@ -1,0 +1,7 @@
+- [proxy_pc_spearman_body.sh:88](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:88) — **MAJOR** — 선택한 DB의 기존 표를 루프에서 차례로 지우므로 병렬 실행이 아직 지워지지 않은 옛 표를 합쳐 `완료`로 게시할 수 있습니다. **수정:** 선행 실험을 시작하기 전에 공통 lock 아래 선택한 DB 전체를 무효화하고, 진행 중인 DB를 merge에서 제외하세요.
+- [proxy_pc_spearman.py:197](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:197) — **MAJOR** — `n >= 20`이어도 동점이 많으면 t 근사 p값이 부정확해 유의성을 잘못 표시할 수 있습니다. **수정:** 동점을 보존하는 양측 순열 검정으로 p값을 계산하세요.
+- [proxy_pc_spearman.py:258](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:258) — **MAJOR** — `table`은 `n < 20`에서 유의 표시를 억제하지만 `merge`는 표본 수를 무시해 최종 표에 별표를 표시합니다. **수정:** `merge`에도 `MIN_N_SIG` 조건을 적용하고 범례에 명시하세요.
+- [proxy_pc_spearman_body.sh:16](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:16) — **MAJOR** — 상속된 `TODO_RUN_DIR` 또는 `WD_TOPIC`으로 결과와 로그가 `workdir/` 밖에 기록될 수 있습니다. **수정:** `_todo.sh`를 불러오기 전에 `TODO_RUN_DIR`을 해제하고 `WD_TOPIC=physical_aware`로 고정하세요.
+- [topk_vjs_and_wmreward_track_pc_db100.sh:22](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/topk_vjs_and_wmreward_track_pc_db100.sh:22) — **MAJOR** — 여기서 불러오는 공통 환경 설정이 정상 실행 시 `HOME/.cache`, `HOME/tmp` 또는 `/tmp`에 디렉터리를 만듭니다. **수정:** 캐시와 임시 디렉터리를 `workdir/` 아래로 지정하고 외부 디렉터리 생성을 막으세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 0 MINOR)

@@ -1,0 +1,16 @@
+# Codex r1 (2026-11-25) 대응
+- MAJOR gen --videos_dir 완료 판정: gen.py 는 latent 를 mp4 보다 먼저 저장 (같은 out) → db 단계에서 모든 영상의 latent·emb 존재를 다시 확인 (없으면 멈춤). 고침.
+- MAJOR prompts 재사용 지문: prompts_source.json 에 입력 크기·앞 1 MiB sha·제외 파일 sha·설정·규칙 판 지문 → 다르면 멈춤. DB cond 에도 OpenVid 크기·앞부분 sha. 고침.
+- MAJOR PC 일치율 분모: rate_all (동점 포함 전체 짝) 을 보고 값으로, 동점 뺀 rate 는 따로. 고침.
+- MAJOR 기대 짝 수: --expect_pairs TP_N_PROMPTS (모자라면 멈춤, 대체 규칙 없음). 고침.
+- MAJOR base 평가기: B9_VIDEOPHY_CKPT·B9_VIDEOPHY2_CKPT·B9_CLIP_MODEL 을 base subprocess 에 넘김. 고침.
+- MAJOR 표 완전성: --expect_n (344×seed), 모든 arm 같은 영상 목록·유효 SA·PC·VP2 아니면 멈춤. 고침.
+- MAJOR camera filter: static 만으로는 낙하·충돌 후보 25 개가 안 됨 (실측) → 의도적으로 끔. 기본값·문서를 "" 로 맞춤. 고침 (문서).
+- MAJOR LoRA 가 workdir 밖: 프로젝트 규칙 (CLAUDE.md "학습 LoRA = ckpt/lora_ckpt/ours/…") 이 ckpt/ 를 요구 → 그대로 둠 (workdir 의 record/train/train_settings.txt 에 lora_dir 기록).
+- MAJOR GRPO σ=1 분자: 공식대로 분모만 σ_max. 고침 (시험 추가).
+- MAJOR GRPO KL 분모: std_dev_t (sqrt(-dt) 없음) 를 따로 돌려 KL 에 씀. 고침.
+- MAJOR GRPO rollout·VJS 섞임: VJS 폴더 = vjs_<영상 내용 sha>, rollout.pt 에 video_sha, 다르면 멈춤. 고침.
+- MAJOR GRPO shell 완료 표시: lora.safetensors 없으면 '중단'. 고침.
+- MAJOR GRPO lock 폴더: mkdir -p. 고침.
+- MINOR 순열 검정 대상: DB 에 남은 짝의 prompt 만. 고침.
+- MINOR GRPO 인자 범위: nfe ≥ 2, noise > 0, t_frac, clip, kl 검사. 고침.

@@ -18,7 +18,7 @@ need_ori
 source "${B21_SH_DIR}/_gen_rank_frame.sh"; source "${B21_SH_DIR}/_stage.sh"
 VP1="${B21_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
 VP2="${B21_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
-WM="${ROOT}/utils_local/third_party/WMReward"
+WM="$(baseline_dir WMReward)"
 WMV="${B21_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
 for f in "${VP1}/pytorch_model.bin" "${WMV}" "${WM}/utils.py"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "없음: ${f}" 3; done
 [[ "${B21_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B21_VP2=0 으로 빼기)" 3

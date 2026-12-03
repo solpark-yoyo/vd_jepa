@@ -1,0 +1,6 @@
+- **MAJOR — [vjs_latent_grad_bench.py:141](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_latent_grad_bench.py:141)**: Wan 가중치 지문이 파일 크기만 사용하므로 크기가 같은 다른 체크포인트로 재개하면 이전 기준값과 새 결과가 섞일 수 있습니다. **수정:** 가중치 내용 해시 또는 검증된 체크포인트 digest를 조건에 포함하세요.
+- **MAJOR — [vjs_grad_bench.py:452](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:452), [vjs_latent_grad_bench.py:272](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_latent_grad_bench.py:272)**: shard를 검사 전에 병합하므로 shard 심볼릭 링크가 `workdir` 밖 파일을 가리키면 `repair_tail()`이 그 파일을 잘라낼 수 있습니다. **수정:** 병합 전에 모든 shard의 심볼릭 링크와 실제 경로를 검증하세요.
+- **MAJOR — [vjs_latent_grad_bench.py:360](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_latent_grad_bench.py:360)**: 판정 기준은 전체 GPU 메모리 48 GB 이하이지만 표에는 PyTorch의 allocated peak만 사용해 예약 메모리와 CUDA 컨텍스트 등을 빠뜨립니다. **수정:** 실제 장치 메모리 peak를 측정해 표와 판정 기준에 사용하세요.
+- **MINOR — [vjs_grad_bench_body.sh:23](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_grad_bench_body.sh:23)**: 동시 실행이 잠금 없이 같은 `list.csv.tmp`를 생성하고 이동해 한 실행이 실패할 수 있습니다. **수정:** `_todo.sh`를 호출하기 전에 공통 `TODO_RUN_LOCK`을 설정해 목록 생성부터 표 작성까지 잠그세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

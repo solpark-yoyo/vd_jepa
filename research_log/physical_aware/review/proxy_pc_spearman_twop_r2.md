@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/proxy_pc_spearman.py:223](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:223) — **MAJOR**: `read_scores`가 마지막 실패 기록을 무시하고 이전 유한 점수를 사용하며, shard 간 충돌도 파일 이름 순서로 덮어써 잘못된 재측정 결과를 표에 넣을 수 있습니다. 수정: `measure_last_rows`로 마지막 기록과 파일 간 충돌을 검증하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:235](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:235) — **MAJOR**: 전체 로그합만 비교하면 `[4, 1]`과 `[2, 2]`처럼 합은 같지만 `top1`이 다른 SV 배열을 구분하지 못합니다. 수정: 측정 기록과 SV 배열의 식별 정보도 대조하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:155](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:155) — **MAJOR**: 장면별 `label` 구성이 다른 경우 정렬된 위치끼리 PC를 교환하므로 서로 다른 조건이 섞여 장면 순열 p와 유의 표시가 틀릴 수 있습니다. 수정: 모든 장면에 동일한 조건이 각각 한 번씩 있는지 검증하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:253](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:253) — **MINOR**: `spearman_p`는 영상 단위 p인데 `p_method`에는 `cluster=scene`이 붙어 계산 방법을 잘못 표시합니다. 수정: 영상 p와 `spearman_p_scene`의 방법을 각각 기록하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:4](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:4) — **MINOR**: 머리말은 순열 p 하나만 유의 표시 조건으로 설명하지만, 실제로 짝지은 장면은 영상 p와 장면 p를 모두 요구합니다. 수정: 머리말에 두 p 조건을 명시하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

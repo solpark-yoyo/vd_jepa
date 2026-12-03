@@ -1,0 +1,10 @@
+- [voe_pairs.py:81](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:81) — **MAJOR** — 순위를 정규화한 실수의 평균을 `==`로 비교해 순위 합이 같은 짝도 반올림 차이로 승패가 갈리고 정확도와 sign test가 달라질 수 있습니다. 수정: 정수 또는 반정수 순위의 합으로 승패와 동점을 판정하고 출력할 때만 정규화하세요.
+- [voe_pairs.py:82](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:82) — **MAJOR** — 기준 점수를 영상 이름으로만 연결하므로 같은 ID의 clip이 바뀌어도 과거 점수를 현재 clip의 점수와 비교합니다. 수정: 기준 점수 산출 당시의 clip 해시를 저장하고 현재 clip과 대조하세요.
+- [voe_pairs.py:70](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:70) — **MAJOR** — `raw_ok`은 clip 해시와 raw 버전 등을 확인하지만 `condition.json`을 확인하지 않아 다른 추출 조건이나 모델 가중치의 원자료도 받아들입니다. 수정: 추출 설정과 체크포인트 지문을 기대 조건과 대조하고 불일치 시 중단하세요.
+- [voe_pairs.py:45](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:45) — **MAJOR** — 서로 다른 장면에서 같은 영상 ID를 재사용해도 허용해 동일 측정치를 독립 짝으로 중복 집계할 수 있습니다. 수정: 전체 영상 ID와 clip 파일명 및 raw 경로의 충돌을 거부하세요.
+- [voe_pairs.py:97](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:97) — **MAJOR** — 완전한 짝이 통째로 빠진 목록도 받아들이면서 결과에 항상 100장면이라고 표시합니다. 수정: 지정된 100쌍과 200영상의 완전성을 검증하고 실제 짝 수를 표시하세요.
+- [voe_pairs.py:99](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:99) — **MAJOR** — `--out`만 검사하므로 그 안의 `eval` 또는 `results`가 `workdir` 밖을 가리키는 심볼릭 링크이면 결과가 외부에 기록됩니다. 수정: 각 출력 디렉터리의 실제 경로를 검사하거나 심볼릭 링크를 거부하세요.
+- [voe_pairs.py:78](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:78) — **MAJOR** — 재실행 중 입력 검증이 실패해도 이전 결과 파일이 남아 현재 입력의 결과로 오인될 수 있습니다. 수정: 실행 시작 시 기존 결과를 무효화하거나 입력 지문을 결과와 함께 검증하세요.
+- [voe_pairs.py:107](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:107) — **MINOR** — 영상명이나 장면 값에 쉼표가 있으면 수동으로 조합한 CSV의 열이 어긋납니다. 수정: `csv.writer`로 필드를 기록하세요.
+
+VERDICT: REVISE (0 CRITICAL, 7 MAJOR, 1 MINOR)

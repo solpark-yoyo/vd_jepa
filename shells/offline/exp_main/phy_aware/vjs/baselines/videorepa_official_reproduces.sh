@@ -11,7 +11,7 @@ TODO_CRITERION="표만 (VideoREPA 표 4 열): VideoPhy SA·PC (≥0.5 %), VideoP
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
 _R="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd -P)"
 source "${_R}/shells/others/_paths.sh"
-export B15_PROMPTS="${B15_PROMPTS:-${_R}/utils_local/third_party/VideoREPA/inference/videophy.txt}" B15_LIMIT="${B15_LIMIT-0}"
+export B15_PROMPTS="${B15_PROMPTS:-$(baseline_dir VideoREPA)/inference/videophy.txt}" B15_LIMIT="${B15_LIMIT-0}"
 export B15_SETTING="${B15_SETTING:-$(wd_setting vp344 42 1 "${B15_H:-480}x${B15_W:-720}x${B15_T:-49}")}" B15_BATCH="${B15_BATCH:-1}" B15_OFFLOAD="${B15_OFFLOAD:-none}"   # H100 (80 GB): 공식 pipe.to("cuda") 그대로; 24 GB 면 B15_OFFLOAD=model
 export B15_B8_EVAL="${B15_B8_EVAL-}"   # offline 서버에는 online B8_ref 가 없음 → 대조 안 함 (있으면 경로 지정)
 export B15_VP_BATCH="${B15_VP_BATCH:-8}" B15_VP2="${B15_VP2:-1}" B15_VP_CHUNK="${B15_VP_CHUNK:-50}"

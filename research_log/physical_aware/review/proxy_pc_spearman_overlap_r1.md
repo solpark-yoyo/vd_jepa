@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/proxy_pc_spearman.py:190](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:190) — **MAJOR**: `read_scores`는 최신 행이 실패하거나 비유한 값이어도 이전 유한 점수를 사용하고, 파일 간 충돌도 조용히 선택해 오래된 측정을 표에 넣을 수 있습니다. 수정: 마지막 측정 행과 파일 간 충돌을 확인하고, 마지막 점수가 유한할 때만 사용하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:202](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:202) — **MAJOR**: 전체 log 합이 같아도 `[4, 1]`과 `[2, 2]`처럼 `top1`이 다를 수 있어 다른 측정의 `sv`가 통과할 수 있습니다. 수정: 측정 행에 `sv` 내용 해시를 기록하고 표 작성 시 대조하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:155](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:155) — **MAJOR**: proxy와 PC의 동점을 같은 영상 이름 순으로 끊어 두 점수가 모두 일정해도 상·하위 겹침이 최대가 되며, 표시된 우연 기대값도 맞지 않습니다. 수정: 경계 동점을 독립적으로 처리하거나 동점 가중 겹침과 그에 맞는 기대값을 계산하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:276](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:276) — **MAJOR**: `merge`가 입력의 p값 계산 방법을 확인하지 않아 기존 t 근사 p나 다른 설정의 p도 10,000회 순열 p로 표시할 수 있습니다. 수정: 입력별 검정 방법과 순열 설정을 검증하고 불일치하거나 명시되지 않은 표를 거부하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:4](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:4) — **MINOR**: 문서와 셸 헤더는 `p < alpha`인 칸을 표시한다고 하지만 실제 코드는 순열 p와 `n >= 20`을 함께 요구합니다. 수정: 선언된 표시 기준을 실제 계산과 일치시키세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

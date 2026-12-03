@@ -1,0 +1,7 @@
+- **MAJOR** — `workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:277`, `utils_local/physical_aware/truncated_vjs.py:292`: 부모 Python만 SIGKILL 또는 OOM으로 종료되면 worker가 살아남아 상속한 실행 잠금을 계속 보유하므로 같은 명령으로 재개할 수 없습니다. **수정:** worker가 부모 사망을 감지해 종료하도록 하세요.
+- **MAJOR** — `shells/others/physical_aware/truncated_vjs_body.sh:66`: 생성 DB가 선택 DB와 겹쳐도 `family gen`으로 지정되어 독립 검증의 `sig_sel_boot0`이 출력될 수 있습니다. **수정:** 데이터 출처와 표본 중복을 검사해 같은 family로 묶거나 실행을 거부하세요.
+- **MAJOR** — `utils_local/physical_aware/truncated_vjs.py:254`: 이전 `clips.json`에는 `vjs_short`가 없어 score 행의 `short`·`eof_filled`만으로 짧다고 판정되는 영상을 motion 단계에서 제외하지 못합니다. 한 프레임 영상이면 `--exclude_short 1`이어도 분석이 중단됩니다. **수정:** motion에서도 DB 단계와 동일하게 score 행의 플래그를 반영해 장면째 제외하세요.
+- **MINOR** — `workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:278`: 한 future가 실패하면 다른 worker가 이후 완료한 영상은 manifest에 기록되지 않아 재실행 시 다시 인코딩됩니다. **수정:** 실행 중인 future의 성공 결과를 기록한 뒤 최초 예외를 전파하세요.
+- **MINOR** — `workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:98`: `sgv_order.json` 읽기나 파싱이 실패해도 제외 영상 수를 0으로 간주하여 `완료`로 기록할 수 있습니다. **수정:** 확인 실패를 전파하고 완료 판정을 중단하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

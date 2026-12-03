@@ -1,0 +1,4 @@
+- [utils_local/physical_aware/truncated_vjs.py:798](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:798) — **MAJOR**: `man[v]["src_sha"]`와 `vsha[v]`가 모두 없거나 `null`이면 비교를 통과해 서로 다른 원본을 사용한 실험도 검증된 것으로 처리할 수 있다. 수정: 두 지문이 모두 비어 있지 않은 유효한 값인지 확인한 뒤 일치 여부를 검사한다.
+- [utils_local/physical_aware/truncated_vjs.py:114](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:114) — **MAJOR**: 재개 지문은 `scores*.jsonl`의 파일명과 내용만 반영하지만 실제 마지막 행은 수정시각 순으로 선택하므로, 수정시각 순서만 바뀌면 이전 결과를 잘못 재사용한다. 수정: 실제 파일 선택 순서 또는 선택된 마지막 행을 재개 지문에 포함한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 0 MINOR)

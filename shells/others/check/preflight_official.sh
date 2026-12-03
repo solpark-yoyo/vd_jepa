@@ -25,7 +25,8 @@ NOK=0; NBAD=0; BAD=()
 ok()  { printf '  [OK]   %s\n' "$1"; NOK=$((NOK + 1)); }
 bad() { printf '  [없음] %s%s\n' "$1" "${2:+  → $2}"; NBAD=$((NBAD + 1)); BAD+=("$1"); }
 sec() { printf '\n== %s\n' "$1"; }
-chk() { local why="${3:-}"; [[ -e "${ROOT}/$1" ]] && ok "$2 ($1)" || bad "$2 ($1)" "${why}"; }          # chk <ROOT 기준 상대 경로> <이름> [안내]
+_abs() { [[ "$1" == /* ]] && echo "$1" || echo "${ROOT}/$1"; }   # ROOT 기준 상대 또는 절대 (공식 repo 는 ROOT 밖일 수 있음)
+chk() { local why="${3:-}"; [[ -e "$(_abs "$1")" ]] && ok "$2 ($1)" || bad "$2 ($1)" "${why}"; }          # chk <ROOT 기준 상대 경로> <이름> [안내]
 files() { local p="$1" n="$2" f miss=(); shift 2; for f in "$@"; do [[ -e "${ROOT}/${p}/${f}" ]] || miss+=("${f}"); done   # files <폴더> <이름> <파일…>
   (( ${#miss[@]} == 0 )) && ok "${n} (${p})" || bad "${n} (${p})" "빠진 파일: ${miss[*]}"; }
 shards() { local idx="$1" py="$2"   # safetensors index 의 shard 가 모두 있고 비어 있지 않은지
@@ -123,13 +124,14 @@ FF="${FFMPEG:-$(command -v ffmpeg || ls "${CB}"/envs/*/bin/ffmpeg 2> /dev/null |
 
 sec "5. prompt · caption 자산"
 csvn() { "${PY_SYS}" -I -c "import csv,sys;print(len(list(csv.DictReader(open(sys.argv[1],newline='')))))" "${ROOT}/$1" 2> /dev/null; }
-nl() { local f="${ROOT}/$1" n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(grep -c . "${f}")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 줄 ($1)" || bad "$2 ($1)" "${n} 줄 (기대 $3)"; }
+nl() { local f; f="$(_abs "$1")"; local n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(grep -c . "${f}")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 줄 ($1)" || bad "$2 ($1)" "${n} 줄 (기대 $3)"; }
 nr() { local f="${ROOT}/$1" n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(csvn "$1")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 행 ($1)" || bad "$2 ($1)" "${n:-읽기 실패} 행 (기대 $3)"; }
-nl utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt "VideoPhy prompt" 344
+source "${ROOT}/shells/others/_paths.sh" || exit 2   # baseline_dir
+nl "$(baseline_dir VideoREPA evaluation/videophy/videophy.txt)" "VideoPhy prompt" 344
 nr "${A}/videophy2/full.csv" "VideoPhy-2 caption" 590
 nr "${A}/phygenbench/full.csv" "PhyGenBench prompt" 160
-chk utils_local/third_party/PhyGenBench "PhyGenBench 공식 code (PhyGenEval)"
-has wan21 && chk utils_local/third_party/PhysVid "PhysVid 공식 code"
+chk "$(baseline_dir PhyGenBench)" "PhyGenBench 공식 code (PhyGenEval)"
+has wan21 && chk "$(baseline_dir PhysVid)" "PhysVid 공식 code"
 
 sec "6. 학습 clip csv 와 영상"
 CLIPS="${A}/b3c_train_clips.csv"

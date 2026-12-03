@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/b24_bon.py:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:73) — **MAJOR**: 재사용 절차가 `cand_fp.json`을 삭제했지만 기존 VJS 점수 160개는 남겨 `cand_list`가 중단된다. **수정:** 기존 영상의 전체 SHA-256을 원본 매니페스트와 대조해 이관하고 신규 후보 지문을 추가한다.
+- [utils_local/jepa_score/videos.py:104](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/videos.py:104) — **MAJOR**: `--stride 6`인데 실제 프레임 간격은 6과 7이 섞여 지정된 VJS 설정과 다르다. **수정:** 고정 간격 인덱스를 사용하고 기존 VJS 점수를 재측정한다.
+- [main100_diff.md:2](/tmp/claude-1001/-mnt-aix25201-parksol/f5fbbc94-05d8-5621-9835-fddf1d9321ab/scratchpad/main100_diff.md:2) — **MAJOR**: `vjs/source.json` 삭제는 기존 점수의 모델 지문 검증을 우회해 모델이 바뀐 경우 점수를 섞을 수 있다. 현재 체크포인트 지문은 원본과 일치한다. **수정:** 원본 모델 지문을 검증하고 `data_root`만 갱신해 이관한다.
+- [utils_local/physical_aware/wmreward_bon.py:277](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:277) — **MAJOR**: 영상 크기와 앞뒤 1 MiB만으로 재사용을 판정하므로 중간 내용이 바뀐 영상에 이전 surprise를 쓸 수 있다. **수정:** 점수 저장과 선택 검증에 전체 파일 SHA-256을 사용한다.
+- [utils_local/jepa_score/measure.py:355](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:355) — **MINOR**: 점수만 있으면 완료로 처리해 나중에 `--save_sv 1` 또는 `--save_emb 1`로 재개해도 누락된 파일을 만들지 않는다. **수정:** 요청된 보조 파일의 존재도 완료 조건에 포함한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

@@ -1,0 +1,24 @@
+--- a/shells/others/physical_aware/_stage.sh
++++ b/shells/others/physical_aware/_stage.sh
+@@ -11,8 +11,11 @@
+   local gs=""
+   [[ -n "${STAGE_TS}" && -s "${STAGE_TS}" ]] && gs=$(( $(date +%s) - $(< "${STAGE_TS}") ))
+   [[ -n "${STAGE_TS}" ]] && rm -f "${STAGE_TS}"
+-  [[ -f "${ST}" ]] || echo "stage,sec,gpu_sec,rc,finished_utc" > "${ST}"
+-  echo "${STAGE_NAME},$(( $(date +%s) - STAGE_T0 )),${gs},$1,$(date -u +%FT%TZ)" >> "${ST}"
++  [[ -f "${ST}" ]] || echo "stage,sec,gpu_sec,rc,finished_utc,ngpu" > "${ST}"
++  if ! head -1 "${ST}" | grep -q ',ngpu$'; then                      # 옛 5 열 파일: header 에 ngpu 를 더함 (옛 줄은 빈 칸으로 읽힘)
++    { head -1 "${ST}" | sed 's/$/,ngpu/'; tail -n +2 "${ST}"; } > "${ST}.tmp.$$" && mv "${ST}.tmp.$$" "${ST}"
++  fi
++  echo "${STAGE_NAME},$(( $(date +%s) - STAGE_T0 )),${gs},$1,$(date -u +%FT%TZ),${STAGE_NGPU:-}" >> "${ST}"   # ngpu: 그 단계가 쓴 GPU 수 (GPU 단계만; 2026-11-27)
+ }
+ _stage_stop() {
+   local sig="$1"
+@@ -30,6 +33,7 @@
+   echo "+ $*" | tee -a "${LOG}"
+   [[ "${DRY_RUN}" == 1 ]] && return 0
+   STAGE_NAME="${name}"; STAGE_T0=$(date +%s); mkdir -p "$(dirname "${ST}")"
++  STAGE_NGPU=""; [[ "${g}" == 1 ]] && STAGE_NGPU="${STAGE_GPUS:-${NUM_GPUS:-${B24_NUM_GPUS:-1}}}"   # 그 단계의 GPU 수: STAGE_GPUS > NUM_GPUS > B24_NUM_GPUS > 1
+   if [[ "${g}" == 1 ]]; then
+     ts="${ST}.gpu_t0.$$"; rm -f "${ts}"
+     # --no-fork: flock 이 명령을 같은 process 로 exec → 단계의 process group 에 보낸 TERM 이 측정 process 까지 감 (Codex r2)

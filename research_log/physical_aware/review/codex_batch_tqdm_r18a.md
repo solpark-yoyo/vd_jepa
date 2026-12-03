@@ -1,0 +1,3 @@
+- [sgv_order.py:346](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:346) — **MAJOR**: `read_scores`와 관련 구간·플래그 판독 함수는 파일명순으로 마지막 *유한* 점수를 고르지만, `measure`의 재개 판정은 수정 시각순 마지막 행을 사용합니다. 중단된 multi-GPU 실행의 오래된 shard나 최신 실패 이전의 성공 행을 선택해 잘못된 점수를 쓰거나 재개를 거부할 수 있습니다. **수정:** 세 판독 함수가 `measure`와 같은 최신 행을 고른 뒤 그 점수가 유한한지 검사하고, 해당 재개 사례를 회귀 테스트에 추가하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 0 MINOR)

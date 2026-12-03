@@ -82,5 +82,12 @@ f=open(a[11],"w",encoding="utf-8"); json.dump(d,f,ensure_ascii=False,allow_nan=F
   echo "[${TODO_ID}] ${v}: ${msg}"
   echo "[Done] ${TODO_ID} (${MODE}) → ${RES_JSON#"${ROOT}"/} (log ${LOG#"${ROOT}"/})"
 }
+# TODO_RUN_LOCK=<파일 이름> (몸통이 이 파일을 source 하기 전에 정함; 2026-11-27): 같은 결과 폴더를 두 실행이 함께 쓰지 않게 log·상태 파일을
+#   쓰기 전에 RES_DIR/record/<이름> 을 fd 8 로 잡음 (단계 process 도 물려받아 끝까지). 못 잡으면 아무것도 쓰지 않고 exit 2.
+if [[ -n "${TODO_RUN_LOCK:-}" && "${DRY_RUN}" != 1 ]]; then
+  [[ "${TODO_RUN_LOCK}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "[${TODO_ID}] TODO_RUN_LOCK 는 파일 이름 하나: '${TODO_RUN_LOCK}'" >&2; exit 2; }
+  mkdir -p "${RES_DIR}/record" && exec 8> "${RES_DIR}/record/${TODO_RUN_LOCK}" && flock -n 8 \
+    || { echo "[${TODO_ID}] 다른 실행이 이 결과 폴더 (${RES_DIR}) 를 쓰는 중 → 그 실행이 끝난 뒤 같은 명령 (log·상태 파일은 안 건드림)" >&2; exit 2; }
+fi
 trap 'finish "중단" "null" "신호를 받아 멈춤"; exit 130' INT TERM
 echo "[${EXP_NAME:-${TODO_ID}}] ${TODO_NAME} (${TODO_ID}, ${MODE}) ${TODO_TITLE} | 판정 기준: ${TODO_CRITERION} | root=${ROOT} python=${PY}" | tee -a "${LOG}"

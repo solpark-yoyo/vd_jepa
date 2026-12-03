@@ -1,0 +1,10 @@
+- [shells/others/data_curation/motive_body.sh:60](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:60) — **MAJOR** — 기본 `track0`은 첫 프레임부터의 누적 변위를 쓰지만, [논문 §2.1](https://arxiv.org/html/2601.08828)은 인접 프레임 간 optical flow를 정의한다. 수정: `pair`를 기본으로 쓰고 §3.4의 모호한 AllTracker 출력 설명과의 해석 차이를 기록하라.
+- [shells/others/data_curation/motive_body.sh:226](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:226) — **MAJOR** — FT는 GPU 수에 따라 gradient 합산 순서가 달라 수치 결과가 달라질 수 있어, `N`과 무관하게 결과가 같아야 한다는 규칙을 보장하지 않는다. 수정: GPU 수와 무관한 결정적 합산을 구현하고 체크포인트 동치를 검증하라.
+- [utils_local/motive/table.py:170](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/table.py:170) — **MAJOR** — 표는 base 대비 차이와 VoE–MOTIVE만 계산해 셸 헤더의 random·motion_magnitude·full_ft·mask ablation 대비 판정을 내리지 않는다. 수정: 요구된 모든 짝 비교와 판정 규칙을 계산해 출력하라.
+- [utils_local/motive/table.py:199](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/table.py:199) — **MAJOR** — 95% CI가 0을 포함한다는 이유만으로 “차이 없음”이라 단정한다. 수정: “유의한 차이를 확인하지 못함”으로 표시하거나 동등성 한계와 검정을 정의하라.
+- [utils_local/motive/run_check.py:29](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/run_check.py:29) — **MAJOR** — `query_fixed`, `allow_short`, keyword 지문과 실제 목록 내용을 검증하지 않아 다른 설정의 query·pool을 재사용할 수 있다. 수정: 목록 생성 조건 전체와 실제 CSV 내용의 해시를 확인하라.
+- [utils_local/motive/gen_ft.py:52](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/gen_ft.py:52) — **MAJOR** — FT 가중치 지문은 파일 앞뒤 일부만 해시하므로 중간 가중치가 바뀌어도 기존 영상을 재사용할 수 있다. 수정: 가중치 파일 전체의 SHA-256을 지문에 사용하라.
+- [shells/others/data_curation/motive_body.sh:85](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:85) — **MINOR** — `Q_TYPES`를 정렬해 해시하지만 query 선택은 입력 순서에 의존하므로 다른 실험이 같은 경로를 사용하고 충돌한다. 수정: 입력 순서를 포함해 해시하라.
+- [shells/others/data_curation/motive_body.sh:268](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:268) — **MINOR** — online은 기능 확인만 하고 판정하지 않는다는 헤더와 달리 비교 판정을 출력한다. 수정: online에서는 판정 출력을 비활성화하라.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 2 MINOR)

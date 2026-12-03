@@ -149,6 +149,90 @@
    ],
    "note": "PhysVid 추론 (shells/others/physical_aware/physvid.sh, baselines/physvid_wan21.sh) 이 읽음: physvid.pt + VideoLLaMA3-7B/ (config·processor·safetensors 4 shard). Wan2.1-T2V-1.3B (원본)·Wan2.1-T2V-1.3B-Diffusers (변환본) 는 사용자 지정으로 PC·폐쇄망에 전송하지 않음 (폐쇄망에 이미 있음, 거기서 shells/others/check/convert_wan21_diffusers.sh) 라 manifest 에 넣지 않음",
    "hf_commit": "4a48e99d80f8a0a8eb8b117f48d10e7af47851f5"
+  },
+  "original_ckpt/flow/alltracker": {
+   "bytes": 66006200,
+   "files": 2,
+   "source": "HF aharley/alltracker @ c8ba31225828 alltracker.pth (github aharley/alltracker, MIT; 2026-11-29 사용자 승인 다운로드)",
+   "needed_by": [
+    "motive/flow"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "MOTIVE motion mask 의 flow 모델. code = baselines/alltracker"
+  },
+  "original_ckpt/evaluator/vbench/raft": {
+   "bytes": 21108509,
+   "files": 2,
+   "source": "VBench utils.py 의 RAFT models.zip (princeton-vl/RAFT) 중 raft-things.pth (2026-11-29 사용자 승인 다운로드)",
+   "needed_by": [
+    "motive/dynamic_degree"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench Dynamic degree. code = baselines/VBench"
+  },
+  "original_ckpt/evaluator/vbench/dino": {
+   "bytes": 369198074,
+   "files": 23,
+   "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): dl.fbaipublicfiles.com dino_vitbase16_pretrain.pth + github facebookresearch/dino @ 7c446df5 (hubconf code, .git 지움)",
+   "needed_by": [
+    "motive/vbench_eval"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench subject_consistency. code = baselines/VBench"
+  },
+  "original_ckpt/evaluator/vbench/clip": {
+   "bytes": 1286745625,
+   "files": 3,
+   "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): openaipublic CLIP ViT-B-32.pt·ViT-L-14.pt (JIT)",
+   "needed_by": [
+    "motive/vbench_eval"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench background_consistency (B/32)·aesthetic_quality (L/14). env vbench (openai-clip)"
+  },
+  "original_ckpt/evaluator/vbench/aesthetic": {
+   "bytes": 4642,
+   "files": 2,
+   "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): LAION-AI/aesthetic-predictor sa_0_4_vit_l_14_linear.pth",
+   "needed_by": [
+    "motive/vbench_eval"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench aesthetic_quality head"
+  },
+  "original_ckpt/evaluator/vbench/pyiqa": {
+   "bytes": 108611572,
+   "files": 2,
+   "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): chaofengc/IQA-PyTorch v0.1-weights musiq_spaq_ckpt-358bb6af.pth",
+   "needed_by": [
+    "motive/vbench_eval"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench imaging_quality (MUSIQ). env vbench (pyiqa)"
+  },
+  "original_ckpt/evaluator/vbench/amt": {
+   "bytes": 12038837,
+   "files": 2,
+   "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): HF lalala125/AMT amt-s.pth",
+   "needed_by": [
+    "motive/vbench_eval"
+   ],
+   "optional": [
+    "SOURCE.json"
+   ],
+   "note": "VBench motion_smoothness (AMT-S)"
   }
  },
  "files": [
@@ -1443,6 +1527,158 @@
   {
    "path": "original_ckpt/baselines/physvid/released/VideoLLaMA3-7B/vocab.json",
    "bytes": 3383407
+  },
+  {
+   "path": "original_ckpt/flow/alltracker/SOURCE.json",
+   "bytes": 478
+  },
+  {
+   "path": "original_ckpt/flow/alltracker/alltracker.pth",
+   "bytes": 66005722
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/raft/SOURCE.json",
+   "bytes": 509
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/raft/models/raft-things.pth",
+   "bytes": 21108000
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/SOURCE.json",
+   "bytes": 858
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/dino_vitbase16_pretrain.pth",
+   "bytes": 343242485,
+   "sha256": "bf34ad0f424b9029b593e8dc3ed553bf26e88bcba0d32bf3e62a6209cb64c85e",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/LICENSE",
+   "bytes": 11324
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/README.md",
+   "bytes": 22561
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/eval_copy_detection.py",
+   "bytes": 12631
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/eval_image_retrieval.py",
+   "bytes": 9288
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/eval_knn.py",
+   "bytes": 11128
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/eval_linear.py",
+   "bytes": 13256
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/eval_video_segmentation.py",
+   "bytes": 11835
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/hubconf.py",
+   "bytes": 5653
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/main_dino.py",
+   "bytes": 22945
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/run_with_submitit.py",
+   "bytes": 4374
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/utils.py",
+   "bytes": 28039
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/video_generation.py",
+   "bytes": 13669
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/vision_transformer.py",
+   "bytes": 11150
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/visualize_attention.py",
+   "bytes": 9389
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/.github/CODE_OF_CONDUCT.md",
+   "bytes": 244
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/.github/CONTRIBUTING.md",
+   "bytes": 164
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/.github/attention_maps.png",
+   "bytes": 4205906
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/.github/dino.gif",
+   "bytes": 21522036
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/__pycache__/hubconf.cpython-310.pyc",
+   "bytes": 3952
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/__pycache__/utils.cpython-310.pyc",
+   "bytes": 24703
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/dino/facebookresearch_dino_main/__pycache__/vision_transformer.cpython-310.pyc",
+   "bytes": 10484
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/clip/SOURCE.json",
+   "bytes": 969
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/clip/ViT-B-32.pt",
+   "bytes": 353976522,
+   "sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/clip/ViT-L-14.pt",
+   "bytes": 932768134,
+   "sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/aesthetic/SOURCE.json",
+   "bytes": 571
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/aesthetic/sa_0_4_vit_l_14_linear.pth",
+   "bytes": 4071
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/pyiqa/SOURCE.json",
+   "bytes": 589
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/pyiqa/musiq_spaq_ckpt-358bb6af.pth",
+   "bytes": 108610983,
+   "sha256": "358bb6af275e28ea56821d44fb55c6cb83645db11f394d3ad65b2d149965ab50",
+   "sha_from": "computed"
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/amt/SOURCE.json",
+   "bytes": 478
+  },
+  {
+   "path": "original_ckpt/evaluator/vbench/amt/amt-s.pth",
+   "bytes": 12038359
   }
  ],
  "symlinks": [
@@ -1620,6 +1856,13 @@
  "added": {
   "original_ckpt/evaluator/phyeval/phygenbench/clip-vit-large-patch14": "2026-11-18 12:34:16",
   "original_ckpt/evaluator/phyeval/phygenbench/hf_hub": "2026-11-18 13:22:40",
-  "original_ckpt/baselines/physvid/released": "2026-11-18 16:32:21"
+  "original_ckpt/baselines/physvid/released": "2026-11-18 16:32:21",
+  "original_ckpt/flow/alltracker": "2026-11-29 13:04:19",
+  "original_ckpt/evaluator/vbench/raft": "2026-11-29 13:04:19",
+  "original_ckpt/evaluator/vbench/dino": "2026-11-30 23:37:17",
+  "original_ckpt/evaluator/vbench/clip": "2026-11-30 23:37:18",
+  "original_ckpt/evaluator/vbench/aesthetic": "2026-11-30 23:37:18",
+  "original_ckpt/evaluator/vbench/pyiqa": "2026-11-30 23:37:19",
+  "original_ckpt/evaluator/vbench/amt": "2026-11-30 23:37:19"
  }
 }

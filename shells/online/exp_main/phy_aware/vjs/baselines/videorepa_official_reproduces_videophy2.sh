@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "$0")/../../../../../.." && pwd -P)"; cd "${ROOT}" || exit
 source "${ROOT}/shells/others/_paths.sh"
 PY=$HOME/anaconda3/envs/vd/bin/python; FFMPEG=$HOME/anaconda3/envs/phygen/bin/ffmpeg; LOCK=$HOME/tmp/gpu4090.lock
 N="${B15V_N:-10}"; H="${B15V_H:-384}"; W="${B15V_W:-576}"; T="${B15V_T:-25}"; BATCH="${B15V_BATCH:-1}"; VB="${B15V_VP_BATCH:-4}"; IDLE="${B15V_IDLE_MIN:-30}"
-OFF=utils_local/third_party/VideoREPA/inference/videophy2.csv
+OFF="$(baseline_dir VideoREPA inference/videophy2.csv)"; OFF_ID="$(printf '%s' "${OFF}" | baseline_canon)"   # cond 에는 자리와 무관한 옛 꼴 (utils_local/third_party/…)
 BASE=ckpt/original_ckpt/ours/CogVideoX-5b; LORA=ckpt/original_ckpt/baselines/videorepa/released/VideoREPA_5B
 VP2=ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto
 CKPT_NAME="$(basename "${BASE}")"
@@ -67,7 +67,7 @@ PSHA="$(sha256sum "$C/vp2_pick.txt" 2>/dev/null | cut -c1-16)"
 P=(--prompts "$C/vp2_pick.txt" --videophy_txt "$C/vp2_short.txt" --detailed_txt "$C/vp2_long.txt")
 for arm in "${ARMS[@]}"; do
   lp=""; [[ "$arm" == VideoREPA-5B_released ]] && lp="$LORA"
-  put_cond "${AC[${arm}]}/B15vp2_gen_cond.txt" "$(printf '%s\n' "base=${BASE}" "lora=${lp}" "prompts=${PSHA:-none}" "src=${OFF} n ${N}" \
+  put_cond "${AC[${arm}]}/B15vp2_gen_cond.txt" "$(printf '%s\n' "base=${BASE}" "lora=${lp}" "prompts=${PSHA:-none}" "src=${OFF_ID} n ${N}" \
     "gen=vrepa_gen ${H}x${W}x${T} offload model encoder ffmpeg" "videophy2=${VP2}")"
   gpu env PYTHONPATH="$ROOT" "$PY" -m utils_local.physbench.vrepa_gen gen --model_path "$BASE" --lora_path "$lp" "${P[@]}" \
       --out_videos "${AR[${arm}]}" --record_dir "${AC[${arm}]}" --height "$H" --width "$W" --num_frames "$T" --batch_size "$BATCH" --offload model \

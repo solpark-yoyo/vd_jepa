@@ -1,0 +1,11 @@
+# Codex multigpu r1 (2026-11-27) 대응
+- CRITICAL `MG._preexec` 없음 (공용 multi_gpu.py 가 `_preexec_for(parent)` 로 바뀜): `_preexec_for(os.getpid())` (옛 이름 fallback). launch 자가 시험 (torchrun 2·3 process gloo, pytest) 추가. 고침.
+- MAJOR N=1 재인코딩 때 옛 조각이 남음: N=1 (부모 마무리 포함) 시작 때 조각을 먼저 합치고 지움. 고침.
+- MAJOR groups --shuffle 이 shard 마다 다른 RNG: 모든 caption 에서 같은 순서로 섞고 자기 몫만 씀 (N=1 결과 그대로, N 무관). 고침.
+- MAJOR online GRPO VJS subprocess 가 GPU 전부·NUM_GPUS 상속: 이 rank 의 GPU 하나·NUM_GPUS=1. 고침.
+- MAJOR --device cuda:0 이면 모든 rank 가 GPU 0: 분산이면 cuda 계열은 항상 cuda:local_rank. 고침.
+- MAJOR 묶음 lock 이 단일 GPU lock 과 다름: GPU 마다 lock (단일 GPU 작업과 같은 파일) 을 번호 순으로 모두 잡음 (몸통 gstage). 고침.
+- MAJOR ckpt/·datasets/ 자리: 프로젝트 규칙. 그대로.
+- MINOR online GRPO 단위 배정: 전체 (단계, rollout) 목록 [r::N]. 고침.
+- MINOR --num_gpus 값 없음: exit 2. 고침.
+- MINOR 학습·인코딩 실패 rc 전파: die "…" $?. 고침.

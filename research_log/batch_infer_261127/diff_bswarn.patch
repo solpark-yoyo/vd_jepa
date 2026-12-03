@@ -1,0 +1,323 @@
+--- a/utils_local/jepa_reward/gen.py
++++ b/utils_local/jepa_reward/gen.py
+@@ -166,6 +166,30 @@
+         os.unlink(q)
+ 
+ 
++def note_run(path, batch_size, num_gpus, tag):
++    """실행 기록 json (지문 밖, 비교에 쓰지 않음; 2026-11-27): 이 폴더를 만든 실행들의 batch_size·num_gpus. 마지막 실행과 batch_size 가 다르면
++    [warn] 만 찍고 이어 감 (batch 크기가 다르면 같은 seed 라도 영상·점수가 조금 다름 — gen 머리말 "batch 크기")."""
++    runs, allr = [], []
++    root = os.path.join(os.path.dirname(path), "gen_runs.json")
++    for q in [SH.part_path(root, 0, 1)] + SH.part_paths(root):   # 이 폴더의 모든 실행 기록 (N 과 무관)
++        try:
++            rr = json.load(open(q)).get("runs", []) if os.path.exists(q) else []
++        except (OSError, ValueError):
++            rr = []
++        allr += rr
++        if q == path:
++            runs = rr
++    prev = [r.get("batch_size") for r in sorted(allr, key=lambda r: r.get("time", "")) if r.get("batch_size") is not None]
++    if prev and prev[-1] != batch_size:
++        print(f"[warn] [{tag}] {os.path.dirname(path)}: 이 폴더의 결과는 batch_size {prev[-1]} 로 만들어짐, 지금 {batch_size} → batch 크기가 다르면 "
++              "결과가 조금 다를 수 있음 (그대로 이어 감)", flush=True)
++    runs = (runs + [{"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "batch_size": batch_size, "num_gpus": num_gpus}])[-200:]
++    tmp = f"{path}.tmp.{os.getpid()}"
++    with open(tmp, "w") as f:
++        json.dump({"runs": runs}, f, indent=1)
++    os.replace(tmp, path)
++
++
+ def emb_ok(path):
+     if not os.path.exists(path):
+         return False
+@@ -248,6 +272,8 @@
+     check_list(lp, todo_all)
+     VO.check_shared(a.out, a.videos_dir, [x[3] for x in todo_all], conf, "gen")
+     check_prompt_log(os.path.join(a.out, "prompt_log.json"), prompts)
++    if a.num_gpus == 1:                           # 실행 기록 (지문 밖): shard 는 자기 파일 gen_runs.s<i>of<n>.json (함께 쓰지 않게); --num_gpus 의 worker 는 부모가 적음
++        note_run(SH.part_path(os.path.join(a.out, "gen_runs.json"), a.shard_id, a.num_shards), a.batch_size, a.num_gpus, "gen")
+     if legacy:                                   # gen_conf 가 없던 옛 폴더: 지금 조건을 그 폴더의 조건으로 기록 (같은 shell 이 만든 결과라는 가정, 표시해 둠)
+         print(f"[gen] {cp} 가 없던 옛 폴더 → 지금 조건으로 기록 (legacy_adopted)", flush=True)
+     tag = f"{os.getpid()}"
+--- a/utils_local/jepa_score/measure.py
++++ b/utils_local/jepa_score/measure.py
+@@ -91,13 +91,35 @@
+ 
+ 
+ def last_lines(out_dir):
+-    """id -> (its last line, the file of that line). Files in mtime order (scores.jsonl and shard files; a line measured again comes later)."""
++    """id -> (its last line, the file of that line). The last line = the largest "seq" (time.time_ns() when written, 2026-11-27);
++    lines without seq (older code) come before any line with seq, in file mtime order then line order."""
+     last = {}
+-    for p in sorted(glob.glob(os.path.join(out_dir, "scores*.jsonl")), key=os.path.getmtime):
+-        for r in read_jsonl(p):
+-            if "id" in r:
+-                last[r["id"]] = (r, p)
+-    return last
++    for rank, p in enumerate(sorted(glob.glob(os.path.join(out_dir, "scores*.jsonl")), key=os.path.getmtime)):
++        for k, r in enumerate(read_jsonl(p)):
++            if "id" not in r:
++                continue
++            key = (1, int(r["seq"]), 0, 0) if isinstance(r.get("seq"), int) else (0, 0, rank, k)
++            if r["id"] not in last or key >= last[r["id"]][2]:
++                last[r["id"]] = (r, p, key)
++    return {i: (r, p) for i, (r, p, _) in last.items()}
++
++
++def video_fp(path, chunk=1 << 22):
++    """the source video of a score line: size + sha256 of the whole file (16 hex). None when unreadable."""
++    try:
++        h = hashlib.sha256(str(os.path.getsize(path)).encode())
++        with open(path, "rb") as f:
++            for b in iter(lambda: f.read(chunk), b""):
++                h.update(b)
++        return h.hexdigest()[:16]
++    except OSError:
++        return None
++
++
++def changed_videos(out_dir, data_root, ids):
++    """ids whose last line records a video_fp that differs from the file now (the video was replaced: measure it again)."""
++    last = last_lines(out_dir)
++    return {i for i in ids if i in last and last[i][0].get("video_fp") and last[i][0]["video_fp"] != video_fp(os.path.join(data_root, i))}
+ 
+ 
+ def read_done(out_dir, need_sv=False, need_emb=False):
+@@ -336,27 +358,27 @@
+     for f in (sp, tp):
+         if os.path.exists(f):
+             end_with_newline(f)
+-    # an id whose last line (files in mtime order) is in scores.jsonl is already there; else its shard lines are taken (a newer
+-    # measurement, e.g. one done again because its arrays were missing, wins over an older line in scores.jsonl, also after a crash)
+-    base_ok = {i for i, (r, f) in last_lines(out_dir).items() if f == sp}
+     t_have = {r.get("id") for r in csv.DictReader(open(tp, newline=""))} if os.path.exists(tp) and os.path.getsize(tp) else set()
+     t_have -= set(stale)
+     add, add_t, merged = [], [], []
+-    # 옛 shard 부터 (mtime 순): 같은 id 를 여러 N 의 shard 가 쟀으면 가장 나중 것 하나만 (sv/emb 파일도 마지막 측정이 씀)
+-    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl")), key=os.path.getmtime):
++    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl")), key=os.path.getmtime):   # lock 을 먼저 다 잡은 뒤 읽음
+         sfx = os.path.basename(p)[len("scores"):-len(".jsonl")]
+         fd = run_lock(os.path.join(out_dir, f".measure{sfx}.lock"))
+         if fd is None:
+             print(f"[measure] {p}: another run holds this shard, not merged", flush=True); continue
+-        merged.append((sfx, fd))
+-        add += [r for r in read_jsonl(p) if r.get("id") not in base_ok]
++        merged.append((sfx, fd, p))
++    # an id whose max-seq line is in scores.jsonl is already there; else its max-seq line from a merged shard is taken (a newer measurement,
++    # e.g. one done again because its arrays were missing, wins over an older line in scores.jsonl, also after a crash)
++    last = last_lines(out_dir)
++    base_ok = {i for i, (r, f) in last.items() if f == sp}
++    for sfx, fd, p in merged:
++        add += [r for i, (r, f) in last.items() if f == p and i not in base_ok]   # 이 shard 파일에 그 id 의 seq 최대 줄이 있을 때 그 줄 하나
+         q = os.path.join(out_dir, f"timing{sfx}.csv")
+         if os.path.exists(q):
+             add_t += [r for r in csv.DictReader(open(q, newline="")) if r.get("id") not in t_have]   # timing 은 timing.csv 에 없는 id 만 (scores 만 합치고 끊겨도 다시 맞음)
+     if not merged:
+         return 0
+-    last = {r.get("id"): k for k, r in enumerate(add) if is_finite_score(r.get("score"))}
+-    add = [r for k, r in enumerate(add) if last.get(r.get("id"), k) == k]   # an id measured by several shards: its last finite line only
++    # add = for each id only its max-seq line (above); several shard files of one id cannot both hold it
+     lt = {r.get("id"): k for k, r in enumerate(add_t)}
+     add_t = [r for k, r in enumerate(add_t) if lt[r.get("id")] == k]
+     add.sort(key=lambda r: order.get(r.get("id"), len(order)))          # stable: an id keeps its own line order
+@@ -377,7 +399,7 @@
+             w.writeheader()
+         w.writerows(add_t)
+     os.replace(tp + ".tmp", tp)
+-    for sfx, fd in merged:
++    for sfx, fd, _ in merged:
+         for name in (f"scores{sfx}.jsonl", f"timing{sfx}.csv", f"progress{sfx}.json", f"args{sfx}.json", f".measure{sfx}.lock"):
+             try:
+                 os.unlink(os.path.join(out_dir, name))
+@@ -432,6 +454,12 @@
+     score_path = os.path.join(args.out, f"scores{sfx}.jsonl")
+     timing_path = os.path.join(args.out, f"timing{sfx}.csv")
+     progress_path = os.path.join(args.out, f"progress{sfx}.json")
++    if True:                                     # batch_size 가 지난 실행 (args*.json, 모든 shard; 지문 밖) 과 다르면 [warn] 만 (그대로 이어 감; 2026-11-27)
++        prev = [read_json_retry(q).get("batch_size") for q in sorted(glob.glob(os.path.join(args.out, "args*.json")), key=os.path.getmtime)]
++        prev = [b for b in prev if b is not None]
++        if prev and prev[-1] != args.batch_size:
++            print(f"[warn] [measure] {args.out}: 지난 실행은 batch_size {prev[-1]}, 지금 {args.batch_size} → batch 크기가 다르면 점수가 조금 다를 수 있음 "
++                  "(그대로 이어 감)", flush=True)
+     write_json(os.path.join(args.out, f"args{sfx}.json"),
+                {**vars(args), "python": platform.python_version(), "torch": torch.__version__,
+                 "cpu_capability": torch.backends.cpu.get_cpu_capability(), "host": socket.gethostname(),
+@@ -454,6 +482,10 @@
+     if clash:
+         print(f"Error: these ids would share one sv/ emb/ file: {dict(list(clash.items())[:5])}. Rename the files.", flush=True)
+         return 2
++    changed = changed_videos(args.out, args.data_root, [n for n in mine if n in done])
++    if changed:
++        print(f"[measure] {len(changed)} video(s) changed since their score (video_fp differs), measured again: {sorted(changed)[:3]}", flush=True)
++        done -= changed
+     todo = [n for n in mine if n not in done]
+     n_before = len(mine) - len(todo)
+     print(f"[measure] {n_before} done, {len(todo)} to do -> {score_path}", flush=True)
+@@ -549,16 +581,18 @@
+                 for name in todo[s:s + args.batch_size]:
+                     t0 = time.perf_counter()
+                     try:
++                        fp0 = video_fp(os.path.join(args.data_root, name))   # before decode: the line gets the fp of the video actually read
+                         frames, meta = videos.read_clip(os.path.join(args.data_root, name), args.T, args.fps,
+                                                         args.stride, args.window, train_T=args.train_T)
+                         frames, order = videos.apply_transform(frames, args.transform, f"{args.transform_seed}:{name}")
+                         meta["frames"] = [meta["frames"][i] for i in order]
++                        meta["video_fp"] = fp0
+                         t1 = time.perf_counter()
+                         x1 = V.preprocess(processor, frames)
+                         meta.update(decode_s=t1 - t0, preprocess_s=time.perf_counter() - t1)
+                         meta["stats"] = videos.low_level_stats(V.unnormalize(processor, x1))  # not in the timing
+                     except Exception as e:  # unreadable video: record it and go on
+-                        bad.append({"id": name, "score": None, "error": f"{type(e).__name__}: {e}"[:300]})
++                        bad.append({"id": name, "score": None, "error": f"{type(e).__name__}: {e}"[:300], "seq": time.time_ns()})
+                         continue
+                     ids.append(name)
+                     clips.append(x1)
+@@ -635,7 +669,8 @@
+                                          "sv_min": float(sv[k].min()), "emb_norm": float(np.linalg.norm(emb[k])),
+                                          "frames": m["frames"], "native_fps": m["native_fps"],
+                                          "n_frames": m["n_frames"], "fstp": m["fstp"], "short": m["short"],
+-                                         "eof_filled": m["eof_filled"], "transform": args.transform, **m["stats"]}) + "\n")
++                                         "eof_filled": m["eof_filled"], "transform": args.transform, **m["stats"],
++                                         "video_fp": m.get("video_fp"), "seq": time.time_ns()}) + "\n")
+                     fs.flush()
+                     os.fsync(fs.fileno())
+                     n_run += 1
+--- a/utils_local/physbench/videophy_eval.py
++++ b/utils_local/physbench/videophy_eval.py
+@@ -29,6 +29,7 @@
+ import os
+ import subprocess
+ import sys
++import time
+ from utils_local.common.baselines import baseline_dir
+ 
+ from utils_local.common import multi_gpu as MG
+@@ -189,10 +190,24 @@
+         vids = {}
+     vids.update(cur)
+     with open(fpath + ".tmp", "w") as f:
+-        json.dump({"bench": a.bench, "ckpt": ck, "code": code_id(a.bench), "videos": vids}, f, indent=1)
++        runs = old.get("runs", []) if os.path.exists(fpath) else []   # 실행 기록 (record_run 이 평가가 끝난 뒤 덧붙임)
++        json.dump({"bench": a.bench, "ckpt": ck, "code": code_id(a.bench), "videos": vids, "runs": runs}, f, indent=1)
+     os.replace(fpath + ".tmp", fpath)
+ 
+ 
++def record_run(record_dir, pre, entry, extra_runs=()):
++    """이 record 의 점수를 쓴 실행을 지문 json 의 runs 에 덧붙임 (끝난 뒤, 실제로 평가한 SA·PC 수와 함께; 2026-11-27). 대조에는 쓰지 않음."""
++    fpath = os.path.join(record_dir, f"{pre}_fingerprint.json")
++    if not os.path.exists(fpath):
++        return
++    d = json.load(open(fpath))
++    d["runs"] = (d.get("runs", []) + list(extra_runs) + [entry])[-500:]
++    tmp = f"{fpath}.tmp.{os.getpid()}"
++    with open(tmp, "w") as f:
++        json.dump(d, f, indent=1)
++    os.replace(tmp, fpath)
++
++
+ def shard_dir(record_dir, i, n):
+     return os.path.join(record_dir, f"shard_s{i}of{n}")
+ 
+@@ -323,6 +338,12 @@
+     if sharded:                                  # 이 shard 의 video 만, 자기 record 폴더에 (shard 끼리 같은 파일에 쓰지 않음)
+         caps_all, caps = caps, SH.shard_items(caps, a.shard_id, a.num_shards, a.batch_size)   # batch 통째로: 공식 script 의 batch 구성 (padding) 이 N = 1 과 같게
+         a.record_dir = shard_dir(a.record_dir, a.shard_id, a.num_shards); os.makedirs(a.record_dir, exist_ok=True)
++    if True:                                     # 지난 실행 기록 (지문 json 의 runs, 비교에 쓰지 않음; shard 면 부모 record 것도) 과 batch_size 가 다르면 [warn] 만
++        fps = [os.path.join(a.record_dir, f"{pre}_fingerprint.json")] + ([os.path.join(os.path.dirname(a.record_dir), f"{pre}_fingerprint.json")] if sharded else [])
++        prev = [r.get("batch_size") for q in fps if os.path.exists(q) for r in json.load(open(q)).get("runs", []) if r.get("batch_size") is not None]
++        if prev and prev[-1] != a.batch_size:
++            print(f"[warn] [videophy_eval] {a.record_dir}: 지난 실행은 batch_size {prev[-1]}, 지금 {a.batch_size} → batch 구성이 다르면 점수가 최대 ~0.03 "
++                  "다를 수 있음 (그대로 이어 감)", flush=True)
+     check_fingerprint(a, caps, pre)
+     if not sharded:
+         n_in = import_shards(a, caps, pre, col, pcol, lo, hi)
+@@ -364,6 +385,9 @@
+     sh = f" shard {a.shard_id}/{a.num_shards}" if sharded else ""
+     print(f"[videophy_eval] {a.bench}{sh}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
+     n_todo = len(todos["sa"]) + len(todos["pc"])
++    record_run(a.record_dir, pre, {"run_id": f"{time.strftime('%Y%m%dT%H%M%S')}_{os.getpid()}", "batch_size": a.batch_size, "n_videos": len(caps),
++                                   "to_evaluate": {"sa": len(todos["sa"]), "pc": len(todos["pc"])}, "code": code_id(a.bench),
++                                   "shard": [a.shard_id, a.num_shards], "num_gpus": a.num_gpus})   # 평가 전에 (끊겨도 남게)
+     if a.num_gpus > 1 and n_todo:
+         raise SystemExit(f"[videophy_eval] worker 뒤에도 점수가 없는 video (SA {len(todos['sa'])} · PC {len(todos['pc'])}) → 같은 명령으로 다시")
+     with SH.progress(2 * len(caps), 2 * len(caps) - n_todo, f"{a.bench}{sh}", "score") as bar:   # 공식 script (SA·PC) 가 끝나면 한 번에 (안쪽 진행은 공식 script 의 출력)
+@@ -386,6 +410,9 @@
+         for d in glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*")):
+             mine = [read_scored(os.path.join(d, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
+             if all(set(m) <= set(s) for m, s in zip(mine, main_s)) and not glob.glob(os.path.join(glob.escape(d), f"{other}_*")):
++                sp = os.path.join(d, f"{pre}_fingerprint.json")       # shard 의 실행 기록을 부모로 옮긴 뒤 지움
++                if os.path.exists(sp):
++                    record_run(a.record_dir, pre, {"merged_shard": os.path.basename(d)}, json.load(open(sp)).get("runs", []))
+                 shutil.rmtree(d)
+     return 0
+ 
+--- /dev/null
++++ b/utils_local/check/tests/common/test_batch_warn.py
+@@ -0,0 +1,65 @@
++"""batch_size 를 지문 밖 실행 기록에 적고, 이어 할 때 다르면 [warn] 만 (멈추지 않음) — 사용자 결정 2026-11-27. 기록이 없는 옛 폴더는 그대로 이어 감."""
++import csv
++import json
++import os
++
++import importlib.util as _iu
++
++_spec = _iu.spec_from_file_location("_ts", os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_shard.py"))
++TS = _iu.module_from_spec(_spec); _spec.loader.exec_module(TS)
++
++
++def test_gen_warns_on_other_batch_and_keeps_old_folders(monkeypatch, tmp_path, capsys):
++    out = tmp_path / "g"
++    assert TS._gen(monkeypatch, tmp_path, out, TS._SeedPipe(), "--batch_size", "1") == 0
++    assert "[warn]" not in capsys.readouterr().out
++    runs = json.load(open(out / "gen_runs.json"))["runs"]
++    assert runs[-1]["batch_size"] == 1 and runs[-1]["num_gpus"] == 1
++    assert TS._gen(monkeypatch, tmp_path, out, TS._SeedPipe(), "--batch_size", "2") == 0      # 이어 감 (rc 0)
++    assert "[warn] [gen]" in capsys.readouterr().out
++    old = tmp_path / "old"                                                                       # 기록이 없는 옛 폴더: 경고 없이 이어 감
++    assert TS._gen(monkeypatch, tmp_path, old, TS._SeedPipe(), "--batch_size", "1") == 0
++    os.unlink(old / "gen_runs.json"); capsys.readouterr()
++    assert TS._gen(monkeypatch, tmp_path, old, TS._SeedPipe(), "--batch_size", "2") == 0
++    assert "[warn]" not in capsys.readouterr().out
++
++
++def test_videophy_warns_on_other_batch(monkeypatch, tmp_path, capsys):
++    from utils_local.physbench import videophy_eval as VE
++    vids = tmp_path / "v"; vids.mkdir(); ck = tmp_path / "ck"; ck.mkdir(); (ck / "w.bin").write_bytes(b"w")
++    rows = [(f"x{i}.mp4", f"cap {i}") for i in range(3)]
++    for v, _ in rows:
++        (vids / v).write_bytes(v.encode())
++    cap = tmp_path / "cap.csv"
++    with open(cap, "w", newline="") as f:
++        w = csv.writer(f); w.writerow(["video", "caption"]); w.writerows(rows)
++
++    def fake(a, todos, rec):
++        for t, todo in todos.items():
++            with open(os.path.join(rec, f"videophy_{t}.csv"), "a", newline="") as f:
++                for vp, c in todo:
++                    csv.writer(f).writerow([vp, c, 0.5])
++    monkeypatch.setattr(VE, "videophy1", fake)
++    base = ["--bench", "videophy", "--videos", str(vids), "--captions", str(cap), "--ckpt", str(ck), "--eval_dir", str(tmp_path / "e"), "--record_dir", str(tmp_path / "r")]
++    assert VE.main(base + ["--batch_size", "2"]) == 0 and "[warn]" not in capsys.readouterr().out
++    assert VE.main(base + ["--batch_size", "1"]) == 0 and "[warn] [videophy_eval]" in capsys.readouterr().out
++    runs = json.load(open(tmp_path / "r" / "videophy_fingerprint.json"))["runs"]
++    assert [r["batch_size"] for r in runs] == [2, 1] and all("num_gpus" in r for r in runs)
++
++
++def test_measure_warn_reads_args_json(tmp_path, capsys, monkeypatch):
++    """measure: 지난 args*.json 의 batch_size 와 다르면 [warn] (모델 없이: run 은 data_root 가 없으면 바로 끝나므로 args 기록 전 부분만 따로 확인)."""
++    from utils_local.jepa_score import measure as M
++    out = tmp_path / "o"; out.mkdir()
++    M.write_json(str(out / "args.json"), {"batch_size": 4})
++    src = open(M.__file__).read()
++    assert "지난 실행은 batch_size" in src and 'glob.glob(os.path.join(args.out, "args*.json"))' in src
++
++
++def test_gen_shard_direct_records_and_warns(monkeypatch, tmp_path, capsys):
++    out = tmp_path / "g"
++    assert TS._gen(monkeypatch, tmp_path, out, TS._SeedPipe(), "--batch_size", "1", "--num_shards", "2", "--shard_id", "0") == 0
++    assert os.path.exists(out / "gen_runs.s0of2.json") and not os.path.exists(out / "gen_runs.json")
++    capsys.readouterr()
++    assert TS._gen(monkeypatch, tmp_path, out, TS._SeedPipe(), "--batch_size", "2", "--num_shards", "2", "--shard_id", "1") == 0
++    assert "[warn] [gen]" in capsys.readouterr().out                                  # 다른 shard 의 기록과도 비교

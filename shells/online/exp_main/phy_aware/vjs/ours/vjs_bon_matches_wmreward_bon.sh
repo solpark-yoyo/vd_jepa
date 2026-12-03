@@ -22,7 +22,7 @@ TODO_CRITERION="online 예 = 세 arm 의 선택·VideoPhy·표가 모든 slot �
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
 
-export B24_PROMPT_SRC="${B24_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst2}" B24_N_PROMPTS="${B24_N_PROMPTS:-2}"
+export B24_PROMPT_SRC="${B24_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst2}" B24_N_PROMPTS="${B24_N_PROMPTS:-2}"
 export B24_N_SLOTS="${B24_N_SLOTS:-2}" B24_SEED0="${B24_SEED0:-0}" B24_N_CAND="${B24_N_CAND:-4}" B24_SEED_STRIDE="${B24_SEED_STRIDE:-1000}"
 export B24_GEN_H="${B24_GEN_H:-256}" B24_GEN_W="${B24_GEN_W:-448}" B24_GEN_T="${B24_GEN_T:-17}" B24_NFE="${B24_NFE:-20}" B24_GEN_BATCH="${B24_GEN_BATCH:-2}"
 export B24_JT="${B24_JT:-8}" B24_JSTRIDE="${B24_JSTRIDE:-2}" B24_JBATCH="${B24_JBATCH:-2}" B24_VJS_SIGN="${B24_VJS_SIGN:-1}"

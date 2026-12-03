@@ -1,0 +1,4 @@
+- [shells/others/physical_aware/truncated_vjs_body.sh:44](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/truncated_vjs_body.sh:44) — **MAJOR**: `TV_<DB>_MOTION`을 지정해도 `gen` 외 DB에서는 무시하고 클립에서 움직임을 다시 계산하므로 의도한 공변량과 partial correlation이 달라질 수 있다. 수정: DB별 변수를 `MOT`에 반영하고 입력 파일을 검증한다.
+- [workdir/_tmp/staging_leading_sgv_261127/apply.sh:25](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:25) — **MAJOR**: 기존 proxy lock 파일만 잠그므로 `pgrep` 검사 직후 새 DB의 proxy 실행이 시작되어 코드 교체와 겹칠 수 있다. 수정: proxy 실행과 `apply.sh`가 항상 동일한 공통 코드 lock을 획득하도록 한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 0 MINOR)

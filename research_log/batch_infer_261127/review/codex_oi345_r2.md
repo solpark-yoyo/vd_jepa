@@ -1,0 +1,6 @@
+- [all.patch:52](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/pending_oi345/all.patch:52) — **MAJOR**: shard 잠금 전에 점수 스냅샷을 읽어, 그 뒤 shard가 점수를 쓰고 종료하면 새 행을 빠뜨린 채 shard 파일을 삭제할 수 있습니다. 수정: 병합할 shard의 잠금을 먼저 확보한 뒤 점수를 읽으세요.
+- [all.patch:33](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/pending_oi345/all.patch:33) — **MAJOR**: 2 MiB 초과 영상의 가운데만 같은 크기로 바뀌면 `video_fp`가 변경을 놓쳐 이전 점수를 재사용합니다. 수정: 파일 전체를 스트리밍 해시하세요.
+- [all.patch:214](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/pending_oi345/all.patch:214) — **MAJOR**: 기존 5열 `stage_times.csv`에 6열 행을 추가해도 헤더에 `ngpu`가 없어 새 행의 GPU 수까지 무시됩니다. 수정: 기존 CSV 헤더를 확장하고 옛 행을 호환되게 읽으세요.
+- [all.patch:223](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/pending_oi345/all.patch:223) — **MAJOR**: B24는 실제 GPU 수를 `B24_NUM_GPUS`로 전달하지만 여기서는 `NUM_GPUS`만 읽으므로 `gpu_hours`가 과소 계산될 수 있습니다. 수정: 각 단계에 실제 사용 GPU 수를 전달해 기록하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 0 MINOR)

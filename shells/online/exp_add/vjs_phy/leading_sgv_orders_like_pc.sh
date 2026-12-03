@@ -15,6 +15,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../others/_exp.sh" || exit 2
 TODO_NAME="${TODO_NAME:-VJS leading singular value 분석}"; TODO_TITLE="PC 로 줄 세운 순서 대 full VJS · 근사 top-k VJS 로 줄 세운 순서 (OpenVid · IntPhys 2)"
 TODO_CRITERION="구축: dataset 마다 영상 전부에 full VJS · singular value · PC 가 있고 표가 만들어짐 (판정은 표를 보고 사용자가)"
 source "$(dirname "${BASH_SOURCE[0]}")/../../physical_aware/_cfg.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../../others/_common.sh" || exit 2   # ROOT 먼저 (Codex batch r21)
+export GPU_LOCK="${ROOT:?}/workdir/online/_locks/gpu4090.lock"   # 2026-11-27 (Codex batch r19): lock 은 workdir 안 (예전 ~/tmp/gpu4090.lock 공용 lock 대신 — 4090 의 다른 project 와는 더 이상 이 lock 으로 안 맞춤)
 source "$(dirname "${BASH_SOURCE[0]}")/../../../others/_paths.sh"
 export LS_DATASETS="${LS_DATASETS:-openvid intphys2}" LS_N="${LS_N:-10}" LS_SEED="${LS_SEED:-0}" LS_T="${LS_T:-8}" LS_FPS="${LS_FPS:-4}" LS_BATCH="${LS_BATCH:-2}"
 export LS_VP_BATCH="${LS_VP_BATCH:-4}" LS_KS="${LS_KS:-1,2,4,8,16,32,64,128,256,512}" LS_NDCG_K="${LS_NDCG_K:-3}" LS_MAX_HOURS="${LS_MAX_HOURS:-1}"

@@ -23,7 +23,7 @@ VD (video diffusion) 의 물리적 타당성을 **LoRA fine-tuning** 으로 개�
 
 ## 평가 (eval)
 - 주: VideoPhy (ICLR 2025; VideoCon-Physics, SA·PC = 점수 ≥ 0.5 비율), VideoPhy-2 (ICLR 2026; AutoRater 1–5, ≥4 비율)
-  — 공식 code: `utils_local/third_party/VideoREPA/evaluation/`, 가중치 `ckpt/original_ckpt/evaluator/phyeval/`, wrapper `utils_local/physbench/videophy_eval.py`.
+  — 공식 code: `baselines/VideoREPA/evaluation/` (2026-11-27 전 `utils_local/third_party/`), 가중치 `ckpt/original_ckpt/evaluator/phyeval/`, wrapper `utils_local/physbench/videophy_eval.py`.
 - 보조: PhyGenBench (ICML 2025). 개선 논문들이 실제로 보고하는 벤치마크는 VideoPhy·VideoPhy-2·PhyGenBench.
 - 함께 남김: 정확 proxy 값, 움직임 양 (u_mag; 움직임이 줄어서 점수가 오르는지 가르기), pixel 차이.
 
@@ -43,7 +43,7 @@ TODO 이름 "<ID>: <이름>", 다운로드·설치는 사용자 확인 뒤, 실�
 2. (보류) offline (H100, 공식 설정 480×832·VideoPhy 344 prompt): PHANTOM (CVPR 2026) 논문 수치 (Wan2.2-TI2V-5B SA 47.5 / PC 37.9) 를 넘는가. 같은 설정에서 base 41.5 / 25.2 가 재현되는지 먼저 확인. PHANTOM 은 학습 code 가 공개되지 않아 논문 수치로만 비교.
 
 ## 평가 = VideoREPA 평가 방법 그대로 (사용자 지시, 2026-11-17 11:53 KST "철저하게 videorepa eval 방법을 따라가자")
-- prompt: VideoPhy 공식 344 (`utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt`), prompt 당 1 영상, seed 42.
+- prompt: VideoPhy 공식 344 (`baselines/VideoREPA/evaluation/videophy/videophy.txt`), prompt 당 1 영상, seed 42.
 - 점수: 공식 eval_pipeline (VideoCon-Physics) → `calculate_mean.py` 그대로 = SA·PC 각각 점수 ≥ 0.5 비율 (%). VideoPhy-2 도 VIDEOPHY2/calculate_mean.py 그대로.
 - 판정 표 주 열 = SA %, PC %. raw 평균·u_mag·LPMC/PGML translation·VJS 는 보조 (논문 평가 아님).
 - 평가기 재현 확인: VideoREPA 공개 영상 (examples/assets/videorepa_reference) 을 같은 pipeline 으로 채점해 README 표 (CogVideoX-5B 70.0/32.3 등) 와 비교.

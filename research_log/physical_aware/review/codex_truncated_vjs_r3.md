@@ -1,0 +1,6 @@
+- [utils_local/physical_aware/truncated_vjs.py:631](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:631) — **MAJOR**: `TV_SELECT_DB`를 `intphys2` 또는 `intphys2_pairs`로 설정하면 장면이 겹치는 다른 IntPhys 표본을 독립 검정으로 표시합니다. 수정: 선택·검정 표본의 `SceneIndex` 교집합을 검사하고 겹치는 장면을 제외하세요.
+- [utils_local/physical_aware/sgv_order.py:277](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:277) — **MAJOR**: 짝 데이터에서 같은 장면의 두 영상을 독립 관측으로 취급해 Kendall·Spearman p값을 계산합니다. 수정: 장면 단위 검정을 사용하거나 짝 데이터의 해당 p값을 생략하세요.
+- [utils_local/physical_aware/truncated_vjs.py:243](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:243) — **MAJOR**: 정의되지 않은 p값을 Holm 보정 대상에서 제외해 사전 지정된 다섯 가설보다 작은 보정 계수를 사용할 수 있습니다. 수정: 검정 불가 가설을 p=1로 취급해 전체 가설 수를 유지하세요.
+- [shells/others/physical_aware/truncated_vjs_body.sh:66](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/truncated_vjs_body.sh:66) — **MAJOR**: 선행 설정의 `n=100`만 검사하므로 `LS_N_OPENVID` 또는 `LS_N_INTPHYS2`로 실제 표본 수를 줄여도 통과합니다. 수정: 각 목록의 실제 영상 수와 짝 장면 수를 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 0 MINOR)

@@ -1,0 +1,5 @@
+- **MAJOR** — [sgv_order.py:388](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:388): `--video_sha` 없이도 `verified=true`로 기록하므로 VJS 측정 후 원본이 바뀌면 서로 다른 영상의 점수를 결합할 수 있음. 수정: 검증된 표에는 측정 당시 원본 지문을 필수로 요구하고 `src_sha`와 대조.
+- **MAJOR** — [sgv_order.py:418](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:418): VideoPhy CSV와 지문을 수정 시각만으로 연결해, 파일명이 같은 다른 실행의 최신 CSV도 검증을 통과할 수 있음. 수정: 결과 생성 시 실행 지문의 해시 또는 식별자를 기록하고 표 작성 시 직접 대조.
+- **MINOR** — [sgv_order.py:257](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:257): 없는 `--video_sha` 파일을 존재 확인 전에 열어 의도한 종료 코드 3 대신 `FileNotFoundError`가 발생함. 수정: 존재 여부를 먼저 확인한 뒤 파일을 읽음.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

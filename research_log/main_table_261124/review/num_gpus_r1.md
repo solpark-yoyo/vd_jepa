@@ -1,0 +1,9 @@
+- **MAJOR — [vjs_bon_body.sh:111](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:111)**: `--num_gpus > 1`이면 `videophy_eval.py`가 지원하지 않는 `--num_gpus`를 받아 평가 단계에서 실패합니다. 수정: 평가기의 다중 GPU 실행과 병합을 구현하거나 기존 shard 실행기를 호출합니다.
+- **MAJOR — [wmreward_bon.py:283](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:283)**: 영상 크기와 앞뒤 1 MiB만 비교해 중간 내용이 바뀐 영상에 이전 surprise를 재사용할 수 있습니다. 수정: score·merge·select와 호출 측 검증에 전체 파일 SHA-256을 사용합니다.
+- **MAJOR — [vjs_bon_body.sh:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:18)**: 동일 후보 묶음에 대한 실행 잠금이 없어 서로 다른 GPU의 동시 실행이 같은 파일을 충돌하며 갱신할 수 있습니다. 수정: 공유 결과 경로 기준 잠금을 쓰기 전에 잡고 실행이 끝날 때까지 유지합니다.
+- **MAJOR — [vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:48)**: 다중 GPU에서는 잠금이 기본적으로 꺼지고, `--num_gpus 1 --gpus 2,3`은 실제 GPU 2의 개별 잠금과 다른 이름을 사용해 공유 서버의 작업과 충돌할 수 있습니다. 수정: 실제 사용할 GPU 각각의 개별 잠금을 순서대로 잡습니다.
+- **MINOR — [vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:22](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:22)**: 값이 없는 옵션은 `shift 2`가 실패해 인자 처리 루프가 끝나지 않습니다. 수정: 값을 받는 모든 옵션에서 인자 존재를 확인하고 없으면 종료합니다.
+- **MINOR — [vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:46](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:46)**: `--gpus 0,0 --num_gpus 2`가 통과해 두 worker가 같은 GPU를 사용합니다. 수정: GPU 목록의 중복을 거부합니다.
+- **MINOR — [vjs_bon_body.sh:124](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:124)**: `gpu_hours_stage`는 GPU 단계의 경과 시간만 합산해 다중 GPU 사용량을 과소 기록합니다. 수정: 각 단계의 경과 시간에 실제 사용 GPU 수를 곱합니다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 3 MINOR)

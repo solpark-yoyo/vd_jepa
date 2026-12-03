@@ -1,0 +1,7 @@
+- [vjs_bon_body.sh:43](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:43) — **MAJOR**: 잠금은 `POOL`별이지만 arm 결과와 실행 로그·판정은 여러 `POOL`이 공유하므로, 서로 다른 stride나 설정의 동시 실행이 결과를 덮어쓰거나 섞을 수 있습니다. 수정: 공유 출력 경로를 기준으로 쓰기 전에 잠그거나 설정별로 완전히 분리하세요.
+- [_paths.sh:107](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_paths.sh:107) — **MAJOR**: `vpfirst50`과 `vpfirst100`은 record와 조건 검사는 별도지만 영상 결과 폴더는 공유하므로, 같은 해상도의 후속 실행이 앞 실행의 선택 영상을 덮어써 기존 평가·표와 불일치시킬 수 있습니다. 수정: 결과 영상 경로에도 prompt 묶음과 생성·선택 조건을 반영하세요.
+- [vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:41](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:41) — **MAJOR**: `official_cfg` 기본 arm에는 `vjs`가 없는데도 기록되는 `TODO_CRITERION`은 `vjs − wmreward`로 고정되어 헤더의 비교 기준과 다릅니다. 수정: 진입 스크립트가 기준을 지정하고 공통 스크립트는 미지정 시에만 기본값을 설정하세요.
+- [vjs_bon_body.sh:184](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:184) — **MINOR**: 재실행 때 GPU 수가 바뀌면 이전 단계 시간까지 현재 GPU 수를 곱해 `gpu_hours_stage`가 잘못 계산됩니다. 수정: 단계마다 실제 GPU 수를 기록해 각 단계의 GPU 시간을 합산하세요.
+- [_runtime_env.sh:19](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:19) — **MINOR**: 진입 스크립트가 호출하는 환경 설정이 기본적으로 `${HOME}/.cache`와 `${HOME}/tmp`를 생성해 `workdir/` 밖에 씁니다. 수정: 캐시와 임시 경로의 기본값을 `workdir/` 아래로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

@@ -1,0 +1,7 @@
+- [leading_sgv_body.sh:74](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:74) — **MAJOR** — `LS_CLIP_ALLOW_SHORT=1`이면 VJS보다 짧은 구간의 PC도 같은 구간 비교에 포함됩니다. 짧은 클립은 비교에서 제외하거나 실험을 중단하세요.
+- [apply.sh:7](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:7) — **MAJOR** — 프로세스 확인 직후 새 실험이 시작되면 실행 중 소스 파일이 교체될 수 있습니다. 실험 실행자와 공유하는 잠금을 교체 완료까지 유지하세요.
+- [test_sgv_order.py:9](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/check/tests/physical_aware/test_sgv_order.py:9) — **MAJOR** — 적용 전 테스트는 staging 사본 대신 기존 모듈을 불러와 사본을 검증하지 못하며, 사본에만 있는 `--batch_size` 테스트도 실패합니다. staging 모듈을 명시적으로 로드해 테스트하세요.
+- [apply.sh:7](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:7) — **MINOR** — `pgrep` 조회 오류도 실행 중인 작업이 없는 것으로 취급해 교체를 진행할 수 있습니다. 조회 오류와 일치 항목 없음을 구분해 오류 시 중단하세요.
+- [truncated_vjs.py:59](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:59) — **MINOR** — 출력의 `DEFINITION`은 비교 B를 항상 `McNemar exact + DeLong`으로 설명하지만 실제로는 부호 뒤집기 순열 검정과 조건부 cluster 분산을 사용합니다. 실제 검정과 cluster 조건을 정의에 반영하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

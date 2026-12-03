@@ -1,0 +1,185 @@
+--- a/shells/others/_paths.sh
++++ b/shells/others/_paths.sh
+@@ -170,6 +170,16 @@
+   fi
+   echo "${c}${1:+/$1}"
+ }
++# 실행 환경 폴더 (Dockerfile·ddiff tar·IMAGE.json; 2026-11-27 ROOT 옆 vd_jepa/env 로 옮김): env_dir [하위 경로]
++#   ENV_ROOT (env 가 있으면 그대로; 상대 경로는 ROOT 기준) > ROOT/env > ROOT/../env (아무 데도 없으면 ROOT/../env). python 쪽 = utils_local/common/baselines.py env_dir
++env_dir() {
++  local c
++  if [[ -n "${ENV_ROOT:-}" ]]; then c="${ENV_ROOT}"; [[ "${c}" == /* ]] || c="${ROOT}/${c}"; c="$(realpath -m -s -- "${c}")" || return 2
++  else
++    for c in "${ROOT}/env" "$(dirname "${ROOT}")/env"; do [[ -d "${c}" ]] && break; done
++  fi
++  echo "${c}${1:+/$1}"
++}
+ baseline_canon() {   # 글자 그대로 바꿈 (정규식 아님); 경로 뒤가 '/'·끝·영문숫자._- 밖의 글자일 때만 (VideoREPA_x 같은 이웃 폴더는 그대로)
+   local r d pairs=""
+   for r in "${BASELINE_REPOS[@]}"; do d="$(baseline_dir "${r}")" || return 2; pairs+="${d}"$'\n'"utils_local/third_party/${r}"$'\n'; done
+--- a/utils_local/common/baselines.py
++++ b/utils_local/common/baselines.py
+@@ -26,6 +26,17 @@
+     return pair is not None and (old, new) == pair
+ 
+ 
++def env_dir(*parts, root=None, env=None):
++    """실행 환경 폴더 (Dockerfile·ddiff tar·IMAGE.json; 2026-11-27 ROOT 옆 vd_jepa/env 로 옮김). shell 쪽 = _paths.sh env_dir (같은 순서):
++    ENV_ROOT (있으면 그대로; 상대는 ROOT 기준) > ROOT/env > ROOT/../env (아무 데도 없으면 ROOT/../env)."""
++    env = os.environ if env is None else env
++    root = os.path.abspath(root or ROOT)
++    if env.get("ENV_ROOT"):
++        return os.path.join(os.path.normpath(os.path.join(root, env["ENV_ROOT"])), *parts)
++    cands = [os.path.join(root, "env"), os.path.join(os.path.dirname(root), "env")]
++    return os.path.join(next((c for c in cands if os.path.isdir(c)), cands[-1]), *parts)
++
++
+ def baselines_candidates(repo, root=None):
+     """repo 를 찾을 폴더 후보 (위 2–4 순서)."""
+     root = os.path.abspath(root or ROOT)
+--- a/shells/others/check/env_check.sh
++++ b/shells/others/check/env_check.sh
+@@ -7,8 +7,9 @@
+ # =====================================================================================================
+ source "$(dirname "${BASH_SOURCE[0]}")/../_common.sh"
+ cd "${ROOT}" || exit 1
+-[[ -f env/requirements_code.txt ]] && REQ="${REQ:-env/requirements_code.txt}"   # code 가 import 하는 목록 (있으면), 없으면 image build 목록
+-REQ="${REQ:-env/requirements.txt}"; IMPORTS="${IMPORTS:-torch,numpy}"
++source "${ROOT}/shells/others/_paths.sh" || exit 2; ENVD="$(env_dir)"   # env 자리 (ROOT/env 또는 ROOT 옆; 2026-11-27)
++[[ -f "${ENVD}/requirements_code.txt" ]] && REQ="${REQ:-${ENVD}/requirements_code.txt}"   # code 가 import 하는 목록 (있으면), 없으면 image build 목록
++REQ="${REQ:-${ENVD}/requirements.txt}"; IMPORTS="${IMPORTS:-torch,numpy}"
+ OUT="${OUT:-workdir/check/env_check_$(echo "${PY}" | tr '/' '_' | sed 's/^_//').json}"
+ [[ "${DRY_RUN}" == 1 ]] || mkdir -p "$(dirname "${OUT}")"
+ run_cmd "${PY}" -m utils_local.check.env_check --req "${REQ}" --import_mods "${IMPORTS}" --json_out "${OUT}"
+--- a/shells/others/check/image_smoke.sh
++++ b/shells/others/check/image_smoke.sh
+@@ -7,11 +7,12 @@
+ # =====================================================================================================
+ source "$(dirname "${BASH_SOURCE[0]}")/../_common.sh"
+ cd "${ROOT}" || exit 1
+-IMAGE="${IMAGE:-$(python3 -c 'import json;print(json.load(open("env/IMAGE.json"))["tag"])' 2>/dev/null)}"
+-IMAGE_PY="${IMAGE_PY:-$(python3 -c 'import json;print(json.load(open("env/IMAGE.json"))["python"])' 2>/dev/null)}"
+-[[ -n "${IMAGE}" && -n "${IMAGE_PY}" ]] || { echo "Error: env/IMAGE.json 에 tag·python 이 없음 (IMAGE=, IMAGE_PY= 로 주기)" >&2; exit 2; }
++source "${ROOT}/shells/others/_paths.sh" || exit 2; IJ="$(env_dir IMAGE.json)"   # env 자리 (ROOT/env 또는 ROOT 옆; 2026-11-27)
++IMAGE="${IMAGE:-$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["tag"])' "${IJ}" 2>/dev/null)}"
++IMAGE_PY="${IMAGE_PY:-$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["python"])' "${IJ}" 2>/dev/null)}"
++[[ -n "${IMAGE}" && -n "${IMAGE_PY}" ]] || { echo "Error: ${IJ} 에 tag·python 이 없음 (IMAGE=, IMAGE_PY= 로 주기)" >&2; exit 2; }
+ if [[ "${DRY_RUN}" != 1 ]] && ! docker image inspect "${IMAGE}" > /dev/null 2>&1; then
+-    echo "[image_smoke] image ${IMAGE} 없음 → 건너뜀 (bash env/load.sh 로 ddiff tar 를 load 한 뒤 다시)"; exit 3
++    echo "[image_smoke] image ${IMAGE} 없음 → 건너뜀 (bash $(env_dir load.sh) 로 ddiff tar 를 load 한 뒤 다시)"; exit 3
+ fi
+ run_cmd docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -e HOME=/tmp -e CUDA_VISIBLE_DEVICES= -v "${ROOT}:/workspace/root" -w /workspace/root \
+     "${IMAGE}" "${IMAGE_PY}" -m pytest -q -p no:cacheprovider ${TESTS:-utils_local/check/tests}
+--- a/env/load.sh
++++ b/env/load.sh
+@@ -6,7 +6,14 @@
+ #   값은 env/IMAGE.json: tag (이 폴더의 image 이름), ddiff_tag (tar 가 복원하는 이름), base, python, ddiff_tar
+ # =====================================================================================================
+ set -o pipefail
+-ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="$(dirname "${ENVD}")"
++_code_root() {   # _code_root <폴더>: 그 폴더가 code ROOT (utils_local/ + shells/) 이면 그것, 아니면 그 아래 code 폴더가 하나일 때 그것 (env 를 ROOT 옆으로 옮긴 경우; 이름은 적지 않음)
++  local p="$1" c r="" n=0
++  [[ -d "${p}/utils_local" && -d "${p}/shells" ]] && { echo "${p}"; return 0; }
++  for c in "${p}"/*/; do c="${c%/}"; [[ -d "${c}/utils_local" && -d "${c}/shells" ]] && { r="${c}"; n=$((n + 1)); }; done
++  (( n == 1 )) && echo "${r}"
++}
++ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="${ROOT:-$(_code_root "$(dirname "${ENVD}")")}"   # env 는 ROOT/env 또는 ROOT 옆 (vd_jepa/env)
++[[ -n "${ROOT}" ]] || { echo "Error: env 위 폴더에서 code ROOT (utils_local/ + shells/) 를 하나로 못 정함 → ROOT=<code 폴더> 를 주세요" >&2; exit 2; }
+ j() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],""))' "${ENVD}/IMAGE.json" "$1"; }
+ TAG="${TAG:-$(j tag)}"; DTAG="$(j ddiff_tag)"; DTAG="${DTAG:-${TAG}}"; BASE="$(j base)"; IPY="$(j python)"
+ TAR="${TAR:-${ENVD}/ddiff/$(j ddiff_tar)}"; DDIFF_BIN="${DDIFF_BIN:-ddiff}"; DRY_RUN="${DRY_RUN:-0}"
+--- a/env/build.sh
++++ b/env/build.sh
+@@ -8,7 +8,14 @@
+ #   base image ID 가 오프라인 서버와 같아야 load 된다 (env/README.md).
+ # =====================================================================================================
+ set -o pipefail
+-ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="$(dirname "${ENVD}")"
++_code_root() {   # _code_root <폴더>: 그 폴더가 code ROOT (utils_local/ + shells/) 이면 그것, 아니면 그 아래 code 폴더가 하나일 때 그것 (env 를 ROOT 옆으로 옮긴 경우; 이름은 적지 않음)
++  local p="$1" c r="" n=0
++  [[ -d "${p}/utils_local" && -d "${p}/shells" ]] && { echo "${p}"; return 0; }
++  for c in "${p}"/*/; do c="${c%/}"; [[ -d "${c}/utils_local" && -d "${c}/shells" ]] && { r="${c}"; n=$((n + 1)); }; done
++  (( n == 1 )) && echo "${r}"
++}
++ENVD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="${ROOT:-$(_code_root "$(dirname "${ENVD}")")}"   # env 는 ROOT/env 또는 ROOT 옆 (vd_jepa/env)
++[[ -n "${ROOT}" ]] || { echo "Error: env 위 폴더에서 code ROOT (utils_local/ + shells/) 를 하나로 못 정함 → ROOT=<code 폴더> 를 주세요" >&2; exit 2; }
+ j() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2],""))' "${ENVD}/IMAGE.json" "$1"; }
+ TAG="${TAG:-$(j tag)}"; BASE="$(j base)"; DDIFF_BIN="${DDIFF_BIN:-ddiff}"; DRY_RUN="${DRY_RUN:-0}"
+ run() { echo "+ $*"; [[ "${DRY_RUN}" == 1 ]] || "$@"; }
+--- a/env/h100_full/load_and_run.sh
++++ b/env/h100_full/load_and_run.sh
+@@ -7,7 +7,14 @@
+ #   Run:   bash env/h100_full/load_and_run.sh run bash shells/offline/main_results/physical_aware/preflight_official.sh
+ # =====================================================================================================
+ set -o pipefail
+-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="$(dirname "$(dirname "${HERE}")")"
++_code_root() {   # _code_root <folder>: 그 폴더가 code ROOT (utils_local/ + shells/) 이면 그것, 아니면 그 아래 code 폴더가 하나일 때 그것 (env 를 ROOT 옆으로 옮긴 경우; 이름은 적지 않음)
++  local p="$1" c r="" n=0
++  [[ -d "${p}/utils_local" && -d "${p}/shells" ]] && { echo "${p}"; return 0; }
++  for c in "${p}"/*/; do c="${c%/}"; [[ -d "${c}/utils_local" && -d "${c}/shells" ]] && { r="${c}"; n=$((n + 1)); }; done
++  (( n == 1 )) && echo "${r}"
++}
++HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"; ROOT="${ROOT:-$(_code_root "$(dirname "$(dirname "${HERE}")")")}"   # env 는 ROOT/env 또는 ROOT 옆 (vd_jepa/env)
++[[ -n "${ROOT}" ]] || { echo "Error: cannot find one code ROOT (utils_local/ + shells/) above env → give ROOT=<code folder>" >&2; exit 2; }
+ BASE=junwha/ddiff-base:cu12.4.1-py3.10-torch-251214
+ export DDIFF_DISABLE_RESPOSITORY=1   # same setting as when the tar was made (spelling as in ddiff)
+ TAG="${TAG:-parksol/phyvd:v1}"; TAR="${TAR:-${HERE}/ddiff/$(echo "${TAG}" | tr ':/' '--').ddiff.tar.gz}"
+--- a/env/README.md
++++ b/env/README.md
+@@ -1,5 +1,7 @@
+ # env — 실행 image vd-jepa:h100
+ 
++자리 (2026-11-27): code ROOT 옆 `vd_jepa/env/` (예전 `ROOT/env/`). 아래 `bash env/…` 는 vd_jepa/ 에서 (ROOT 에서는 `bash ../env/…`); script 가 code ROOT 를 스스로 찾음 (ROOT= 로 덮어씀).
++
+ | 항목 | 값 |
+ |---|---|
+ | base image | `junwha/ddiff-base:cu12.4.1-py3.10-torch-251214` (오프라인 서버에 **같은 image ID** 로 있어야 ddiff load 가 됨) |
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -28,7 +28,7 @@
+ 
+ ## 환경
+ 
+-- 오프라인: image `vd-jepa:h100` (`env/load.sh`: ddiff tar → image; python `/ddiff-base/py3.10-torch2.9.0/.venv/bin/python`, torch 2.9.0+cu126). 온라인 4090: conda env `vd` (py3.10, torch 2.5.1), `PYTHONNOUSERSITE=1`.
++- 오프라인: image `vd-jepa:h100` (`../env/load.sh` = vd_jepa/env, 2026-11-27 ROOT 옆으로 옮김 (code 는 `env_dir`: ENV_ROOT > ROOT/env > ROOT/../env): ddiff tar → image; python `/ddiff-base/py3.10-torch2.9.0/.venv/bin/python`, torch 2.9.0+cu126). 온라인 4090: conda env `vd` (py3.10, torch 2.5.1), `PYTHONNOUSERSITE=1`.
+ - python 고르기: `B_PYTHON` > image python > conda env vd (`shells/others/_common.sh`).
+ - 시험: `bash shells/others/check/pytest.sh` (CPU), 전체 점검 `bash shells/others/check/smoke.sh`.
+ 
+--- a/README.md
++++ b/README.md
+@@ -22,7 +22,7 @@
+ | `utils_local/check/` | agent 점검: `tests/`, `env_check`, `ckpt_manifest`, `check_layout`, `gpu_guard`, `monitor`, migrate script, Codex review prompt |
+ | `baselines/` | 공식 code 사본 (VideoREPA·PhysVid·PhyGenBench·WMReward, 출처 `SOURCE_*.md`, 고치지 않음; 2026-11-27 `utils_local/third_party/` 에서 옮김). code 는 자리를 `BASELINES_ROOT` > `baselines/` > `../baselines/` > `utils_local/third_party/` 순으로 찾음 (python `utils_local/common/baselines.py`, shell `baseline_dir` in `shells/others/_paths.sh`) |
+ | `shells/` | 실행 입구·몸통·점검 (`shells/README.md`) |
+-| `env/` | `Dockerfile`, `requirements*.txt`, `IMAGE.json`, `build.sh`, `load.sh`, `ddiff/`, `h100_full/` |
++| `../env/` (vd_jepa/env, 2026-11-27 ROOT 옆으로 옮김) | `Dockerfile`, `requirements*.txt`, `IMAGE.json`, `build.sh`, `load.sh`, `ddiff/`, `h100_full/` (code 는 `env_dir`: ENV_ROOT > ROOT/env > ROOT/../env) |
+ | `workdir/` | 결과만 (아래) |
+ | `research_log/` | `physical_aware/` (TODO·계획·LOOP_RESULTS·review/), `jepa_openvid/`, `ckpt_structure_*.md` |
+ 
+@@ -34,7 +34,7 @@
+ ## 순서 (오프라인 H100)
+ 
+ ```bash
+-bash env/load.sh                                   # ddiff tar → image vd-jepa:h100
++bash ../env/load.sh                                # ddiff tar → image vd-jepa:h100 (env = vd_jepa/env)
+ docker run --rm -it --gpus all --shm-size 64g -v $PWD:/workspace/root -w /workspace/root vd-jepa:h100 bash
+ bash shells/others/check/ckpt_check.sh                    # ckpt/ 가 목록대로인지
+ bash shells/others/check/preflight_official.sh     # 정석 설정 입력이 다 있는지 (읽기만)
+@@ -42,4 +42,4 @@
+ bash shells/offline/exp_main/_all/official_all_models.sh
+ ```
+ 
+-자세한 것: `shells/README.md`, `research_log/physical_aware/OFFLINE_RUNBOOK_261118.md`, `env/README.md`.
++자세한 것: `shells/README.md`, `research_log/physical_aware/OFFLINE_RUNBOOK_261118.md`, `../env/README.md`.
+--- a/shells/README.md
++++ b/shells/README.md
+@@ -97,7 +97,7 @@
+ | `pytest.sh` | `utils_local/check/tests` (CPU, 작은 무작위 model) |
+ | `check_layout.sh` | ckpt·workdir·shells 경로 규칙 점검 (새 code·shell 은 GPU 실행 전에 통과) |
+ | `check_bench_protocol.sh` | 평가 protocol (prompt·seed·집계) 점검 |
+-| `env_check.sh` | `env/requirements_code.txt` 대 지금 python |
++| `env_check.sh` | `env_dir`/requirements_code.txt (vd_jepa/env) 대 지금 python |
+ | `ckpt_check.sh` | `ckpt/` 대 `utils_local/check/ckpt_manifest.json` |
+ | `image_smoke.sh` | image 안에서 pytest |
+ | `preflight_official.sh` | 정석 설정 (`run_all_official.sh`) 입력이 다 있는지 (읽기만) |
+# moved: ori_vd_jepa_0/env -> vd_jepa/env (rename, same filesystem)

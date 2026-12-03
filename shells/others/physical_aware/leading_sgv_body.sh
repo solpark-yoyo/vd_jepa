@@ -7,7 +7,12 @@
 #   폴더 (분석 실험, wd_analysis): workdir/_analysis/physical_aware/<결과 key>/{results/ (영상 없음), eval/<ds>/, record/<ds>/, record/stage_times.csv, record/log/}
 #   이어 하기: measure·VideoPhy 는 끝난 영상을 건너뜀, 표는 매번 다시 (CPU). 목록이 이미 있으면 같은 설정일 때만 이어 함 (다르면 멈춤).
 TODO_LAYOUT=erc
+unset TODO_RUN_DIR   # 결과 자리는 wd_analysis <결과 key> 만 (Codex truncated r2)
+export WD_TOPIC=physical_aware   # 결과 자리 topic 고정 (env 로 workdir 밖을 가리키지 않게; Codex sv r8)
 LS_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
+# 같은 결과 폴더를 두 실행이 함께 쓰지 않게 (GPU lock 은 GPU 마다라 다른 GPU 에서 같은 실험을 띄우면 못 막음; Codex n100 r1·r2): _todo.sh 가
+#   log·상태 파일을 쓰기 전에 record/.run.lock 을 fd 8 로 잡음 (단계 process 도 물려받음; 못 잡으면 아무것도 안 쓰고 exit 2; 2026-11-27)
+TODO_RUN_LOCK=.run.lock
 source "${LS_SH_DIR}/_todo.sh" || exit 1
 source "${LS_SH_DIR}/_stage.sh"
 need_ori
@@ -21,8 +26,18 @@ echo "[${TODO_ID}] (${MODE}) datasets=${LS_DATASETS} n=${LS_N} seed=${LS_SEED} |
 PYE=(/usr/bin/env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True ${NICE:+nice -n "${NICE}"} "${PY}")
 PYC=(/usr/bin/env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 "${PY}")
 COND="datasets=${LS_DATASETS} n=${LS_N} seed=${LS_SEED} T=${LS_T} fps=${LS_FPS} window=center pc_window=vjs_clip vjepa=${JM#"${ROOT}"/} videophy=${VP1#"${ROOT}"/}"
+# OpenVid 후보 (2026-11-24): 기본 pilot_clips (이름 순 앞 n; 옛 condition.txt 그대로), LS_OV_POOL=jepa_sample 이면 길이 ≥ T/fps 초인 것 중 seed 무작위
+LS_OV_POOL="${LS_OV_POOL:-pilot}"; LS_OV_MINSEC="$(awk -v t="${LS_T}" -v f="${LS_FPS}" 'BEGIN{printf "%g", t/f}')"
+OV_PICK=(--openvid_pool "${LS_OV_POOL}"); [[ "${LS_OV_POOL}" == pilot ]] || { OV_PICK+=(--min_seconds "${LS_OV_MINSEC}"); COND+=" openvid_pool=${LS_OV_POOL} min_sec=${LS_OV_MINSEC}"; }
+# dataset 마다 영상 수 (2026-11-24): LS_N_OPENVID · LS_N_INTPHYS2 (기본 LS_N), IntPhys 2 장면마다 하나 LS_IP_ONE_PER_SCENE (기본 0). 기본값이면 옛 condition.txt 그대로.
+N_OPENVID="${LS_N_OPENVID:-${LS_N}}"; N_INTPHYS2="${LS_N_INTPHYS2:-${LS_N}}"; IP_ONE="${LS_IP_ONE_PER_SCENE:-0}"
+[[ "${N_OPENVID}" == "${LS_N}" && "${N_INTPHYS2}" == "${LS_N}" ]] || COND+=" n_openvid=${N_OPENVID} n_intphys2=${N_INTPHYS2}"
+[[ "${IP_ONE}" == 0 ]] || COND+=" intphys2_one_per_scene=${IP_ONE}"
+# IntPhys 2 짝 (2026-11-25, truncated VJS 비교 B): LS_IP_PAIRS=1 이면 장면 N_INTPHYS2 개 × Possible·Impossible 짝 (영상 2 배). 기본 0 (옛 condition.txt 그대로).
+IP_PAIRS="${LS_IP_PAIRS:-0}"; [[ "${IP_PAIRS}" == 0 ]] || COND+=" intphys2_pairs=${IP_PAIRS}"
 if [[ "${DRY_RUN}" != 1 ]]; then
-  if [[ -f "${RECORD_DIR}/condition.txt" ]]; then [[ "$(< "${RECORD_DIR}/condition.txt")" == "${COND}" ]] || die "record/condition.txt 의 설정이 지금과 다름 → 섞지 않고 멈춤" 2
+  if [[ -f "${RECORD_DIR}/condition.txt" ]]; then [[ "$(< "${RECORD_DIR}/condition.txt")" == "${COND}" ]] \
+      || { echo "[${TODO_ID}] 오류: record/condition.txt 의 설정이 지금과 다름 → 섞지 않고 멈춤 (옛 결과 JSON 은 그대로 둠; Codex n100 r2)" | tee -a "${LOG}" >&2; exit 2; }
   else printf '%s\n' "${COND}" > "${RECORD_DIR}/condition.txt.tmp" && mv "${RECORD_DIR}/condition.txt.tmp" "${RECORD_DIR}/condition.txt"; fi
 fi
 # 2. [Run]
@@ -34,9 +49,10 @@ for ds in ${LS_DATASETS}; do
     *) die "LS_DATASETS 는 openvid · intphys2: ${ds}" 2;;
   esac
   RD="${RECORD_DIR}/${ds}"; ED="${EVAL_DIR}/${ds}"; LIST="${RD}/list.csv"
+  case "${ds}" in openvid) N_DS="${N_OPENVID}"; PICK_X=("${OV_PICK[@]}");; intphys2) N_DS="${N_INTPHYS2}"; PICK_X=(--one_per_scene "${IP_ONE}" --pairs "${IP_PAIRS}");; esac
   [[ "${DRY_RUN}" == 1 ]] || mkdir -p "${RD}" "${ED}"
   if [[ ! -f "${LIST}" ]]; then
-    stage "pick_${ds}" 0 "${PYC[@]}" -m utils_local.physical_aware.sgv_order pick --dataset "${ds}" --data_root "${DR}" --n "${LS_N}" --seed "${LS_SEED}" --out "${LIST}" \
+    stage "pick_${ds}" 0 "${PYC[@]}" -m utils_local.physical_aware.sgv_order pick --dataset "${ds}" --data_root "${DR}" --n "${N_DS}" --seed "${LS_SEED}" --out "${LIST}" "${PICK_X[@]}" \
       || die "${ds} 목록 실패"
   fi
   stage "fp_${ds}" 0 "${PYC[@]}" -m utils_local.physical_aware.sgv_order fp --list "${LIST}" --data_root "${DR}" --out "${RD}/video_sha.json" \
@@ -52,7 +68,7 @@ for ds in ${LS_DATASETS}; do
   stage "svcheck_${ds}" 0 "${PYC[@]}" -m utils_local.physical_aware.sgv_order svcheck --list "${LIST}" --scores_dir "${RD}/vjs" \
       || die "${ds}: score 는 있는데 sv 가 없는 영상이 있음 (measure 가 건너뜀) → record/${ds}/vjs 를 다른 이름으로 옮기고 같은 명령 (지우지 말 것)" 3
   stage "clip_${ds}" 0 "${PYC[@]}" -m utils_local.physical_aware.sgv_order clip --list "${LIST}" --data_root "${DR}" --scores_dir "${RD}/vjs" --out_dir "${RD}/clips" \
-      || die "${ds} VJS 구간 자르기 실패 (같은 명령으로 이어서)"
+      --allow_short "${LS_CLIP_ALLOW_SHORT:-0}" || die "${ds} VJS 구간 자르기 실패 (구간 frame 이 모자란 영상이면 확인 뒤 LS_CLIP_ALLOW_SHORT=1 로 같은 명령)"
   stage "videophy_${ds}" 1 "${PYE[@]}" -m utils_local.physbench.videophy_eval --bench videophy --videos "${RD}/clips" --captions "${RD}/captions.csv" \
       --ckpt "${VP1}" --eval_dir "${ED}/videophy" --record_dir "${RD}/videophy" --batch_size "${LS_VP_BATCH}" \
       || die "${ds} VideoPhy PC 실패 (같은 명령으로 이어서)"

@@ -33,3 +33,28 @@ vjs_reward_lora_improves_phys_v1	B3	B3	VJS 가중 reward LoRA
 vjs_triplets_agree_pc	B28	B28	
 wmreward_bon_improves_phys	B13	B13	
 leading_sgv_orders_like_pc	leading_sgv_orders_like_pc	-	VJS leading singular value 분석
+full_vjs_and_wmreward_track_pc_fullcfg	full_vjs_and_wmreward_track_pc_fullcfg	B20·B21	기존 metric 상관 (본 config, online A6000)
+_gen_rank_stage_fullcfg	B20_fullcfg	B20	생성 VJS 순위 (본 config)
+_rank_corr_stage_fullcfg	B21_fullcfg	B21	VJS·WMReward 대 PC (본 config)
+leading_sgv_orders_like_pc_fullcfg	leading_sgv_orders_like_pc_fullcfg	-	VJS leading singular value 분석 (본 config)
+vjs_bon_matches_wmreward_bon_fullcfg	vjs_bon_matches_wmreward_bon_fullcfg	B24	WMReward BoN 대 VJS BoN (본 config)
+aprx_vjs_grad_matches_exact_grad	aprx_vjs_grad_matches_exact_grad	-	VJS gradient 근사 대 정확
+motion_lora_probe_loss_decreases	motion_lora_probe_loss_decreases	-	PGML·LPMC LoRA probe loss 감소 확인
+aprx_vjs_latent_grad_matches_exact	aprx_vjs_latent_grad_matches_exact	-	latent VJS gradient 근사 대 정확
+motion_lora_lowers_gen_motion_loss	motion_lora_lowers_gen_motion_loss	-	PGML·LPMC LoRA 생성 영상 motion loss·full VJS 상관
+leading_sgv_orders_like_pc_a6000_n100	leading_sgv_orders_like_pc_a6000_n100	-	VJS leading singular value 분석 (A6000 100 개)
+vjs_bon_matches_wmreward_bon_100prompt_fullcfg	vjs_bon_matches_wmreward_bon_100prompt_fullcfg	B24	WMReward BoN 대 VJS BoN main table prompt 100 (본 config)
+vjs_triplet_db_agrees_pc	vjs_triplet_db_agrees_pc	-	VJS triplet DB 100 (chosen 의 PC 일치율)
+vjs_triplet_dpo_improves_phys	vjs_triplet_dpo_improves_phys	-	VJS triplet Flow-DPO 대 base·무작위 짝 (VideoPhy SA·PC·VP2·u_mag)
+vjs_triplet_dpo	vjs_triplet_dpo	-	VJS triplet Flow-DPO arm
+vjs_triplet_dpo_random	vjs_triplet_dpo_random	-	무작위 chosen·rejected Flow-DPO arm (대조군)
+vjs_triplet_grpo	vjs_triplet_grpo	-	VJS reward Flow-GRPO (준비만)
+vjs_triplet_real_db_agrees_pc	vjs_triplet_real_db_agrees_pc	-	실영상 VJS triplet DB (SSv2, PC 일치율)
+vjs_triplet_real_dpo_improves_phys	vjs_triplet_real_dpo_improves_phys	-	실영상 VJS triplet Flow-DPO 대 base·무작위 짝
+topk_vjs_and_wmreward_track_pc_db100	topk_vjs_and_wmreward_track_pc_db100	-	Full VJS·Top-k·WMReward 대 PC Spearman (DB 3 × 100)
+truncated_vjs_beats_full_vjs	truncated_vjs_beats_full_vjs	-	truncated VJS 대 full VJS (leading sgv)
+leading_sgv_intphys2_pairs	leading_sgv_intphys2_pairs	-	leading sgv IntPhys 2 짝 측정
+leading_sgv_orders_like_pc_n100	leading_sgv_orders_like_pc_n100	-	VJS leading singular value 분석 (100 개, offline)
+vjepa_proxy_holdout_db100	vjepa_proxy_holdout_db100	-	V-JEPA proxy 보류 영상 DB (생성형 seed 1000 · OpenVid seed 1, dev 제외)
+pgml_components_match_paper_table5	pgml_components_match_paper_table5	-	PGML 논문 Table 5 트렌드 작게 재현 (Wan2.1 LoRA, PhyGenBench)
+vjs_bon_matches_wmreward_bon_official_cfg	vjs_bon_matches_wmreward_bon_official_cfg	B24	WMReward BoN 대 VJS BoN (공식 권장 config)

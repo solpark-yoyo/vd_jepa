@@ -1,0 +1,10 @@
+- [shells/others/check/gpu_yield.sh:29](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/gpu_yield.sh:29) — **MAJOR**: `LAST_FILE`이 없고 GPU가 계속 비어 있으면 매 반복에서 `last=now`가 되어 기본 대기 시간이 영원히 끝나지 않습니다. 수정: 최초 관측 시각을 한 번 저장하거나 함수 내에서 유지하세요.
+- [shells/others/physical_aware/lora_loss_arms_body.sh:187](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/lora_loss_arms_body.sh:187) — **MAJOR**: `B9_RW_READY=1`은 기존 목록·점수가 현재 clip, 그룹 및 모델과 일치하는지 확인하지 않아 잘못된 VJS 가중치로 학습할 수 있습니다. 수정: 재사용 전에 목록, 원본 지문과 측정 조건을 검증하세요.
+- [shells/others/physical_aware/lora_loss_arms_body.sh:197](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/lora_loss_arms_body.sh:197) — **MAJOR**: VJS 측정 재개는 영상 경로만으로 완료 여부를 판단하므로 같은 경로의 영상이 교체돼도 이전 점수를 재사용합니다. 수정: 영상 지문이 일치할 때만 점수를 재사용하세요.
+- [shells/others/physical_aware/lora_loss_arms_body.sh:287](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/lora_loss_arms_body.sh:287) — **MAJOR**: `B9_PROXY_ARM=base`이면 `base`도 전체 판정에 포함되어, VJS loss arm이 이겨야 한다는 헤더 규칙과 달리 `예`가 나올 수 있습니다. 수정: 전체 판정 대상을 VJS loss arm으로 제한하세요.
+- [shells/others/physical_aware/lora_loss_arms_body.sh:118](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/lora_loss_arms_body.sh:118) — **MAJOR**: 학습 결과와 `resume.pt`가 `workdir/` 밖인 `${ORI_DIR}/ckpt/lora_ckpt/`에 저장됩니다. 수정: 학습 출력 경로를 `workdir/` 아래로 옮기세요.
+- [shells/others/check/gpu_yield.sh:14](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/gpu_yield.sh:14) — **MAJOR**: `DRY_RUN=1` 검사 전에 디렉터리와 로그·상태 파일을 쓰므로 기존 실행의 대기 시각까지 바꿀 수 있습니다. 수정: 모든 쓰기를 `DRY_RUN` 검사 뒤로 옮기세요.
+- [shells/others/check/gpu_yield.sh:13](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/gpu_yield.sh:13) — **MAJOR**: 기본 상태·로그 파일이 `workdir/` 밖인 `$HOME/tmp`에 기록됩니다. 수정: 공유 상태와 로그의 기본 경로를 `workdir/` 아래로 지정하세요.
+- [shells/others/check/gpu_yield.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/gpu_yield.sh:12) — **MAJOR**: `OURS_RE`가 다른 서버의 `/home/geonsoo/...` 경로로 고정되어 현재 작업 폴더의 프로세스를 타인으로 오인하고 불필요한 대기를 추가합니다. 수정: 현재 프로젝트 경로를 기준으로 기본 패턴을 구성하세요.
+
+VERDICT: REVISE (0 CRITICAL, 8 MAJOR, 0 MINOR)

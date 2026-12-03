@@ -27,12 +27,13 @@ import shutil
 import signal
 import subprocess
 import sys
+from utils_local.common.baselines import baseline_dir, wrapper_compat
 import time
 
 from utils_local.physbench.videophy_eval import ckpt_id, file_sha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "PhyGenBench")
+OFFICIAL = baseline_dir("PhyGenBench")   # common/baselines.py
 STUBS = os.path.join(ROOT, "utils_local", "physbench", "phygen_stubs")
 HF_HUB = os.path.join(ROOT, "ckpt", "original_ckpt", "evaluator", "phyeval", "phygenbench", "hf_hub")
 ARM = "evalarm"
@@ -307,6 +308,12 @@ def eval_key(a):
             "python": {"phygen": os.path.realpath(a.phygen_python), "phygen_iv2": os.path.realpath(a.phygen_iv2_python)}}
 
 
+def same_eval(old, key):
+    """old 지문이 key 와 같거나, wrapper 만 다르고 그 둘이 검증된 (바로 전 판, 이번 판) 짝 (common/baselines.py WRAPPER_COMPAT; 차이 = 공식 repo 경로 줄) 이면 True."""
+    return old == key or (isinstance(old, dict) and wrapper_compat("phygenbench_eval.py", old.get("wrapper"), key.get("wrapper"))
+                          and {**old, "wrapper": key["wrapper"]} == key)
+
+
 def check_fingerprint(a, items, key):
     p = os.path.join(a.record_dir, "phygenbench_fingerprint.json")
     cur = {str(x["idx"]): {"name": x["name"], "sha256": x["sha256"]} for x in items}
@@ -314,8 +321,9 @@ def check_fingerprint(a, items, key):
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
             old = json.load(f)
-        if old["eval"] != key:
+        if not same_eval(old["eval"], key):
             raise SystemExit(f"[phygenbench_eval] {a.record_dir} 의 점수는 다른 평가기·code 의 것 → 새 --record_dir 를 쓰세요")
+        key = old["eval"]   # 같은 code: 기록된 지문을 그대로 (작업공간 이름도 같게 → 끊긴 batch 의 끝난 단계를 다시 씀)
         diff = [k for k, v in cur.items() if k in old["videos"] and old["videos"][k] != v]
         if diff:
             raise SystemExit(f"[phygenbench_eval] video 가 바뀐 prompt {len(diff)} 개 (예 {diff[:3]}) → 새 --record_dir 를 쓰세요")
@@ -323,6 +331,7 @@ def check_fingerprint(a, items, key):
     elif os.path.exists(os.path.join(a.record_dir, "phygenbench_open.jsonl")):
         raise SystemExit(f"[phygenbench_eval] {a.record_dir} 에 지문 없는 옛 점수가 있음 → 새 --record_dir 를 쓰세요")
     write_json(p, {"eval": key, "videos": vids})
+    return key
 
 
 def write_json(path, obj):
@@ -570,8 +579,7 @@ def main(argv=None, runner=run_stage):
     if bad:
         raise SystemExit("[phygenbench_eval] 시작 전 점검 실패:\n  " + "\n  ".join(bad))
     os.makedirs(a.record_dir, exist_ok=True)
-    key = eval_key(a); key_txt = json.dumps(key, sort_keys=True)
-    check_fingerprint(a, items, key)
+    key = check_fingerprint(a, items, eval_key(a)); key_txt = json.dumps(key, sort_keys=True)
     status = os.path.join(a.record_dir, "phygenbench_status.json")
     def on_term(sig, frame):
         raise KeyboardInterrupt

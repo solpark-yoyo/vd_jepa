@@ -1,0 +1,4 @@
+- **MAJOR** [utils_local/physical_aware/truncated_vjs.py:430](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:430) — 동점을 포함한 짝 정확도 차이를 부호만으로 검정해 실제 평균 정확도가 낮은 Top-k를 유의하게 높다고 판정할 수 있습니다. 예를 들어 차이가 `+0.5`인 짝 24개와 `-1`인 짝 13개면 평균 차이는 음수지만 단측 p는 약 0.049입니다. **수정:** 차이의 크기를 보존하는 짝지은 permutation 검정을 사용하고 McNemar 표기를 바꾸세요.
+- **MINOR** [shells/others/physical_aware/leading_sgv_body.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/leading_sgv_body.sh:12) — 결과 폴더 잠금 전에 `_todo.sh`가 로그를 기록하므로 동시 실행이 거부되어도 기존 실행의 로그에 내용이 섞입니다. **수정:** 로그 초기화와 기록 전에 결과 폴더 잠금을 획득하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

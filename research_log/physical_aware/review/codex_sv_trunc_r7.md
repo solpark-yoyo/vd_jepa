@@ -1,0 +1,5 @@
+- [truncated_vjs.py:733](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:733) — **MAJOR**: `sig_holm_pair`가 짝별 차이의 합이 아닌 이긴 짝의 개수를 비교하므로 동점이 있으면 유의한 개선을 놓칠 수 있음. 수정: `pair_acc` 차이 또는 `Σd`의 부호로 판정한다.
+- [truncated_vjs.py:567](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:567) — **MAJOR**: 문서에서는 단측과 양측 검정 모두 Holm 보정을 약속하지만 양측 `p_pair_perm_2s`, `p_delong_2s`에는 보정이 적용되지 않음. 수정: 양측 p값도 각각 전체 k에 대해 Holm 보정하고 출력한다.
+- [leading_sgv_body.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/leading_sgv_body.sh:12) — **MINOR**: 공통 초기화가 일반 실행 시 `~/.cache`, `~/tmp` 또는 `/tmp/vd_jepa_home_<uid>`를 생성할 수 있음. 수정: 캐시와 임시 디렉터리의 기본값 및 대체 경로를 `workdir/` 아래로 지정한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

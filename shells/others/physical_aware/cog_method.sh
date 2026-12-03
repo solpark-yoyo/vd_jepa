@@ -16,7 +16,7 @@ else H="${H:-480}"; W="${W:-720}"; T="${T:-49}"; NCLIP="${CLIPS:-all}"; STEPS="$
 GEN_STEPS="${NFE:-50}"; ES="${EVAL_SET:-${ES_D}}"; SEED="${SEED:-0}"; LR="${LR:-1e-4}"; RANK="${RANK:-128}"; ALPHA="${ALPHA:-64}"; BETA2=0.999; EVAL_SEED="${EVAL_SEED:-42}"
 WARMUP="${WARMUP:-$([[ "${MODE}" == offline ]] && echo 100 || echo $(( STEPS / 10 > 0 ? STEPS / 10 : 1 )))}"; LAM="${LAM:-0.1}"; NEG="${NEG:-0.1}"; BCL="${BATCH:-4}"; NNEG="${NNEG:-1}"; KP="${K:-1}"; TAU="${TAU:-0.1}"; BETA="${BETA:-1.0}"; RSIGN="${SIGN:-1}"
 case "${ES}" in vp10) EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt";; vp10first1) EP="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt";;
-  vp344) EP="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt";; *) echo "[cog] EVAL_SET 은 vp10 · vp10first1 · vp344: ${ES}" >&2; exit 2;; esac
+  vp344) EP="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt";; *) echo "[cog] EVAL_SET 은 vp10 · vp10first1 · vp344: ${ES}" >&2; exit 2;; esac
 EP="${PROMPTS:-${EP}}"; [[ -f "${EP}" ]] || { echo "[cog] prompt 파일 없음: ${EP}" >&2; exit 3; }
 LIMIT=0; [[ "${NCLIP}" == all ]] || LIMIT="${NCLIP}"
 SETTING="$(wd_setting "${ES}" "${EVAL_SEED}" 1 "${H}x${W}x${T}")" || exit 2

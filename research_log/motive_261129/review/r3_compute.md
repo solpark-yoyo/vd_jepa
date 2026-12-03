@@ -1,0 +1,9 @@
+- [motive_body.sh:200](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:200) — **MAJOR** — `latents valid`의 필수 인자 `--ckpt`, `--video_root`가 없어 기본 파이프라인이 `valid` 단계에서 중단되며, 크기 인자도 빠져 있습니다. 수정: 두 호출에 해당 인자와 `--T`, `--fps`, `--H`, `--W`를 전달하세요.
+- [flow.py:69](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/flow.py:69) — **MAJOR** — 기본 `pair`는 인접 프레임 쌍을 따로 추론하므로 전체 clip의 AllTracker 출력 변위를 쓰는 [논문 Eq. 12](https://arxiv.org/html/2601.08828)의 mask와 달라집니다. 수정: 논문 재현에는 `track0`을 기본으로 쓰고 `pair`는 별도 변형으로 표시하세요.
+- [grads.py:61](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/grads.py:61) — **MAJOR** — 기본 `t=751`은 [논문 Appendix F.1](https://arxiv.org/html/2601.08828)의 denoising trajectory 중간점과 다르고, shell도 `751`을 전달하며 `mid`를 거부합니다. 수정: 기본값을 `mid`로 바꾸고 shell 검증에서도 허용하세요.
+- [common.py:80](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/common.py:80) — **MAJOR** — SHA 캐시가 경로·크기·mtime만 사용해 같은 크기로 수정하고 mtime을 보존한 입력은 이전 해시로 재사용되어 resume이 변경된 영상을 놓칠 수 있습니다. 수정: `ctime_ns` 등 변경 정보를 포함하고 신뢰할 수 없는 경우 재해시하세요.
+- [flow.py:143](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/flow.py:143) — **MINOR** — 상대 `tracker_ckpt`가 현재 폴더에도 있으면 ROOT의 파일보다 우선되어 실행 위치에 따라 다른 가중치를 읽습니다. 수정: 상대 경로를 항상 ROOT 기준으로 해석하세요.
+- [flow.py:96](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/flow.py:96) — **MINOR** — `T=1`이 검증을 통과하지만 기본 `pair`가 없는 frame 1을 참조해 실패합니다. 수정: `T >= 5`를 검증하세요.
+- [common.py:51](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/common.py:51) — **MINOR** — `MOTIVE_SHA_CACHE`에 임의 경로를 지정하면 SHA 캐시를 `workdir/` 밖에 쓸 수 있습니다. 수정: 실제 캐시 경로가 `workdir/` 아래인지 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 3 MINOR)

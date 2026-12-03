@@ -1,0 +1,6 @@
+- [diff_block.patch:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_block.patch:48) — **MAJOR** — 생성 재개 시 완료 항목을 뺀 뒤 나머지를 다시 묶어 원래 batch 구성이 깨지며, GPU 수에 따라 영상이 달라질 수 있음. **수정:** 원래 목록의 batch를 유지하고 일부만 완료된 batch는 전체 입력으로 재계산하며, batch 구성에 민감한 fake로 재개를 테스트한다.
+- [diff_block.patch:70](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_block.patch:70) — **MAJOR** — VideoPhy 재개 시 완료된 SA·PC 점수를 각각 제거한 뒤 남은 영상을 다시 묶어 padding과 점수가 달라질 수 있음. **수정:** SA·PC별로 원래 batch를 보존하고 미완료 점수가 있는 batch 전체를 다시 평가한다.
+- [gen.py:85](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/gen.py:85) — **MAJOR** — `gen_conf`가 출력에 영향을 주는 `batch_size`를 제외해 다른 batch 크기로 만든 영상과 latent를 같은 실험에 섞을 수 있음. **수정:** `batch_size`와 batch 구성 지문을 생성 조건에 포함하고 불일치 시 재사용을 거부한다.
+- [videophy_eval.py:160](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physbench/videophy_eval.py:160) — **MAJOR** — VideoPhy 점수 지문에 `batch_size`와 batch 구성이 없어 다른 크기나 목록 순서로 계산한 점수를 재사용·병합할 수 있음. **수정:** 두 조건을 지문에 기록하고 기존 점수와 shard를 가져올 때 검증한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 0 MINOR)

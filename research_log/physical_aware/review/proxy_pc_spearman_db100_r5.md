@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/proxy_pc_spearman.py:125](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:125) — **MAJOR** — `read_wm`이 경로를 basename으로 축약하므로 서로 다른 `cand_video`의 점수가 충돌하면 마지막 값으로 조용히 덮어씁니다. 전체 후보 경로로 결합하고 충돌을 거부하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:168](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:168) — **MAJOR** — 독립적으로 `table`을 실행할 때 WMReward 기록의 `video_fp`를 확인하지 않아, 같은 이름의 다른 clip에서 계산한 점수로 표를 만들 수 있습니다. 입력 clip과 기록된 지문을 대조하세요.
+- [utils_local/physical_aware/proxy_pc_spearman.py:133](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:133) — **MAJOR** — 작은 표본에도 Spearman의 점근적 p값을 그대로 유의성 판정에 사용합니다. 예를 들어 관측값 3개가 완전히 같은 순서면 양측 정확 순열검정 p값은 1/3인데 근사 p값은 0으로 표시됩니다. 작은 표본에는 정확 순열검정을 사용하고 근사값을 명시하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

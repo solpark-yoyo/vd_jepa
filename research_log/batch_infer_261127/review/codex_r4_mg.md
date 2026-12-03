@@ -1,0 +1,6 @@
+- [utils_local/common/multi_gpu.py:106](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/multi_gpu.py:106) — **MAJOR**: 부모가 `SIGKILL`되면 `PDEATHSIG`는 worker만 종료하므로 VideoPhy 추론 subprocess가 남아 재개 작업과 같은 shard에 쓸 수 있습니다. 수정: 부모 사망 시 worker의 process group 전체를 종료하는 감시자를 두세요.
+- [utils_local/common/shard.py:124](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:124) — **MAJOR**: 현재 `ids`에 없는 항목은 조각에서 출력으로 옮기지 않으면서 조각 전체를 삭제하므로, 이전에 더 큰 목록으로 계산한 결과가 유실될 수 있습니다. 수정: 목록 밖 기록을 보존하거나 미반영 기록이 있는 조각은 삭제하지 마세요.
+- [utils_local/common/shard.py:117](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:117) — **MAJOR**: 기존 출력에 같은 `id`의 유효한 행이 여러 개 있으면 모두 유지해 항목당 하나라는 병합 규칙을 깨고 후속 집계를 왜곡할 수 있습니다. 수정: 기존 출력도 `id`별 마지막 유효 행 하나로 정규화하세요.
+- [utils_local/common/shard.py:87](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:87) — **MAJOR**: `all_finite`가 최상위 `float`만 검사해 중첩 객체나 배열의 `NaN`·`Infinity`가 든 항목을 완료로 병합합니다. 수정: JSON 객체와 배열 안의 수치도 재귀적으로 검사하세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 0 MINOR)

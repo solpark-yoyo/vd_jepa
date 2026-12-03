@@ -1,0 +1,14 @@
+--- a/utils_local/physbench/videophy_eval.py
++++ b/utils_local/physbench/videophy_eval.py
+@@ -29,9 +29,10 @@
+ import os
+ import subprocess
+ import sys
++from utils_local.common.baselines import baseline_dir
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-TP = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "evaluation")
++TP = baseline_dir("VideoREPA", "evaluation")   # common/baselines.py
+ RUNNER = os.path.join(ROOT, "utils_local", "physbench", "vp_runner.py")   # transformers 4.57 상대 import 우회 (공식 code 는 그대로)
+ 
+ 

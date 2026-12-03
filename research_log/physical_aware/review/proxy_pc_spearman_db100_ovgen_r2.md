@@ -1,0 +1,5 @@
+- [wmreward_bon.py:282](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:282) — **MAJOR**: 병합 전에 중단된 실행을 다른 `PS_NUM_GPUS`로 재개하면 이전 shard의 완료 점수를 읽지 않아 영상을 다시 측정한다. 수정: 모든 이전 shard에서 조건과 영상 지문이 일치하는 점수를 완료 목록에 통합한다.
+- [_runtime_env.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:12) — **MINOR**: 공통 초기화가 `HOME`을 생성하거나 `/tmp`로 대체해 `workdir/` 밖에 디렉터리를 쓸 수 있고, 캐시도 `/tmp`로 대체될 수 있다. 수정: 초기화 전에 `HOME`과 fallback 경로를 `workdir/` 아래로 지정하고 초기화 후 검증한다.
+- [proxy_pc_spearman_body.sh:64](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:64) — **MINOR**: 새 실행의 `DRY_RUN=1`에서는 chunk 파일이 없어 실제 VideoPhy chunk 명령이 출력되지 않는다. 수정: 파일을 생성하지 않고 chunk 계획과 명령을 출력한다.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 2 MINOR)

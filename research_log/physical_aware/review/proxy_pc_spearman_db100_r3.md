@@ -1,0 +1,9 @@
+- [utils_local/physical_aware/proxy_pc_spearman.py:162](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:162) — **MAJOR**: `score`와 `sv`가 같은 측정에서 왔는지 확인하지 않아 오래된 `sv`나 다른 `eps`로 계산한 점수를 섞어 상관계수를 출력할 수 있다. 수정: `full_vjs(sv)`와 `score`를 허용 오차 내에서 비교하고 측정의 `eps`도 확인한다.
+- [utils_local/jepa_score/sv_trunc.py:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:48) — **MAJOR**: `/`를 `__`로 바꾸면 서로 다른 영상 ID가 같은 SV 파일을 가리킬 수 있다. 수정: 저장·읽기에 충돌 없는 인코딩을 사용하거나 변환된 파일명 중복을 거부한다.
+- [utils_local/physical_aware/proxy_pc_spearman.py:104](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:104) — **MAJOR**: VideoPhy 입력에서 basename이 같은 서로 다른 영상의 PC가 마지막 값으로 덮여 잘못 결합될 수 있다. 수정: 입력의 basename 중복을 거부하거나 전체 영상 ID로 결합한다.
+- [utils_local/jepa_score/sv_trunc.py:43](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:43) — **MINOR**: 유한한 큰 singular value를 제곱하면 overflow로 `topk_energy`가 NaN을 반환할 수 있다. 수정: 최댓값으로 정규화한 뒤 제곱해 비율을 계산한다.
+- [utils_local/jepa_score/sv_trunc.py:29](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:29) — **MINOR**: `truncated_vjs`와 `topk_energy`가 소수 `k`를 `int(k)`로 잘라 다른 개수의 값을 사용한다. 수정: `k`가 정수인지 먼저 검증한다.
+- [utils_local/physical_aware/proxy_pc_spearman.py:84](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:84) — **MINOR**: `genlist --n 0`은 빈 목록을 성공 출력하고 음수는 슬라이싱으로 잘못된 크기의 목록을 만든다. 수정: `--n`에 양의 정수만 허용한다.
+- [utils_local/physical_aware/proxy_pc_spearman.py:234](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:234) — **MINOR**: `merge --alpha`는 범위를 검증하지 않아 잘못된 유의수준으로 표를 표시할 수 있다. 수정: `table`과 같이 `0 < alpha < 1`을 강제한다.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 4 MINOR)

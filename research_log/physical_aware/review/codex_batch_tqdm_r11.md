@@ -1,0 +1,4 @@
+- **MAJOR** — [sgv_order.py:260](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:260), [truncated_vjs.py:292](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:292): `Pool` worker가 OOM이나 네이티브 크래시로 단독 종료되면 유실된 결과를 무기한 기다려 실험과 lock이 멈출 수 있음. 수정: worker 비정상 종료를 감지해 실패로 종료하는 실행기를 사용하고 같은 명령으로 재개하도록 함.
+- **MINOR** — [leading_sgv_body.sh:33](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:33): `GPU_LOCK` 경로를 검증하지 않아 lock 파일을 `workdir/` 밖에 생성할 수 있으며, online 기본값도 `${HOME}/tmp/gpu4090.lock`임. 수정: GPU lock을 공유하는 실행들의 경로를 함께 `workdir/` 아래로 옮기고 경로를 검증함.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

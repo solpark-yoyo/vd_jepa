@@ -1,0 +1,11 @@
+--- a/shells/others/physical_aware/vjs_bon_body.sh
++++ b/shells/others/physical_aware/vjs_bon_body.sh
+@@ -25,7 +25,7 @@
+ VP1="${B24_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
+ B24_VP2="${B24_VP2:-0}"; [[ "${B24_VP2}" =~ ^[01]$ ]] || die "B24_VP2 는 0 또는 1" 2   # 1 = arm 마다 VideoPhy-2 (AutoRater) 도 재서 표에 넣음 (2026-11-24 main table)
+ VP2="${B24_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
+-WM="${ROOT}/utils_local/third_party/WMReward"; WMV="${B24_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
++WM="$(baseline_dir WMReward)"; WMV="${B24_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
+ CKPT="$(basename "${WAN}")"
+ for k in PROMPT_SRC BUNDLE N_PROMPTS N_SLOTS SEED0 N_CAND SEED_STRIDE GEN_H GEN_W GEN_T NFE JT JSTRIDE; do v="B24_${k}"; [[ -n "${!v}" ]] || die "${v} 가 비었음" 2; done
+ [[ "${B24_N_CAND}" =~ ^[1-9][0-9]*$ && "${B24_SEED_STRIDE}" =~ ^[1-9][0-9]*$ && "${B24_N_SLOTS}" =~ ^[1-9][0-9]*$ ]] || die "B24_N_CAND·B24_SEED_STRIDE·B24_N_SLOTS 는 양의 정수" 2

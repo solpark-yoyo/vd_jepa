@@ -1,0 +1,10 @@
+- [utils_local/motive/lists.py:143](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/lists.py:143) — **MAJOR**: 기본 query는 caption keyword만으로 고르므로 정적 장면이나 다른 의미의 단어가 섞일 수 있다. [논문 §F.2](https://arxiv.org/html/2601.08828)는 제어된 생성 영상의 동작과 물리 타당성을 수동 검수했다. 수정: 검수된 query 목록을 shell에서 `--query_fixed`로 전달하고 대체 데이터 사용을 결과에 명시한다.
+- [utils_local/motive/lists.py:243](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/lists.py:243) — **MAJOR**: 재실행 시 `lists.json`의 예상 내용만 비교하고 실제 CSV 내용은 검사하지 않아, 목록을 편집하거나 손상시켜도 완료로 처리한다. 수정: 산출물 해시를 저장·검증하고 불일치 시 중단하거나 재생성한다.
+- [utils_local/motive/select.py:274](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/select.py:274) — **MAJOR**: VoE 원자료의 `center_sec`를 검사하지 않아 정의된 가운데 4초와 다른 구간의 점수도 정상 선택에 사용한다. 수정: `center_sec == 4.0`을 포함해 원자료 추출 조건을 검증한다.
+- [utils_local/motive/db_compare.py:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_compare.py:73) — **MAJOR**: pool 경로만 basename으로 바꿔 원본 CSV와 대조하므로 하위 폴더 영상의 점수가 누락되거나 다른 영상에 연결된다. 중복 video도 `lists.py`와 다른 행을 고를 수 있다. 수정: 전체 상대경로와 목록 생성에 사용한 원본 행을 보존해 조회한다.
+- [shells/others/data_curation/motive_body.sh:268](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/data_curation/motive_body.sh:268) — **MAJOR**: 머리말의 선택 효과·motion mask·`full_ft` 판정은 출력하지 않고 VoE 대 MOTIVE 비교만 판정한다. 수정: 명시된 비교와 짝 CI를 계산해 각 기준의 판정을 출력한다.
+- [utils_local/motive/select.py:169](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/select.py:169) — **MINOR**: 완료 검사에서 `selected.csv` 존재만 확인하므로 `influence.npy`, `votes.csv` 등 필수 산출물이 없어도 재개가 복구하지 않는다. 수정: rule별 필수 산출물의 존재와 무결성을 확인한다.
+- [utils_local/motive/finetune.py:127](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/finetune.py:127) — **MINOR**: latent 해시 캐시가 id·크기·mtime만 비교해 같은 크기와 시각의 다른 파일을 같은 입력으로 취급할 수 있다. 수정: 재개 시 내용을 다시 해시하거나 캐시 유효성을 강화한다.
+- [utils_local/motive/db_compare.py:125](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_compare.py:125) — **MINOR**: 전체 비교를 매번 다시 계산하며 batch 진행률과 중간 재개가 없어 프로젝트 규칙을 충족하지 않는다. 수정: 배치별 진행률과 입력 지문이 포함된 중간 결과를 저장한다.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 3 MINOR)

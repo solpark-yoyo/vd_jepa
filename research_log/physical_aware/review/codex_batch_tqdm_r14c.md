@@ -1,0 +1,6 @@
+- `shells/others/physical_aware/truncated_vjs_body.sh:73` — **MAJOR** — 생성 DB에서 `TV_GEN_CLIPS_MANIFEST`와 `TV_GEN_VIDEOPHY_FP`를 생략하면 VJS와 PC가 서로 다른 영상이나 구간에서 계산됐어도 분석한다. **수정:** 두 지문을 필수로 받아 영상과 구간을 대조한다.
+- `workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:264` — **MAJOR** — `vjs_short=1`인 영상은 `--allow_short 0`으로 처음 생성할 수 있지만, 같은 명령으로 재개하면 기록된 `short=1` 때문에 실패한다. **수정:** 처음부터 일관되게 거부하거나 VJS 플래그와 실제 프레임 부족을 구분한다.
+- `workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:13` — **MINOR** — 실행 lock을 잡기 전에 `_todo.sh`가 로그를 쓰므로 동시 실행이 lock에서 실패해도 기존 실행의 로그에 시작 행이 섞인다. **수정:** `_todo.sh`를 불러오기 전에 실행 lock을 설정해 로그 기록보다 먼저 잠근다.
+- `workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:36` — **MINOR** — `LS_GPU_LOCK_SHARED_OK=1`이면 `workdir/` 밖의 `GPU_LOCK`을 허용하며, 4090 진입 셸의 기본값은 `~/tmp/gpu4090.lock`이다. **수정:** 공용 GPU lock을 사용하는 모든 작업을 함께 `workdir/` 안의 동일한 lock 경로로 이전한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

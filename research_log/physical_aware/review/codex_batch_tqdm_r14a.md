@@ -1,0 +1,5 @@
+- [sgv_order.py:264](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:264) — **MAJOR**: `vjs_short=1`이면 첫 인코딩이 정상 완료돼도 같은 명령의 재실행에서 `old["short"]` 때문에 실패합니다. 수정: 재개 시 실제 프레임 부족만 검사하고 `vjs_short`는 별도로 유지하세요.
+- [sgv_order.py:427](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:427) — **MAJOR**: VideoPhy CSV에 같은 영상의 상충하는 PC 값이 중복되면 마지막 값을 조용히 사용해 입력 행 순서에 따라 상관계수가 달라집니다. 수정: 동일 영상의 PC 값이 충돌하면 표 생성을 중단하세요.
+- [test_sgv_order.py:16](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/check/tests/physical_aware/test_sgv_order.py:16) — **MINOR**: 테스트가 `sys.modules`의 정규 모듈을 사본으로 덮어써 같은 pytest 프로세스의 다른 테스트가 사본을 읽을 수 있습니다. 수정: 사본을 고유한 모듈 이름으로 로드하거나 기존 항목을 복구하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

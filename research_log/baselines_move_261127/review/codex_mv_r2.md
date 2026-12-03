@@ -1,0 +1,3 @@
+- [shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh:143](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh:143) — **MAJOR**: 현재 `eval_code`는 `7eaab3e26ca1f0d7`, 호환 지문은 `d2a2a0389d006fe6`으로, 기록된 이동 전 값 `1642bda24d28dcf6`과 모두 달라 해당 지문으로 저장된 B19 실행의 재개가 거부됩니다. **수정:** 지문 차이를 경로 이동과 다른 코드 변경으로 분리해 검증하고, 동등성이 확인된 경우에만 호환 처리를 추가하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 0 MINOR)

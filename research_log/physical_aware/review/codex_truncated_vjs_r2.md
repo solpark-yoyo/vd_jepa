@@ -1,0 +1,8 @@
+- [truncated_vjs.py:488](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:488) — **MAJOR** — 짝이 하나라도 있으면 label이 없거나 예상 밖인 영상도 Impossible로 취급해 AUROC와 검정에 포함합니다. 수정: label을 검증하고 유효하지 않은 영상은 모든 AUROC 입력에서 제외하거나 분석을 중단하세요.
+- [truncated_vjs.py:508](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:508) — **MAJOR** — DeLong 분산이 0이면 실제 ΔAUROC가 정의돼 있어도 차이와 bootstrap CI까지 빈칸이 됩니다. 수정: ΔAUROC와 CI를 검정 성공 여부와 독립적으로 계산하세요.
+- [truncated_vjs_body.sh:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/truncated_vjs_body.sh:48) — **MAJOR** — WMReward를 파일 이름만으로 결합하므로 다른 구간이나 원본에서 측정한 점수가 상관 분석에 들어갈 수 있습니다. 수정: WMReward 입력 실험과 현재 clip의 출처 및 지문을 대조하세요.
+- [truncated_vjs_beats_full_vjs.sh:10](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/truncated_vjs_beats_full_vjs.sh:10) — **MAJOR** — 판정 설명의 ‘고른 k의 p_boot’는 선택에 사용한 DB의 미보정 p도 허용하는 것으로 읽히지만, 코드는 다른 DB에만 `sig_sel_boot`를 부여합니다. 수정: online과 offline 헤더 모두 선택에 쓰지 않은 DB의 p라고 명시하세요.
+- [truncated_vjs_body.sh:16](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/truncated_vjs_body.sh:16) — **MAJOR** — 공통 `_todo.sh`가 `TODO_RUN_DIR`을 검증 없이 결과 경로로 사용해 `workdir/` 밖에 결과와 로그를 쓸 수 있으며, `leading_sgv_body.sh`도 영향을 받습니다. 수정: 해당 경로의 실제 위치가 `workdir/` 아래인지 검증하세요.
+- [leading_sgv_body.sh:11](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/leading_sgv_body.sh:11) — **MINOR** — 공통 초기화가 일반 실행 시 `${HOME}/.cache`, `${HOME}/tmp` 또는 `/tmp` 아래에 디렉터리를 만들 수 있습니다. 수정: 캐시와 임시 디렉터리도 `workdir/` 아래로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

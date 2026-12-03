@@ -1,0 +1,12 @@
+--- a/utils_local/common/multi_gpu.py
++++ b/utils_local/common/multi_gpu.py
+@@ -157,7 +157,8 @@
+         for i, d in enumerate(devs):
+             if stop["sig"]:
+                 break
+-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=d, SHARD_ID=str(i), NUM_SHARDS=str(num_gpus), NUM_GPUS="1")
++            env = dict(os.environ, CUDA_VISIBLE_DEVICES=d, SHARD_ID=str(i), NUM_SHARDS=str(num_gpus), NUM_GPUS="1",
++                       MG_WORKER="1")   # MG_WORKER: 이 부모가 띄운 worker (실행 기록은 부모가 실제 GPU 수로 적음)
+             lp = os.path.join(log_dir, f"shard_{i}.log"); f = open(lp, "ab"); logs.append(f)
+             cmd = [python or sys.executable, "-m", module] + child_argv(list(argv), i, num_gpus)
+             procs.append(subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, preexec_fn=_preexec_for(os.getpid())))

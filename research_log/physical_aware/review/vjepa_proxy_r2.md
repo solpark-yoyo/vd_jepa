@@ -1,0 +1,9 @@
+- **MAJOR** — [extract.py:122](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:122): 전체 시퀀스를 뒤집은 뒤 window를 자르면 길이에 따라 정방향과 역방향이 서로 다른 프레임을 비교해 `aot_s1`·`aot_s2`에 구간 차이가 섞입니다. 수정: 각 정방향 window를 그대로 뒤집어 대응하는 역방향 window로 사용하세요.
+- **MAJOR** — [table.py:65](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/table.py:65): `VP_STAGES="table grid"` 재실행은 현재 clip의 SHA를 확인하지 않아 교체된 영상의 PC와 이전 원자료를 결합할 수 있습니다. 수정: 현재 clip SHA와 추출 조건을 검증하고 불일치 시 재추출을 요구하세요.
+- **MINOR** — [table.py:147](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/table.py:147): PC 또는 점수가 상수이면 `delta`가 `NaN`이 되고 JSON에도 비표준 `NaN`이 기록됩니다. 수정: 정의되지 않은 상관 차이를 `None`으로 처리하고 유한하지 않은 JSON 값을 거부하세요.
+- **MINOR** — [_runtime_env.sh:19](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:19): 일반 실행에서 `HOME/.cache`와 `HOME/tmp`를 만들며, 환경에 따라 `workdir/` 밖에 씁니다. 수정: 초기화 전에 cache와 임시 디렉터리를 `workdir/` 아래로 지정하세요.
+- **MINOR** — [vjepa_proxy_beats_wmreward.sh:58](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjepa_proxy_pc/vjepa_proxy_beats_wmreward.sh:58): Python 모듈 실행이 소스 트리에 `__pycache__/*.pyc`를 생성할 수 있습니다. 수정: `PYTHONDONTWRITEBYTECODE=1`을 설정하거나 `PYTHONPYCACHEPREFIX`를 `workdir/` 아래로 지정하세요.
+- **MINOR** — [vjepa_proxy_beats_wmreward.sh:38](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjepa_proxy_pc/vjepa_proxy_beats_wmreward.sh:38): 지원되는 `ROOT=.` 같은 상대경로 override에서는 절대경로인 `EXP`와 비교해 정상 결과 경로도 거부합니다. 수정: `ROOT`를 절대경로로 정규화한 뒤 비교하세요.
+- **MINOR** — [table.py:49](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/table.py:49): `VP_DBS=gen`에서 OpenVid 참조가 필요 없는 proxy만 선택해도 OpenVid 목록을 무조건 읽어 파일이 없으면 실패합니다. 수정: OpenVid 참조를 사용하는 proxy에서만 목록을 읽으세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 5 MINOR)

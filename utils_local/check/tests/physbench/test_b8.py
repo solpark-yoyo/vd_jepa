@@ -44,7 +44,10 @@ def test_videophy_resume_restricted_and_validated(tmp_path, monkeypatch):
     _write_scores(rec, vids, {"p0.mp4": 0.9, "p1.mp4": 0.2, "p2.mp4": 0.7, "old.mp4": 0.0}, {"p0.mp4": 0.6, "p1.mp4": "nan", "old.mp4": 0.0})
     with pytest.raises(SystemExit):
         VE.main(_args(vids, cap, ck, rec, ev))
-    assert calls[-1] == {"sa": [], "pc": ["p1.mp4", "p2.mp4"]}       # SA·PC 따로, nan 은 미완
+    assert calls[-1] == {"sa": [], "pc": ["p0.mp4", "p1.mp4", "p2.mp4"]}   # SA·PC 따로, nan 은 미완; 빠진 것이 있는 batch (기본 8) 는 통째로 다시 (batch 구성 유지)
+    with pytest.raises(SystemExit):
+        VE.main(_args(vids, cap, ck, rec, ev, "--batch_size", "1"))
+    assert calls[-1] == {"sa": [], "pc": ["p1.mp4", "p2.mp4"]}       # batch 1: 빠진 것만
     _write_scores(rec, vids, {}, {"p1.mp4": 0.4, "p2.mp4": 1.5})       # 1.5 는 범위 밖 → 미완
     with pytest.raises(SystemExit):
         VE.main(_args(vids, cap, ck, rec, ev))

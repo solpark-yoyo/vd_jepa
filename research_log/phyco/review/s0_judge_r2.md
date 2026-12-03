@@ -1,0 +1,12 @@
+- **MAJOR — [judge_data.py:206](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:206)**: 움직임이 있다는 조건만으로 `reverse`·`shuffle`·`freeze`를 물리 위반으로 라벨링하지만, 변환 후에도 타당한 영상이 있을 수 있어 학습과 평가 라벨이 오염됩니다. **수정:** 위반이 확인된 영상만 음성으로 사용하세요.
+- **MAJOR — [judge_data.py:228](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:228)**: 분위 경계와 같은 값을 모두 제외하면 이산 물성값의 한쪽 범주가 통째로 사라질 수 있습니다. 제공된 테스트에서는 `q1=0.1`이라 낮은 값이 모두 제외됩니다. **수정:** 동점에 일관된 라벨을 주면서 양쪽 범주가 유지되도록 경계를 정하세요.
+- **MAJOR — [judge_eval.py:44](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:44)**: 지문에 `pc`, `group`, `source`, `kind`가 없어 이 값들이 바뀌어도 이전 메타데이터로 상관계수와 bootstrap 지표를 계산합니다. **수정:** 현재 항목의 메타데이터를 점수와 결합하거나 지문에 포함하세요.
+- **MAJOR — [judge_train.py:156](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_train.py:156)**: 재개 조건이 `items.jsonl`만 해시하므로 중단 후 영상이 바뀌어도 이전 영상과 새 영상을 섞어 학습합니다. **수정:** 선택된 영상의 내용 지문을 재개 조건에 포함하세요.
+- **MAJOR — [qwen_judge.py:159](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:159)**: `file_fp`는 큰 파일의 앞뒤만 해시하므로 중간 내용만 바뀌면 오래된 프레임을 재사용하며, 평가 점수와 adapter 지문에도 같은 문제가 있습니다. **수정:** 전체 내용 해시나 검증된 불변 콘텐츠 지문을 사용하세요.
+- **MINOR — [judge_eval.py:152](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:152)**: `cond`에 배치 구성이 없어 `--batch_size`나 항목 순서 변경 후에도 배치 형태에 따라 달라질 수 있는 기존 bf16 점수를 재사용합니다. **수정:** 배치 크기와 순서별 배치 구성을 재개 조건에 포함하세요.
+- **MINOR — [judge_eval.py:211](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:211)**: 한 클래스만 있거나 상관계수가 정의되지 않으면 `NaN`을 비표준 JSON으로 기록하고 성공 처리합니다. **수정:** 정의되지 않은 지표를 `null`과 이유로 명시하세요.
+- **MINOR — [judge_train.py:218](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_train.py:218)**: 저장된 step이 이미 `--stop_after`에 도달해도 같은 명령을 다시 실행하면 한 step 더 학습합니다. **수정:** 반복문 진입 전에 중단 경계를 검사하세요.
+- **MINOR — [qwen_judge.py:149](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:149)**: FPS가 `NaN`, 무한대 또는 음수여도 시간 간격 계산에 사용됩니다. **수정:** FPS가 유한한 양수인지 검사하고 아니면 명시적으로 실패하세요.
+- **MINOR — [test_phyco_judge.py:116](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/phyco/test_phyco_judge.py:116)**: 생성된 `props`만 검사하므로 낮은 물성값의 항목이 전혀 없어도 테스트가 통과합니다. **수정:** 낮은 값과 높은 값 양쪽의 항목이 생성됐는지 확인하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 5 MINOR)

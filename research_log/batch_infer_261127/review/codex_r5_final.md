@@ -1,0 +1,4 @@
+- **MAJOR — [utils_local/jepa_score/measure.py:330](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:330)**: 기존 점수에 `sv` 또는 `emb`가 없어 재측정하면, worker가 새 배열을 쓴 뒤 병합 시점에 기존 점수가 완료된 것으로 판정되어 새 점수는 버려지고 이전 점수와 새 배열이 짝지어집니다. **수정:** 재측정 대상 여부를 실행 전에 기록하고 해당 항목은 새 점수와 배열을 함께 반영하세요.
+- **MAJOR — [utils_local/jepa_reward/gen.py:300](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/gen.py:300)**: 중단된 shard 로그의 불완전한 행 뒤에 재개 기록을 붙이면 정상 항목 기록까지 병합에서 누락될 수 있으며, 영상 저장 후 로그를 쓰기 전에 중단된 항목도 완료로 건너뜁니다. **수정:** append 전에 로그 끝을 복구하고 항목별 로그까지 완료 여부에 포함해 병합 전에 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 0 MINOR)

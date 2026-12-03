@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/b24_bon.py:176](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:176) **MAJOR** — WMReward 점수를 크기와 앞뒤 1 MiB만 해시한 영상 지문으로 확인하므로, 중간 내용만 바뀐 영상에 이전 `surprise`를 재사용할 수 있다. **수정:** 점수 계산 시 영상 전체 SHA-256을 저장하고 선택 시 대조한다.
+- [utils_local/physical_aware/b24_bon.py:85](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:85) **MAJOR** — 전체 점수·최댓값·최솟값·clipped 수가 같아도 다른 SV일 수 있어 오래된 SV로 잘못된 후보를 선택할 수 있다. 예를 들어 `[8,6,4,1]`과 `[8,8,3,1]`은 검사를 통과하지만 top-2 점수가 다르다. **수정:** 측정 시 SV 파일 해시를 점수 기록에 저장하고 읽을 때 검증한다.
+- [utils_local/jepa_score/sv_trunc.py:43](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:43) **MINOR** — 유한한 입력 `[1e200,1e200]`을 제곱하면 overflow하여 `topk_energy(..., 1)`이 `NaN`을 반환한다. **수정:** 최댓값으로 정규화한 뒤 제곱합의 비율을 계산한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

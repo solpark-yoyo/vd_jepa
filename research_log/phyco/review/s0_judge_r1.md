@@ -1,0 +1,17 @@
+- **MAJOR** — [judge_data.py:84](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:84): 실제 PhyCo `object_data`는 속성별 배열이고 탄성 계수 키는 `neo_hookean_mu`여서 현재 property 항목이 생성되지 않습니다. **수정:** 객체 인덱스별로 배열을 읽고 실제 키를 사용하세요.
+- **MAJOR** — [judge_data.py:120](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:120): `reverse`, `shuffle`, `freeze`를 무조건 물리 위반으로 라벨링하지만 정지 장면이나 자연스럽게 멈추는 장면 등은 변환 후에도 물리적으로 타당할 수 있습니다. **수정:** 위반이 확인된 예제만 음성 라벨로 사용하세요.
+- **MAJOR** — [judge_data.py:134](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:134): train과 eval의 물성값을 함께 정렬해 train 라벨을 정하므로 평가 데이터 분포가 학습에 유출됩니다. **수정:** train으로만 경계값을 정하고 eval에도 고정 적용하세요.
+- **MAJOR** — [judge_data.py:138](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:138): 분위 경계에 같은 물성값이 걸리면 정렬 위치에 따라 동일 값에 상반된 라벨이 붙습니다. **수정:** 값 기준 경계를 사용하고 동률은 같은 라벨을 주거나 제외하세요.
+- **MAJOR** — [judge_eval.py:158](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:158): 재개 시 끊긴 마지막 줄을 읽기에서만 무시하고 그 뒤에 이어 쓰므로 첫 새 결과가 깨진 줄에 합쳐져 누락됩니다. **수정:** 이어 쓰기 전에 마지막 완전한 줄 뒤의 바이트를 잘라내세요.
+- **MAJOR** — [judge_eval.py:136](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:136): `cond`에 입력 내용이 없어 같은 ID의 영상·질문·라벨 등이 바뀌어도 이전 점수와 메타데이터를 재사용합니다. **수정:** 각 항목과 영상의 지문을 저장하고 재개 시 비교하세요.
+- **MAJOR** — [judge_train.py:154](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_train.py:154), [judge_eval.py:136](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:136): 체크포인트를 basename만으로 식별해 이름이 같은 다른 모델의 학습이나 점수를 재사용합니다. **수정:** 모델 가중치와 설정의 지문을 저장·비교하세요.
+- **MAJOR** — [judge_eval.py:31](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:31): `adapter_model.bin`만 있는 LoRA는 모두 `"missing"`으로 식별되어 서로 다른 어댑터의 점수를 재사용할 수 있습니다. **수정:** 지원하는 가중치 형식과 `adapter_config.json`을 지문에 포함하고 누락 시 오류를 내세요.
+- **MAJOR** — [qwen_judge.py:156](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:156): 여러 GPU가 같은 영상을 처음 캐시하면 동일 `.tmp`에 동시 쓰기와 `os.replace`를 수행해 충돌하거나 실패합니다. **수정:** 프로세스별 고유 임시 파일을 사용해 원자적으로 교체하세요.
+- **MAJOR** — [qwen_judge.py:122](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:122): 영상 전체에서 균등 추출한 프레임의 실제 간격과 무관하게 고정 `fps`를 전달해 모델의 시간 위치가 잘못됩니다. **수정:** 원본 FPS와 추출 인덱스로 영상별 시간 간격을 계산해 전달하세요.
+- **MAJOR** — [judge_data.py:102](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:102): PhyCo 폴더가 존재하지만 영상이 추출되지 않았을 때 빈 목록을 성공으로 반환하므로 `--require`도 이를 잡지 못합니다. **수정:** 필수 source의 유효 항목이 비어 있으면 오류를 내세요.
+- **MAJOR** — [judge_data.py:188](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:188): `conf`에 `data_root`와 `require`가 없어 다른 데이터 경로를 지정하거나 `--require`를 추가해도 기존 결과를 그대로 반환합니다. **수정:** 입력 경로를 설정에 포함하고 재사용 시 필수 source를 검증하세요.
+- **MINOR** — [qwen_judge.py:149](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:149): 캐시 키가 경로와 크기만 사용해 같은 크기로 교체된 영상의 이전 프레임을 재사용합니다. **수정:** 영상 내용의 지문을 키에 포함하세요.
+- **MINOR** — [judge_data.py:112](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:112): 영상 선택에 전체 경로를 해시하므로 동일 데이터를 다른 경로에 두면 선택된 샘플이 달라집니다. **수정:** 시나리오와 샘플 ID로 선택 순위를 정하세요.
+- **MINOR** — [judge_eval.py:188](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_eval.py:188): 빈 영상 폴더를 평가하면 평균이 `NaN`인 지표를 기록하고 성공 처리합니다. **수정:** 평가 항목이 없으면 오류를 내세요.
+
+VERDICT: REVISE (0 CRITICAL, 12 MAJOR, 3 MINOR)

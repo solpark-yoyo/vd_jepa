@@ -1,0 +1,8 @@
+- [shells/offline/common/multi_gpu.sh:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:73) — **MAJOR** — `NUM_GPUS=4`를 상속한 worker가 GPU 한 장만 보면서 다시 4-GPU 실행을 시도해 실패한다. 수정: worker 환경에 `NUM_GPUS=1`을 지정한다.
+- [shells/offline/common/multi_gpu.sh:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:73) — **MAJOR** — worker 시작과 PID 등록 사이에 부모가 `SIGKILL`되면 감시자가 해당 process group을 놓쳐 작업이 남을 수 있다. 수정: PID 등록이 끝날 때까지 worker 실행을 막는 handshake를 추가한다.
+- [shells/others/check/batch_n_matches_batch1.sh:22](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/batch_n_matches_batch1.sh:22) — **MAJOR** — `GPUS=0,0,0,0`도 GPU 4장으로 간주해 같은 GPU에서 검증하고 성공할 수 있다. 수정: GPU 식별자의 형식과 중복을 검증한다.
+- [shells/others/check/batch_n_matches_batch1.sh:26](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/check/batch_n_matches_batch1.sh:26) — **MAJOR** — `NP`가 실제 prompt 10개보다 커도 요청 수로 batch 가능 여부를 계산해, 지정 batch가 실행되지 않았는데 통과할 수 있다. 수정: 실제 prompt 수로 계산하거나 초과 요청을 거절한다.
+- [utils_local/check/batch_equiv.py:30](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/batch_equiv.py:30) — **MAJOR** — 목록 비교에서 `video`를 제외해 B의 항목에 잘못된 파일명이 연결되어도 통과할 수 있다. 수정: 각 prompt·seed에 연결된 `video` basename도 비교한다.
+- [utils_local/check/batch_equiv.py:49](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/batch_equiv.py:49) — **MAJOR** — JSONL과 CSV를 ID 사전으로 만들 때 중복 기록을 덮어써 항목이 반복되어도 동등하다고 판정할 수 있다. 수정: 양쪽 입력의 중복 ID를 오류로 처리한다.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 0 MINOR)

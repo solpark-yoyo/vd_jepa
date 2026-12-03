@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/sgv_order.py:230](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:230) — **MAJOR** — IntPhys2에서 같은 장면의 변형을 독립 관측치로 취급해 상관검정의 p값이 부정확하다. 기본 표본 100개는 80개 장면에서 나온다. 수정: 장면당 하나를 추출하거나 장면 군집을 반영한 추론을 사용한다.
+- [shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc_a6000_n100.sh:19](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc_a6000_n100.sh:19) — **MAJOR** — GPU별 lock만 있어 서로 다른 GPU에서 같은 실험을 동시에 실행하면 공통 caption·VideoPhy·표 파일의 갱신이 충돌할 수 있다. 수정: 결과 디렉터리별 lock을 전체 실행 동안 유지한다.
+- [shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc_a6000_n100.sh:18](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc_a6000_n100.sh:18) — **MINOR** — 공통 환경 초기화가 기본적으로 `workdir/` 밖의 `~/.cache`와 `~/tmp`를 만들고 사용할 수 있다. 수정: 초기화 전에 캐시와 임시 경로를 `workdir/` 아래로 지정한다.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

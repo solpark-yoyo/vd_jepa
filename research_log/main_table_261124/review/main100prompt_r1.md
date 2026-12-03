@@ -1,0 +1,5 @@
+- **MAJOR** — [utils_local/physical_aware/b24_bon.py:117](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:117): WMReward 점수의 영상 지문은 크기와 앞뒤 일부만 검사하므로, 중간만 바뀐 후보에 이전 `surprise`를 재사용해 잘못 선택할 수 있습니다. **수정:** WMReward 점수 기록, 재개 및 선택 검증에 영상 전체 SHA-256을 사용하세요.
+- **MINOR** — [utils_local/physical_aware/b24_bon.py:72](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:72): 후보가 바뀌었을 때 안내대로 VJS 폴더만 옮겨도 pool의 `cand_fp.json`이 남아 재실행이 계속 실패합니다. **수정:** 기존 점수와 지문을 함께 안전하게 초기화하는 복구 절차를 제공하세요.
+- **MINOR** — [shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:21](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:21): 여기서 불러오는 `_runtime_env.sh`가 기본적으로 `workdir/` 밖의 `${HOME}/.cache`와 `${HOME}/tmp`를 만들고 사용합니다. **수정:** 공통 환경을 불러오기 전에 캐시와 임시 디렉터리를 `workdir/` 아래로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 2 MINOR)

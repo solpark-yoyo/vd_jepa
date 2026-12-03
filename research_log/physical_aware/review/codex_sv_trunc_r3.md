@@ -1,0 +1,6 @@
+- [truncated_vjs.py:480](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:480) — **MAJOR**: 정의되지 않은 bootstrap 표본을 버린 뒤 계산한 `p_boot`와 `p_rho_boot`가 작은 표본에서 거짓 유의를 낼 수 있습니다. 예를 들어 영상 3개에서 `Top-k`가 PC와 같은 순위이고 `Full`이 역순이면 `p_boot`는 약 0.0001이지만 해당 순위의 단측 순열 확률은 1/6입니다. **수정:** 영가설에 맞는 재표본 검정을 사용하고 독립 cluster 수와 유효 표본 수를 검증하세요.
+- [leading_sgv_body.sh:35](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/leading_sgv_body.sh:35) — **MAJOR**: 기본 IntPhys 2 표본은 같은 장면의 변형을 여러 개 포함할 수 있지만 `scene`을 기록하지 않아 상관 p값이 영상을 독립 관측으로 취급합니다. **수정:** 기본값을 장면당 하나로 바꾸거나 모든 표본에 `SceneIndex`를 기록하고 군집 의존성을 반영하세요.
+- [truncated_vjs.py:610](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:610) — **MAJOR**: 짝을 이루는 두 행의 `scene`이 모두 비어 있으면 짝 검증에서 빠지고 각각 독립 cluster로 처리됩니다. **수정:** 짝 데이터의 모든 행에 `scene`을 요구하고 빠진 짝이 없는지 검증하세요.
+- [sgv_order.py:231](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:231) — **MAJOR**: `--allow_short 1`로 저장한 짧은 clip을 이후 `--allow_short 0`으로 재개해도 재사용하여 길이 검증을 우회합니다. **수정:** 재사용 전에 `n_frames`를 확인하고 엄격 모드에서 짧으면 실패시키세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 0 MINOR)

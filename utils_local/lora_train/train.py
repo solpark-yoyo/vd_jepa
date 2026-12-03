@@ -61,6 +61,7 @@ def parser():
     ap.add_argument("--out", required=True); ap.add_argument("--steps", type=int, default=2); ap.add_argument("--batch_size", type=int, default=1)
     ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--rank", type=int, default=16); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--shift", type=float, default=0.0)
+    ap.add_argument("--lr_sched", default="const", choices=["const", "cosine"], help="wan·wan21 만: const = LR 상수 (옛 판), cosine = PGML 논문 (App. A.8) cosine 감쇠 (conf 에 들어감)")
     ap.add_argument("--lambda_mode", default=None, choices=[None, "fixed", "gradnorm", "sched"],
                     help="없으면 loss 기본 (aprx_vjs gradnorm, repa fixed, motion (pgml_loss 등) sched = λ0·(1−σ))")
     ap.add_argument("--lambda0", type=float, default=None, help="없으면 loss 기본 (aprx_vjs 0.1, repa 0.5 = VideoREPA proj_coeff, vjs_draft 1)")
@@ -87,6 +88,10 @@ def parser():
     ap.add_argument("--log_dir", default="", help="train_log.csv·loss_curve 를 둘 폴더 (없으면 --out; B14 는 workdir/…/record 로 — 2026-11-17 Codex B14 r7)")
     ap.add_argument("--lazy_data", type=int, default=0, help="1 = clip·teacher feature 를 필요할 때 디스크에서 읽음 (conf 형식이 달라 0 인 결과와 섞이지 않음)")
     ap.add_argument("--lazy_cache", type=int, default=32, help="--lazy_data 1: RAM 에 둘 최근 clip 수 (결과에 영향 없음, conf 밖)")
+    # 고정 probe 평가 (lora_train/probe.py; 학습에 영향 없음, conf 밖)
+    ap.add_argument("--probe_n", type=int, default=0, help=">0 이면 학습 data 앞 n clip × --probe_sigmas 고정 (ε, σ) 에서 base·motion loss 를 no_grad 로 잼 → <log_dir>/probe_log.csv")
+    ap.add_argument("--probe_sigmas", default="0.3,0.5,0.7"); ap.add_argument("--probe_every", type=int, default=5)
+    ap.add_argument("--probe_batch", type=int, default=4); ap.add_argument("--probe_seed", type=int, default=777)
     ap.add_argument("--epochs", type=int, default=0, help="--lazy_data 1 전용: >0 이면 step 수 = epochs·ceil(N / batch_size), epoch 마다 모든 clip 을 정확히 한 번 (--steps 무시)")
     return ap
 
@@ -249,6 +254,8 @@ def main(argv=None):
     LD.check_args(a, "lora_train")
     loss = loss_class(a)(a)
     bk = BB.get(a.backbone)(a)
+    if a.lr_sched != "const" and a.backbone == "cogvideox":
+        raise SystemExit("[lora_train] --lr_sched 는 wan·wan21 만 (cogvideox 는 --cog_optim)")
     man = json.load(open(os.path.join(a.data, "manifest.json")))
     if a.epochs:                                              # bk 가 a 를 들고 있어 CogVideoX lr schedule 의 총 step 도 이 값
         a.steps = a.epochs * LD.steps_per_epoch(len(man["stems"]), a.batch_size)
@@ -270,6 +277,10 @@ def main(argv=None):
         if old != conf:
             raise SystemExit(f"[lora_train] {a.out} 에 다른 설정의 LoRA 가 있음: {conf_diff(old, conf)}")
         if os.path.exists(lora_path):
+            if a.probe_n > 0:                                 # probe 를 요청했는데 끝난 LoRA 에 맞는 probe 기록이 없으면 옛 결과를 내놓지 않음 (Codex r1)
+                from utils_local.lora_train.probe import complete as _probe_complete
+                if not _probe_complete(a, a.log_dir or a.out, conf, len(stems)):
+                    raise SystemExit(f"[lora_train] {lora_path} 는 끝났지만 지금 probe 설정 (--probe_*) 의 기록이 없음 → 다른 --out 으로 다시 학습")
             print(f"[lora_train] 이미 끝남: {lora_path}"); return 0
         print(f"[lora_train] {lora_path}.json 은 있는데 가중치가 없음 → resume.pt 에서 다시 저장 (없으면 처음부터)", flush=True)
     data = (LD.LazyClips(a.data, stems, a.lazy_cache, a.epochs) if a.lazy_data
@@ -325,6 +336,11 @@ def main(argv=None):
                 csv.writer(f_).writerows(rows_[:1] + keep)
             os.replace(log + ".tmp", log)
             print(f"[lora_train] train_log.csv: resume step {step0} 보다 뒤 줄 {len(rows_) - 1 - len(keep)} 개를 지우고 다시 함", flush=True)
+    from utils_local.lora_train.probe import Probe
+    probe = Probe(a, loss, bk, data, stems, a.log_dir or a.out, train_conf=conf, step0=step0)
+    probe.trim(step0)
+    if probe.due(step0, a.steps):                             # step 0 = 학습 전 (resume 이면 그 step 이 비었을 때만)
+        probe.run(step0, tr, dev)
     new = not os.path.exists(log)
     fl = open(log, "a", newline=""); lw = csv.writer(fl)
     if new:
@@ -397,6 +413,8 @@ def main(argv=None):
               + ("" if aval is None else f"  {loss.aux_name} {aval:.4f}  λ {lam:.3g}") + f"  total {total:.4f}  |g_base| {nb:.3g} |g_aux| {na:.3g}  "
               f"{time.time() - t0:.1f} s  peak {peak:.0f} MiB", flush=True)
         del v, base, gb, ga, per
+        if probe.due(step + 1, a.steps):                     # resume.pt 저장 뒤 (끊기면 다시 돌 때 그 step 을 재고 이어 감)
+            probe.run(step + 1, tr, dev)
         if a.stop_after and step + 1 == a.stop_after and step + 1 < a.steps:     # == : 같은 명령을 다시 돌리면 그 step 뒤부터 끝까지
             print(f"[lora_train] --stop_after {a.stop_after}: resume.pt 만 남기고 멈춤", flush=True); return 0
     if loss.extra_params():

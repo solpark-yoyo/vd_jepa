@@ -1,0 +1,357 @@
+--- /dev/null
++++ b/shells/offline/common/multi_gpu.sh
+@@ -0,0 +1,87 @@
++#!/bin/bash
++# =====================================================================================================
++#  여러 GPU 에 shard 하나씩 (2026-11-27; 폐쇄망 H100 80GB × 4). source 만 함 (실행 안 함; 함수만 정의, 부작용 없음).
++#  python 쪽 = utils_local/common/shard.py (--shard_id/--num_shards 기본값 = env SHARD_ID/NUM_SHARDS, 항목 k → shard k % n, merge·tqdm).
++#
++#  run_sharded <명령…>
++#    GPUS (쉼표, 기본 0,1,2,3) 의 i 번째 GPU 마다 명령 하나를 뒤에서 돌림: CUDA_VISIBLE_DEVICES=<그 GPU> SHARD_ID=<i> NUM_SHARDS=<n> export,
++#    인자 안의 {i}·{n}·{gpu} 는 shard 번호·shard 수·GPU 번호로 바꿈 (env 를 읽지 않는 명령용).
++#    log = ${SHARD_LOG_DIR:-${RECORD_DIR}/log}/shard_<i>.log — 둘 중 하나는 꼭 (결과 폴더의 record/ 아래; 없으면 rc 2). 이어 쓰기 (>>).
++#    모두 기다린 뒤 shard 마다 한 줄 (rc, 마지막 tqdm done/total) 을 출력. 반환: 모두 0 이면 0, 실패한 shard 가 있으면 그 이름을 적고 첫 실패의 rc
++#    (다른 shard 는 끝까지 돌림: 끝난 항목은 각 명령이 이어 하기로 남김). 신호 (INT·TERM) 를 받으면 더 띄우지 않고, 띄운 shard 전부
++#    (process group 째) TERM → 기다림 → 130. 부모 bash 가 KILL 로 죽어도: 감시 process 가 shard process group 전부에 TERM
++#    (+ setpriv --pdeathsig 가 있으면 shard 의 첫 process 도 바로 TERM). 호출한 쪽이 set -e 여도 끝까지 모아 보고.
++#    GPU_LOCK_FMT=<경로, {gpu} 포함> 이면 shard 마다 flock 을 잡고 돎 (같은 GPU 를 쓰는 다른 작업과 겹치지 않게). DRY_RUN=1 이면 명령만 출력.
++#  예:
++#    source shells/offline/common/multi_gpu.sh
++#    GPUS=0,1,2,3 RECORD_DIR=<…/record> run_sharded "${PY}" -m utils_local.jepa_score.measure … --out <vjs>      # measure 는 env 로 shard
++#    "${PY}" -m utils_local.common.shard merge_jsonl …   # 또는 각 도구의 merge (완결성 확인)
++# =====================================================================================================
++_ms_kill_all() {   # 띄운 shard 의 process group 전부에 TERM
++  local p
++  for p in "${_MS_PIDS[@]}"; do kill -TERM -- "-${p}" 2> /dev/null || kill -TERM "${p}" 2> /dev/null || true; done
++}
++_ms_on_signal() { _MS_SIG=1; echo "[multi_gpu] 신호 → shard ${#_MS_PIDS[@]} 개에 TERM (같은 명령으로 이어서)" >&2; _ms_kill_all; }
++_ms_progress() {   # _ms_progress <log>: 마지막 tqdm 의 done/total (없으면 -)
++  local x; x="$(tr '\r' '\n' < "$1" 2> /dev/null | grep -oE '[0-9]+/[0-9]+ \[' | tail -1 || true)"; x="${x% [}"; echo "${x:--}"
++}
++_ms_watch() {   # _ms_watch <부모 pid> <pgid…>: 부모가 (KILL 등으로) 없어지면 남은 shard process group 에 TERM
++  local parent="$1" p; shift
++  while kill -0 "${parent}" 2> /dev/null; do sleep 1; done
++  for p in "$@"; do kill -TERM -- "-${p}" 2> /dev/null || true; done
++}
++run_sharded() {
++  [[ $# -gt 0 ]] || { echo "[multi_gpu] 사용: run_sharded <명령…>" >&2; return 2; }
++  local gs="${GPUS:-0,1,2,3}" logd n i g x rc first=0 lk old_int old_term had_m=0 me="${BASHPID}" wpid=""
++  local -a gpus args cmd fail=() pd=() rcs=()
++  IFS=',' read -r -a gpus <<< "${gs}"; n=${#gpus[@]}
++  if (( n == 0 )); then echo "[multi_gpu] GPUS 가 비었음" >&2; return 2; fi
++  for g in "${gpus[@]}"; do [[ "${g}" =~ ^[0-9]+$ ]] || { echo "[multi_gpu] GPUS 는 쉼표로 GPU 번호: '${gs}'" >&2; return 2; }; done
++  if [[ "$(printf '%s\n' "${gpus[@]}" | sort -u | wc -l)" != "${n}" ]]; then echo "[multi_gpu] GPUS 에 같은 번호가 둘: '${gs}'" >&2; return 2; fi
++  logd="${SHARD_LOG_DIR:-${RECORD_DIR:+${RECORD_DIR}/log}}"
++  [[ -n "${logd}" ]] || { echo "[multi_gpu] SHARD_LOG_DIR 또는 RECORD_DIR (결과 폴더의 record/) 를 주세요 — log 자리" >&2; return 2; }
++  if [[ "${DRY_RUN:-0}" != 1 ]]; then mkdir -p "${logd}" || return 2; fi
++  if command -v setpriv > /dev/null && setpriv --help 2>&1 | grep -q -- --pdeathsig; then pd=(setpriv --pdeathsig TERM --); fi
++  _MS_PIDS=(); _MS_SIG=0
++  old_int="$(trap -p INT)"; old_term="$(trap -p TERM)"
++  trap _ms_on_signal INT TERM
++  [[ $- == *m* ]] && had_m=1
++  if [[ "${DRY_RUN:-0}" != 1 ]]; then set -m; fi   # job control: shard 마다 자기 process group (pgid = pid) → kill -- -pid 로 그 아래 전부
++  for (( i = 0; i < n; i++ )); do
++    if (( _MS_SIG )); then break; fi               # 띄우는 중에 신호: 나머지는 띄우지 않음
++    g="${gpus[i]}"; args=()
++    for x in "$@"; do x="${x//\{i\}/${i}}"; x="${x//\{n\}/${n}}"; args+=("${x//\{gpu\}/${g}}"); done
++    cmd=("${args[@]}")
++    if [[ -n "${GPU_LOCK_FMT:-}" ]]; then lk="${GPU_LOCK_FMT//\{gpu\}/${g}}"; cmd=(flock --no-fork "${lk}" "${cmd[@]}"); fi
++    if [[ "${DRY_RUN:-0}" == 1 ]]; then
++      printf '+ [shard %s/%s gpu %s] CUDA_VISIBLE_DEVICES=%s SHARD_ID=%s NUM_SHARDS=%s' "${i}" "${n}" "${g}" "${g}" "${i}" "${n}"; printf ' %q' "${cmd[@]}"; printf ' >> %q\n' "${logd}/shard_${i}.log"
++      continue
++    fi
++    if [[ -n "${GPU_LOCK_FMT:-}" ]]; then mkdir -p "$(dirname "${lk}")"; fi
++    CUDA_VISIBLE_DEVICES="${g}" SHARD_ID="${i}" NUM_SHARDS="${n}" "${pd[@]}" "${cmd[@]}" < /dev/null >> "${logd}/shard_${i}.log" 2>&1 &
++    _MS_PIDS[i]=$!
++    echo "[multi_gpu] shard ${i}/${n} gpu ${g} pid $! → ${logd}/shard_${i}.log"
++  done
++  if [[ "${DRY_RUN:-0}" == 1 ]]; then eval "${old_int:-trap - INT}"; eval "${old_term:-trap - TERM}"; return 0; fi
++  if (( ${#_MS_PIDS[@]} )); then _ms_watch "${me}" "${_MS_PIDS[@]}" < /dev/null > /dev/null 2>&1 & wpid=$!; fi
++  if (( _MS_SIG )); then _ms_kill_all; fi
++  for i in "${!_MS_PIDS[@]}"; do
++    rc=0; wait "${_MS_PIDS[i]}" || rc=$?
++    while kill -0 "${_MS_PIDS[i]}" 2> /dev/null; do rc=0; wait "${_MS_PIDS[i]}" || rc=$?; done   # 신호로 wait 가 먼저 풀린 경우 끝날 때까지
++    rcs[i]=${rc}
++  done
++  if [[ -n "${wpid}" ]]; then kill "${wpid}" 2> /dev/null || true; wait "${wpid}" 2> /dev/null || true; fi
++  eval "${old_int:-trap - INT}"; eval "${old_term:-trap - TERM}"; if (( ! had_m )); then set +m; fi
++  for (( i = 0; i < n; i++ )); do
++    if [[ -z "${rcs[i]+x}" ]]; then echo "[multi_gpu] shard ${i}/${n} gpu ${gpus[i]} 띄우지 않음 (신호)"; continue; fi
++    echo "[multi_gpu] shard ${i}/${n} gpu ${gpus[i]} rc=${rcs[i]} done/total=$(_ms_progress "${logd}/shard_${i}.log") log=${logd}/shard_${i}.log"
++    if (( rcs[i] != 0 )); then
++      fail+=("shard ${i} (gpu ${gpus[i]}, rc ${rcs[i]})")
++      if (( first == 0 )); then first=${rcs[i]}; fi
++    fi
++  done
++  _MS_PIDS=()
++  if (( _MS_SIG )); then echo "[multi_gpu] 신호로 멈춤 (같은 명령으로 이어서)" >&2; return 130; fi
++  if (( ${#fail[@]} )); then echo "[multi_gpu] 실패: ${fail[*]}" >&2; return "${first}"; fi
++  return 0
++}
+--- /dev/null
++++ b/utils_local/common/shard.py
+@@ -0,0 +1,144 @@
++"""여러 GPU 로 나눠 돌리기 (shard) 와 진행 표시 — python 쪽 한 곳 (2026-11-27). shell 쪽 = shells/offline/common/multi_gpu.sh 의 run_sharded.
++
++  shard 나누기: 항목 목록의 자리 k 를 shard k % n 이 맡음 (원래 순서 유지, 목록이 같으면 언제 다시 돌려도 같은 나눔).
++  --shard_id/--num_shards 기본값 = env SHARD_ID/NUM_SHARDS (run_sharded·b24_par 가 export), 없으면 0/1 (= 나누지 않음).
++  shard 가 같은 파일에 함께 쓰지 않게: part_path(out, i, n) = <out 이름>.s<i>of<n><확장자> (n = 1 이면 out 그대로).
++  merge_jsonl: out 과 shard 조각을 읽어 id 마다 마지막 성한 줄 하나로 (원래 목록 순서) tmp → rename. 목록의 id 가 하나라도 없으면 실패 (rc 3).
++  progress: common/progress.py 의 pbar (stderr; tty 가 아니면 10 초마다 한 줄 → record/log/shard_<i>.log 에서 읽힘),
++            total = 이 shard 의 항목 수, initial = 이어 하기로 건너뛴 수.
++
++CLI:
++  python -m utils_local.common.shard merge_jsonl --out <x.jsonl> --num_shards 4 --list <list.csv> [--col video] [--key id] [--need k1,k2]
++  python -m utils_local.common.shard check_files --list <list.csv> [--col video] --root <폴더>      # 목록의 파일이 모두 있는지 (생성 merge 확인)
++"""
++import argparse
++import csv
++import json
++import math
++import os
++import sys
++
++
++def env_int(name, default):
++    v = os.environ.get(name, "")
++    if v == "":
++        return default
++    try:
++        return int(v)
++    except ValueError:
++        raise SystemExit(f"[shard] env {name}={v!r} 는 정수여야 함")
++
++
++def add_shard_args(ap):
++    ap.add_argument("--shard_id", type=int, default=env_int("SHARD_ID", 0), help="이 process 의 shard (기본 env SHARD_ID 또는 0)")
++    ap.add_argument("--num_shards", type=int, default=env_int("NUM_SHARDS", 1), help="shard 수 (기본 env NUM_SHARDS 또는 1; 항목 k → shard k %% n)")
++    return ap
++
++
++def check_shard(shard_id, num_shards):
++    if num_shards < 1 or not 0 <= shard_id < num_shards:
++        raise SystemExit(f"[shard] shard_id {shard_id} / num_shards {num_shards}: 0 ≤ shard_id < num_shards 여야 함")
++
++
++def shard_items(items, shard_id, num_shards):
++    check_shard(shard_id, num_shards)
++    return [x for k, x in enumerate(items) if k % num_shards == shard_id]
++
++
++def part_path(out, shard_id, num_shards):
++    check_shard(shard_id, num_shards)
++    if num_shards == 1:
++        return out
++    root, ext = os.path.splitext(out)
++    return f"{root}.s{shard_id}of{num_shards}{ext}"
++
++
++def part_paths(out, num_shards):
++    return [part_path(out, i, num_shards) for i in range(num_shards)] if num_shards > 1 else []
++
++
++def read_jsonl(path):
++    """성한 줄만 (끊긴 마지막 줄·깨진 줄은 건너뜀)."""
++    rows = []
++    if not os.path.exists(path):
++        return rows
++    with open(path, "rb") as f:
++        for line in f:
++            if not line.endswith(b"\n"):
++                continue
++            try:
++                r = json.loads(line.decode("utf-8"))
++            except (ValueError, UnicodeDecodeError):
++                continue
++            if isinstance(r, dict):
++                rows.append(r)
++    return rows
++
++
++def finite_keys(row, need):
++    for k in need:
++        v = row.get(k)
++        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
++            return False
++    return True
++
++
++def merge_jsonl(out, num_shards, ids, key="id", need=(), ok=None):
++    """out + shard 조각 → out (id 마다 마지막 성한 줄, ids 순서). 반환 = 빠진 id 목록 (비었을 때만 out 을 씀).
++    ok(row) 가 주어지면 그 줄이 완료로 칠 만한지 (예: src 지문이 지금과 같음) 도 봄."""
++    best = {}
++    for p in [out] + part_paths(out, num_shards):
++        for r in read_jsonl(p):
++            if key in r and finite_keys(r, need) and (ok is None or ok(r)):
++                best[r[key]] = r
++    missing = [i for i in ids if i not in best]
++    if missing:
++        return missing
++    tmp = f"{out}.tmp.{os.getpid()}"
++    with open(tmp, "w", encoding="utf-8") as f:
++        for i in ids:
++            f.write(json.dumps(best[i], ensure_ascii=False) + "\n")
++        f.flush(); os.fsync(f.fileno())
++    os.replace(tmp, out)
++    return []
++
++
++def progress(total, initial=0, desc="", unit="item"):
++    """진행 막대 = utils_local/common/progress.py 의 pbar (tty 가 아니면 log 에 10 초마다 한 줄). total = shard 항목 수, initial = 건너뛴 수."""
++    from utils_local.common.progress import pbar
++    return pbar(total=total, initial=initial, desc=desc, unit=unit, mininterval=None if sys.stderr.isatty() else 10)
++
++
++def read_list(path, col):
++    """목록 csv 의 col 열 (header 필수, 빈 목록·빈 값은 오류: 0 개를 '다 끝남' 으로 보지 않게)."""
++    with open(path, newline="", encoding="utf-8") as f:
++        rd = csv.DictReader(f)
++        if not rd.fieldnames or col not in rd.fieldnames:
++            raise SystemExit(f"[shard] {path} 의 header 에 '{col}' 열이 없음 ({rd.fieldnames})")
++        vals = [r[col] for r in rd]
++    if not vals or any(not v for v in vals):
++        raise SystemExit(f"[shard] {path}: '{col}' 목록이 비었거나 빈 값이 있음")
++    return vals
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    sub = ap.add_subparsers(dest="cmd", required=True)
++    m = sub.add_parser("merge_jsonl"); m.add_argument("--out", required=True); m.add_argument("--num_shards", type=int, required=True)
++    m.add_argument("--list", required=True); m.add_argument("--col", default="video"); m.add_argument("--key", default="id"); m.add_argument("--need", default="")
++    c = sub.add_parser("check_files"); c.add_argument("--list", required=True); c.add_argument("--col", default="video"); c.add_argument("--root", required=True)
++    a = ap.parse_args(argv)
++    ids = list(dict.fromkeys(read_list(a.list, a.col)))
++    if a.cmd == "merge_jsonl":
++        miss = merge_jsonl(a.out, a.num_shards, ids, a.key, tuple(k for k in a.need.split(",") if k))
++        if miss:
++            print(f"[shard] {a.out}: 끝나지 않은 id {len(miss)}/{len(ids)} (예 {miss[:3]}) → 같은 명령 (shard) 으로 이어서 다시", file=sys.stderr); return 3
++        print(f"[shard] {a.out}: {len(ids)} 개 merge 끝 (shard {a.num_shards})"); return 0
++    miss = [i for i in ids if not os.path.isfile(os.path.join(a.root, i))]
++    if miss:
++        print(f"[shard] {a.root}: 없는 파일 {len(miss)}/{len(ids)} (예 {miss[:3]})", file=sys.stderr); return 3
++    print(f"[shard] {a.root}: {len(ids)} 개 모두 있음"); return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/utils_local/check/tests/common/test_multi_gpu.py
+@@ -0,0 +1,117 @@
++"""shells/offline/common/multi_gpu.sh run_sharded — CPU 가짜 일꾼 (GPU 번호는 env 로만 넘김, GPU 를 쓰지 않음)."""
++import json
++import os
++import signal
++import subprocess
++import sys
++import time
++
++from utils_local.common import shard as SH
++
++ROOT = SH.__file__.rsplit("/utils_local/", 1)[0]
++MG = os.path.join(ROOT, "shells", "offline", "common", "multi_gpu.sh")
++
++# 일꾼: 항목 0..N-1 중 자기 shard 를 차례로, 항목마다 한 줄 (이어 하기: 끝난 id 는 건너뜀), tqdm, 값 = 항목 번호의 함수
++WORKER = r'''
++import json, os, sys, time
++sys.path.insert(0, os.environ["VDJ_ROOT"])
++from utils_local.common import shard as SH
++out, n_items, delay = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
++i, n = SH.env_int("SHARD_ID", 0), SH.env_int("NUM_SHARDS", 1)
++part = SH.part_path(out, i, n)
++done = {r["id"] for r in SH.read_jsonl(part)}
++mine = SH.shard_items([f"v{k:02d}" for k in range(n_items)], i, n)
++todo = [x for x in mine if x not in done]
++print("gpu", os.environ.get("CUDA_VISIBLE_DEVICES"), "shard", i, n, flush=True)
++with open(part, "a") as f, SH.progress(len(mine), len(mine) - len(todo), f"w{i}") as bar:
++    for x in todo:
++        time.sleep(delay)
++        f.write(json.dumps({"id": x, "v": int(x[1:]) ** 2 + 0.5}) + "\n"); f.flush()
++        bar.update(1)
++if os.environ.get("FAIL_SHARD") == str(i):
++    sys.exit(5)
++if os.environ.get("GRANDCHILD"):
++    import subprocess
++    subprocess.Popen(["sleep", os.environ["GRANDCHILD"]]).wait()
++'''
++
++
++def _sh(tmp, script, **env):
++    e = {**os.environ, "VDJ_ROOT": ROOT, **env}
++    return subprocess.run(["bash", "-c", f'source "{MG}"; {script}'], cwd=tmp, env=e, capture_output=True, text=True, timeout=120)
++
++
++def _worker(tmp):
++    p = os.path.join(tmp, "worker.py"); open(p, "w").write(WORKER); return p
++
++
++def test_success_env_logs_summary(tmp_path):
++    w = _worker(str(tmp_path)); out = str(tmp_path / "o.jsonl")
++    r = _sh(str(tmp_path), f'GPUS=3,5 RECORD_DIR=rec run_sharded {sys.executable} {w} {out} 9 0; echo rc=$?')
++    assert "rc=0" in r.stdout, r.stdout + r.stderr
++    logs = [open(tmp_path / "rec" / "log" / f"shard_{i}.log").read() for i in range(2)]
++    assert "gpu 3 shard 0 2" in logs[0] and "gpu 5 shard 1 2" in logs[1]
++    assert "shard 0/2 gpu 3 rc=0 done/total=5/5" in r.stdout and "shard 1/2 gpu 5 rc=0 done/total=4/4" in r.stdout
++    assert SH.merge_jsonl(out, 2, [f"v{k:02d}" for k in range(9)], need=("v",)) == []
++
++
++def test_failure_named_and_others_finish(tmp_path):
++    w = _worker(str(tmp_path)); out = str(tmp_path / "o.jsonl")
++    r = _sh(str(tmp_path), f'GPUS=0,1,2 RECORD_DIR=rec run_sharded {sys.executable} {w} {out} 6 0; echo rc=$?', FAIL_SHARD="1")
++    assert "rc=5" in r.stdout and "shard 1 (gpu 1, rc 5)" in r.stderr
++    assert SH.merge_jsonl(out, 3, [f"v{k:02d}" for k in range(6)], need=("v",)) == []      # 다른 shard 는 끝까지
++
++
++def test_needs_log_dir_and_set_e_caller(tmp_path):
++    assert "rc=2" in _sh(str(tmp_path), 'GPUS=0 run_sharded true; echo rc=$?').stdout                       # log 자리 없음
++    w = _worker(str(tmp_path)); out = str(tmp_path / "o.jsonl")
++    r = _sh(str(tmp_path), f'set -e; GPUS=0,1 RECORD_DIR=rec run_sharded {sys.executable} {w} {out} 4 0 || echo rc=$?', FAIL_SHARD="0")
++    assert "rc=5" in r.stdout and "shard 0 (gpu 0, rc 5)" in r.stderr and "shard 1/2 gpu 1 rc=0" in r.stdout
++
++
++def test_bad_gpus_and_dry_run(tmp_path):
++    assert "rc=2" in _sh(str(tmp_path), 'GPUS=0,0 run_sharded true; echo rc=$?').stdout
++    assert "rc=2" in _sh(str(tmp_path), 'GPUS=a run_sharded true; echo rc=$?').stdout
++    r = _sh(str(tmp_path), 'DRY_RUN=1 GPUS=0,1 RECORD_DIR=rec run_sharded echo {i}/{n}@{gpu}; echo rc=$?')
++    assert "rc=0" in r.stdout and "0/2@0" in r.stdout and "1/2@1" in r.stdout and not (tmp_path / "rec").exists()
++
++
++def test_kill_parent_stops_all_and_resume_matches_uninterrupted(tmp_path):
++    w = _worker(str(tmp_path)); ids = [f"v{k:02d}" for k in range(16)]
++    ref = str(tmp_path / "ref.jsonl")
++    assert "rc=0" in _sh(str(tmp_path), f'GPUS=0,1,2,3 RECORD_DIR=r0 run_sharded {sys.executable} {w} {ref} 16 0; echo rc=$?').stdout
++    assert SH.merge_jsonl(ref, 4, ids, need=("v",)) == []
++    out = str(tmp_path / "o.jsonl")
++    e = {**os.environ, "VDJ_ROOT": ROOT, "GPUS": "0,1,2,3", "RECORD_DIR": "r1"}
++    p = subprocess.Popen(["bash", "-c", f'source "{MG}"; run_sharded {sys.executable} {w} {out} 16 0.4'], cwd=tmp_path, env=e,
++                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
++    time.sleep(1.5)
++    p.send_signal(signal.SIGTERM)
++    so, se = p.communicate(timeout=60)
++    assert p.returncode == 130, so + se
++    time.sleep(0.5)
++    left = subprocess.run(["pgrep", "-f", f"{w} {out}"], capture_output=True, text=True).stdout.split()
++    assert left == []                                                                     # shard 가 남지 않음
++    part = sum(len(SH.read_jsonl(SH.part_path(out, i, 4))) for i in range(4))
++    assert 0 < part < 16                                                                  # 중간에 끊김
++    assert SH.merge_jsonl(out, 4, ids, need=("v",))                                       # 아직 빠짐
++    r = _sh(str(tmp_path), f'GPUS=0,1,2,3 RECORD_DIR=r1 run_sharded {sys.executable} {w} {out} 16 0; echo rc=$?')
++    assert "rc=0" in r.stdout
++    assert SH.merge_jsonl(out, 4, ids, need=("v",)) == []
++    assert open(out).read() == open(ref).read()                                           # 끊고 이어 한 결과 = 한 번에 끝까지
++
++
++def test_parent_sigkill_kills_shards_and_grandchildren(tmp_path):
++    """부모 bash 가 KILL 로 죽어도 shard 와 그 자식 (손자 process) 까지 남지 않음 (감시 process 가 process group 째 TERM)."""
++    w = _worker(str(tmp_path)); out = str(tmp_path / "k.jsonl"); gc = "4567.25"
++    e = {**os.environ, "VDJ_ROOT": ROOT, "GPUS": "0,1", "RECORD_DIR": "rk", "GRANDCHILD": gc}
++    p = subprocess.Popen(["bash", "-c", f'source "{MG}"; run_sharded {sys.executable} {w} {out} 2 0'], cwd=tmp_path, env=e,
++                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    for _ in range(50):
++        if len(subprocess.run(["pgrep", "-f", f"^sleep {gc}$"], capture_output=True, text=True).stdout.split()) == 2:
++            break
++        time.sleep(0.1)
++    p.kill(); p.wait()
++    time.sleep(2.5)
++    assert subprocess.run(["pgrep", "-f", f"{w} {out}"], capture_output=True, text=True).stdout.split() == []
++    assert subprocess.run(["pgrep", "-f", f"^sleep {gc}$"], capture_output=True, text=True).stdout.split() == []

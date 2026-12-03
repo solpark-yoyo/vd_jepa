@@ -17,10 +17,11 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from utils_local.common.baselines import baseline_dir
 ASSETS = os.path.join(ROOT, "examples", "assets", "physical_aware")
 VP2_RAW = os.path.join(ASSETS, "videophy2", "source", "videophy2_test.csv")
-VP2_ORDER = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "evaluation", "VIDEOPHY2", "videophy2.csv")
-PGB_PROMPTS = os.path.join(ROOT, "utils_local", "third_party", "PhyGenBench", "PhyGenBench", "prompts.json")
+VP2_ORDER = baseline_dir("VideoREPA", "evaluation", "VIDEOPHY2", "videophy2.csv")   # common/baselines.py
+PGB_PROMPTS = baseline_dir("PhyGenBench", "PhyGenBench", "prompts.json")
 TRACK = {"Sports and Physical Activities": "Activity", "Object Interactions": "Interaction"}
 DOMAIN = {"Force": "Mechanics", "Light": "Optics", "Heat": "Thermal", "Physical Properties": "Material", "Chemical Properties": "Material"}
 

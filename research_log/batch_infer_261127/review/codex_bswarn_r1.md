@@ -1,0 +1,8 @@
+- **MAJOR** — [diff_bswarn.patch:34](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_bswarn.patch:34): `gen`을 `--num_shards > 1`로 직접 실행하면 실행 기록과 `batch_size` 변경 경고가 모두 생략됩니다. **수정:** 독립 shard도 동시성에 안전하게 기록하고 이전 실행과 비교하세요.
+- **MAJOR** — [gen.py:249](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_reward/gen.py:249): 서로 다른 `--out`이 `--videos_dir`을 공유하면 다른 실행이 생성한 영상을 재사용하면서 그 실행의 `batch_size`를 확인하지 않습니다. **수정:** 공유 영상의 생성 기록도 확인해 불일치를 경고하고 출처를 남기세요.
+- **MAJOR** — [diff_bswarn.patch:133](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_bswarn.patch:133): `measure`의 직접 shard 재개는 이전 `batch_size`가 달라도 경고 없이 측정하고 `args*.json`을 덮어씁니다. **수정:** shard도 기존 기록을 덮기 전에 비교하거나 공통 실행 기록을 사용하세요.
+- **MAJOR** — [diff_bswarn.patch:54](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_bswarn.patch:54): `measure`는 최대 `seq`의 점수를 선택하지만 `merge_scores.py`와 분석기는 파일명 순으로 선택하므로 재측정 전 점수로 병합하거나 분석할 수 있습니다. **수정:** 모든 점수 독자가 같은 최신 점수 선택 규칙을 사용하게 하세요.
+- **MAJOR** — [diff_bswarn.patch:223](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_bswarn.patch:223): VideoPhy의 직접 shard 재개는 `batch_size`를 비교하지 않으며, 수동 병합 시 shard 실행 기록도 부모로 옮기지 않아 다른 크기의 점수를 경고 없이 섞을 수 있습니다. **수정:** shard 재개와 병합 전에 관련 실행 기록을 비교하고 부모 기록에 보존하세요.
+- **MAJOR** — [diff_bswarn.patch:236](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/research_log/batch_infer_261127/diff_bswarn.patch:236): VideoPhy 평가 도중 중단되면 부분 점수는 남지만 실행 기록은 없어, 다른 `batch_size`로 재개해도 경고하지 않습니다. **수정:** 평가 전에 실행을 기록하고 종료 후 평가 건수를 갱신하세요.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 0 MINOR)

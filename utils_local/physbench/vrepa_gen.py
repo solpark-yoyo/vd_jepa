@@ -30,12 +30,13 @@ import json
 import os
 import signal
 import sys
+from utils_local.common.baselines import baseline_dir, wrapper_compat
 import time
 
 from utils_local.common import video_out as VO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "inference")
+OFFICIAL = baseline_dir("VideoREPA", "inference")   # BASELINES_ROOT > ROOT/baselines > ROOT/../baselines > utils_local/third_party (common/baselines.py)
 LORA_NAME = "pytorch_lora_weights.safetensors"          # generate.py:164
 
 
@@ -145,6 +146,22 @@ def ffmpeg_version(ff):
         return subprocess.run([ff, "-version"], capture_output=True, text=True).stdout.split("\n")[0]
     except OSError:
         return None
+
+
+def migrate_wrapper_sha(record_dir, conf):
+    """이 record 폴더와 같은 영상 폴더를 쓰는 다른 실행 (VO.peer_records) 의 gen_conf.json 이 wrapper_sha 만 다르고 그 값이
+    검증된 (바로 전 판, 이번 판) 짝 (common/baselines.py WRAPPER_COMPAT; 차이 = 공식 repo 경로 줄) 이면 이번 판 값으로 갈아씀."""
+    for d in [record_dir] + VO.peer_records(record_dir):
+        p = os.path.join(d, "gen_conf.json")
+        if not os.path.isfile(p):
+            continue
+        old = json.load(open(p))
+        diff = {k for k in set(old) | set(conf) if old.get(k) != conf.get(k)}
+        if diff == {"wrapper_sha"} and wrapper_compat("vrepa_gen.py", old.get("wrapper_sha"), conf["wrapper_sha"]):
+            print(f"[vrepa_gen] {p}: wrapper_sha {old['wrapper_sha']} = 경로 줄만 다른 바로 전 판 → {conf['wrapper_sha']}", flush=True)
+            tmp = p + ".tmp"
+            json.dump({**old, "wrapper_sha": conf["wrapper_sha"]}, open(tmp, "w"), indent=1)
+            os.replace(tmp, p)
 
 
 def check_conf(path, conf):
@@ -263,6 +280,7 @@ def cmd_gen(a):
     if len(set(names)) != len(names):
         raise SystemExit(f"[vrepa_gen] 목록에 같은 생성 prompt 가 둘 이상 있음 (영상 이름이 겹침): {a.prompts}")
     conf = gen_conf(a)
+    migrate_wrapper_sha(a.record_dir, conf)   # 경로 줄만 다른 바로 전 판의 기록 (자기·같은 영상 폴더의 다른 실행)
     VO.check_shared(a.record_dir, a.out_videos, [n[:-4] for n in names], conf, "vrepa_gen", flat=True)   # 다른 prompt 수의 실행과 같은 폴더: 조건이 같으면 이어 쓰고, 다르면 섞지 않고 멈춤
     check_conf(cf, conf)
     write_csv(os.path.join(a.record_dir, "captions.csv"), ["video", "caption"], [(name(it), it[1]) for it in items])

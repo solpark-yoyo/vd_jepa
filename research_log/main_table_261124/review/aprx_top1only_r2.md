@@ -1,0 +1,5 @@
+- [inference.py:62](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/third_party/VideoREPA/evaluation/VIDEOPHY2/inference.py:62) — **MAJOR** — VideoPhy-2가 응답 전체에서 숫자 단어를 부분 문자열로 찾아, 예를 들어 `stone`의 `one`을 점수 1로 오인할 수 있습니다. **수정:** 생성된 답변에서 독립된 1–5 점수만 파싱하고 실패는 명시적으로 기록하세요.
+- [_runtime_env.sh:19](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:19) — **MINOR** — 정상 실행 시 `$HOME/.cache`, `$HOME/tmp` 또는 `/tmp/vd_jepa_home_<uid>`를 생성해 `workdir/` 밖에 씁니다. **수정:** 캐시와 임시 디렉터리를 `workdir/` 아래로 지정하세요.
+- [vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:7](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:7) — **MINOR** — 주석의 `log σ_1`과 달리 실제 선택은 `log max(σ_1, 1e-6)`을 사용합니다. **수정:** 주석과 `top1_diff.md`의 수식을 구현과 일치시키세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 2 MINOR)

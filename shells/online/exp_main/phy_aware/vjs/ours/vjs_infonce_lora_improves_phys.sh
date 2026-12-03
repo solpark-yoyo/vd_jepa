@@ -77,7 +77,7 @@ PSET="${B18_PROMPT_SET:-vp10}"                                                  
 SETTING="$(wd_setting "${PSET}" "${EVAL_SEED}" 1 "${GH}x${GW}x${GT}")" || exit 2
 B2C_TD="$(wd_table "${CKPT}" videophy "${SETTING}" B2c)" || exit 2
 EP="${B18_EVAL_PROMPTS:-${B2C_TD}/record/prompts_vp10.txt}"; [[ -n "${B18_EVAL_PROMPTS:-}" || -f "${EP}" ]] || EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"   # B2c 표가 없으면 같은 10 개 prompt 원본
-REF_CSV="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/reference.csv"
+REF_CSV="$(baseline_dir VideoREPA)/evaluation/videophy/reference.csv"
 # 학습 latent (2026-11-19 owner: method 마다 따로, B9 것을 읽지 않음) = wd_latent_dir <ckpt> <prefix>_<H>x<W>_T=<T>_<arm method 이름 + 로 이음>
 #   → workdir/<mode>/<exp>/<ckpt>/_data/physical_aware/latents/<이름>; 여기서 aux_data 로 만듦 (끝난 clip 은 건너뜀). B18_DATA 로 바꿀 수 있음.
 #   B18_DATA = TRAIN_DATA_SHARED (_train_scale.sh scale_prepare 의 공용 캐시) 이면 읽기만: aux_data 를 돌리지 않음 (DATA_RO=1).

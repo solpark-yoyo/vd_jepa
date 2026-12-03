@@ -1,0 +1,787 @@
+--- a/utils_local/jepa_reward/gen.py
++++ b/utils_local/jepa_reward/gen.py
+@@ -19,7 +19,11 @@
+   pipeline·LoRA fuse (scale = lora_alpha/rank)·DPM trailing·VAE slicing/tiling = physbench/vrepa_gen.build_pipe 그대로 (lora_train/cogvideox.load_pipeline),
+   기본 480×720×49, 50 step, guidance 6 (use_dynamic_cfg), fps 8, negative prompt 없음, prompt = 주어진 줄 그대로 (긴 prompt 변환 없음).
+   --lora = <폴더>/pytorch_lora_weights.safetensors (train.py --backbone cogvideox 출력 또는 공개 VideoREPA_5B), rank·alpha 는 옆 .json 또는
+-  --rank·--lora_alpha. latent 는 [16, F, H/8, W/8] (VAE scaling 된 공간), emb [226, 4096]. VideoPhy 평가용 영상은 physbench/vrepa_gen 을 씀."""
++  --rank·--lora_alpha. latent 는 [16, F, H/8, W/8] (VAE scaling 된 공간), emb [226, 4096]. VideoPhy 평가용 영상은 physbench/vrepa_gen 을 씀.
++여러 GPU (2026-11-27): --shard_id/--num_shards (기본 env SHARD_ID/NUM_SHARDS; shells/offline/common/multi_gpu.sh run_sharded) 이면 (prompt × seed)
++  목록의 자리 k 를 shard k % n 이 생성 (같은 --out·--videos_dir 를 함께 씀; seed 는 항목마다 고정이라 shard·batch 와 무관). 함께 쓰는 파일
++  (gen_conf·list·prompt_log·emb) 은 process 마다 다른 tmp → rename, gen_log 는 shard 마다 gen_log.s<i>of<n>.csv. 끝난 뒤 확인:
++  python -m utils_local.common.shard check_files --list <out>/list.csv --root <out> (영상 전부 있는지). 진행 = tqdm (stderr)."""
+ import argparse
+ import csv
+ import hashlib
+@@ -27,10 +31,13 @@
+ import math
+ import os
+ import re
++import sys
+ import time
+ 
+ import torch
+ 
++from utils_local.common import multi_gpu as MG
++from utils_local.common import shard as SH
+ from utils_local.common import video_out as VO
+ from utils_local.jepa_reward import wan
+ 
+@@ -120,9 +127,33 @@
+     if bad:
+         raise SystemExit(f"[gen] {path}: prompt_id {bad[:3]} 가 예전에 다른 prompt 로 쓰였음 → 다른 --out 을 쓰거나 옛 결과를 옮긴 뒤 다시")
+     log.update(cur)
+-    with open(path + ".tmp", "w") as f:
++    tmp = f"{path}.tmp.{os.getpid()}"   # shard 가 함께 씀: tmp 이름이 겹치지 않게
++    with open(tmp, "w") as f:
+         json.dump(log, f, indent=1, sort_keys=True)
+-    os.replace(path + ".tmp", path)
++    os.replace(tmp, path)
++
++
++def merge_gen_logs(out):
++    """worker 의 gen_log.s<i>of<n>.csv → gen_log.csv 에 덧붙이고 조각을 지움 (N = 1 과 같은 파일 이름)."""
++    main_p = os.path.join(out, "gen_log.csv"); parts = SH.part_paths(main_p)
++    if not parts:
++        return
++    head = ["id", "sec", "peak_vram_mib", "batch", "lora"]
++    read = lambda q: [r for r in csv.reader(open(q, newline=""))][1:] if os.path.exists(q) else []
++    ok = lambda r: len(r) == len(head) and r[0]                       # 끊긴 줄 (열 수가 다름) 은 버림
++    base = [r for r in read(main_p) if ok(r)]
++    seen = {r[0] for r in base}
++    add = []
++    for q in parts:
++        for r in read(q):
++            if ok(r) and r[0] not in seen:                            # 합치다 끊겨 다시 와도 같은 id 를 두 번 넣지 않음
++                seen.add(r[0]); add.append(r)
++    tmp = f"{main_p}.tmp.{os.getpid()}"
++    with open(tmp, "w", newline="") as f:
++        csv.writer(f).writerows([head] + base + add); f.flush(); os.fsync(f.fileno())
++    os.replace(tmp, main_p)
++    for q in parts:
++        os.unlink(q)
+ 
+ 
+ def emb_ok(path):
+@@ -153,9 +184,14 @@
+     ap.add_argument("--lora_alpha", type=float, default=None, help="cogvideox 만 (없으면 LoRA 옆 .json)")
+     ap.add_argument("--batch_size", type=int, default=1, help="한 pipeline 호출의 video 수")
+     ap.add_argument("--cpu_offload", type=int, default=1)
++    SH.add_shard_args(ap)
++    MG.add_args(ap)
+     ap.add_argument("--adopt_legacy", type=int, default=0, help="1 = gen_conf.json 이 없는 Wan2.2 옛 폴더를 지금 조건으로 채택")
+     ap.add_argument("--videos_dir", default="", help="mp4 를 여기에 바로 씀 (이름 = prompt 글의 hash; 없으면 <out>/videos). list·log·latent 는 --out")
+     a = ap.parse_args(argv)
++    SH.check_shard(a.shard_id, a.num_shards)   # 목록·조건 파일을 쓰기 전에
++    if a.num_gpus > 1:
++        MG.check_num_gpus(a.num_gpus)   # 보이는 GPU 가 모자라면 exit 2 (아무것도 쓰기 전)
+     if a.batch_size < 1:
+         raise SystemExit("[gen] --batch_size ≥ 1")
+     cog = a.backbone == "cogvideox"
+@@ -189,7 +225,7 @@
+     if not cog and a.T % 4 != 1:
+         raise SystemExit(f"[gen] --T {a.T}: Wan2.2 는 T = 4k+1 (VAE 시간 압축 4) 만 그 길이로 생성됨")
+     cp, conf = os.path.join(a.out, "gen_conf.json"), gen_conf(a)
+-    legacy = (not os.path.exists(cp)) and os.path.exists(os.path.join(a.out, "list.csv"))
++    legacy = os.path.exists(os.path.join(a.out, "list.csv")) and not os.path.exists(cp)   # list 를 먼저 봄: 다른 shard 는 gen_conf 를 list 보다 먼저 씀
+     if legacy and (a.backbone != "wan" or not a.adopt_legacy):      # 출처를 확인할 수 없는 옛 폴더를 지금 조건의 결과로 채택하지 않음 (Codex r1·r2)
+         raise SystemExit(f"[gen] {a.out} 에 gen_conf.json 없이 list.csv 가 있음 → 옛 결과를 채택하지 않음 (다른 --out; Wan2.2 옛 폴더를 일부러 쓰려면 --adopt_legacy 1)")
+     if os.path.exists(cp):
+@@ -204,20 +240,40 @@
+     check_prompt_log(os.path.join(a.out, "prompt_log.json"), prompts)
+     if legacy:                                   # gen_conf 가 없던 옛 폴더: 지금 조건을 그 폴더의 조건으로 기록 (같은 shell 이 만든 결과라는 가정, 표시해 둠)
+         print(f"[gen] {cp} 가 없던 옛 폴더 → 지금 조건으로 기록 (legacy_adopted)", flush=True)
+-    with open(cp + ".tmp", "w") as f:
++    tag = f"{os.getpid()}"
++    with open(f"{cp}.tmp.{tag}", "w") as f:
+         json.dump(dict(conf, legacy_adopted=True) if legacy else conf, f, indent=1)
+-    os.replace(cp + ".tmp", cp)
+-    with open(lp + ".tmp", "w", newline="") as f:
++    os.replace(f"{cp}.tmp.{tag}", cp)
++    with open(f"{lp}.tmp.{tag}", "w", newline="") as f:        # 목록은 shard 와 상관없이 전체 (shard 마다 같은 내용)
+         w = csv.writer(f); w.writerow(["video", "prompt_id", "seed", "prompt"])
+         for pid, p, s, vid in todo_all:
+             w.writerow([VO.list_entry(a.out, a.videos_dir, vid), pid, s, p])
+-    os.replace(lp + ".tmp", lp)
++    os.replace(f"{lp}.tmp.{tag}", lp)
+     mp4 = lambda vid: VO.video_path(a.out, a.videos_dir, vid)
+     done = lambda vid: os.path.exists(mp4(vid)) and (bool(a.videos_dir) or os.path.exists(os.path.join(a.out, "latents", f"{vid}.pt")))     # --videos_dir: 다른 실행이 만든 영상은 latent 가 여기 없음
+-    todo = [x for x in todo_all if not done(x[3])]
+-    need_emb = [(pid, p) for pid, p in prompts if not emb_ok(os.path.join(a.out, "emb", f"{pid}.pt")) and (not a.videos_dir or pid in {x[0] for x in todo})]
+-    print(f"[gen] {len(todo_all) - len(todo)} done, {len(todo)} to do, emb {len(need_emb)} to do -> {a.out} (lora={a.lora or 'none'})", flush=True)
++    if a.num_gpus > 1:                            # GPU N 장 (common/multi_gpu.py): worker 마다 항목 k % N, --batch_size 는 GPU 당. 조건·목록은 위에서 이 process 가 씀
++        if a.num_shards > 1:
++            raise SystemExit("[gen] --num_gpus 와 --num_shards 는 함께 쓰지 않음")
++        rc = MG.run_on_gpus("utils_local.jepa_reward.gen", argv if argv is not None else sys.argv[1:], a.num_gpus, os.path.join(a.out, "log"),
++                            done_fn=lambda: sum(done(x[3]) for x in todo_all), total=len(todo_all), desc=f"gen ×{a.num_gpus}gpu")
++        if rc:
++            return rc
++        merge_gen_logs(a.out)
++        miss = [x[3] for x in todo_all if not done(x[3])]
++        if miss:
++            print(f"[gen] 끝나지 않은 video {len(miss)} 개 (예 {miss[:3]}) → 같은 명령으로 이어서", flush=True); return 1
++        print(f"[Done] gen ×{a.num_gpus}gpu -> {a.out}", flush=True)
++        return 0
++    mine = SH.shard_items(todo_all, a.shard_id, a.num_shards)     # 이 shard 의 항목 (num_shards 1 이면 전부)
++    todo = [x for x in mine if not done(x[3])]
++    mine_p = {x[0] for x in mine}
++    need_emb = [(pid, p) for pid, p in prompts if not emb_ok(os.path.join(a.out, "emb", f"{pid}.pt")) and (not a.videos_dir or pid in {x[0] for x in todo})
++                and (a.num_shards == 1 or pid in mine_p)]
++    sh = f" shard {a.shard_id}/{a.num_shards}" if a.num_shards > 1 else ""
++    print(f"[gen]{sh} {len(mine) - len(todo)} done, {len(todo)} to do, emb {len(need_emb)} to do -> {a.out} (lora={a.lora or 'none'})", flush=True)
+     if not todo and not need_emb:
++        if a.num_shards == 1 and a.num_gpus == 1:
++            merge_gen_logs(a.out)
+         return 0
+     if cog:
+         pipe = CG.load_pipeline(a.ckpt, a.lora or None, a.rank, a.lora_alpha, cpu_offload=bool(a.cpu_offload))
+@@ -231,10 +287,11 @@
+         if not torch.isfinite(e.float()).all():
+             raise SystemExit(f"[gen] {pid}: prompt embedding 이 유한하지 않음")
+         ep = os.path.join(a.out, "emb", f"{pid}.pt")
+-        torch.save(e, ep + ".tmp"); os.replace(ep + ".tmp", ep)
++        torch.save(e, f"{ep}.tmp.{os.getpid()}"); os.replace(f"{ep}.tmp.{os.getpid()}", ep)
+     bad = []
+-    log = os.path.join(a.out, "gen_log.csv"); new = not os.path.exists(log)
+-    with open(log, "a", newline="") as fl:
++    log = SH.part_path(os.path.join(a.out, "gen_log.csv"), a.shard_id, a.num_shards); new = not os.path.exists(log)
++    bar = SH.progress(len(mine), len(mine) - len(todo), f"gen{sh}", "video")
++    with open(log, "a", newline="") as fl, bar:
+         lw = csv.writer(fl)
+         if new:
+             lw.writerow(["id", "sec", "peak_vram_mib", "batch", "lora"])
+@@ -261,6 +318,7 @@
+                            callback_on_step_end=keep, callback_on_step_end_tensor_inputs=["latents"])
+             sec = (time.time() - t0) / len(chunk)
+             peak = torch.cuda.max_memory_allocated() / (1 << 20) if torch.cuda.is_available() else 0
++            n_bad = len(bad)
+             for k, (pid, p, seed, vid) in enumerate(chunk):
+                 if not (torch.isfinite(last["z"][k].float()).all() and math.isfinite(float(out.frames[k].sum()))):
+                     bad.append(vid); print(f"[gen] {vid}: latent·frame 이 유한하지 않음 → 저장 안 함 (완료로 치지 않음)", flush=True); continue
+@@ -270,9 +328,12 @@
+                 wan.write_mp4(mp4(vid), out.frames[k], a.fps)
+                 lw.writerow([vid, f"{sec:.1f}", f"{peak:.0f}", len(chunk), a.lora or ""]); fl.flush()
+                 print(f"[gen] {vid}  {sec:.1f} s  peak {peak:.0f} MiB", flush=True)
++            bar.update(len(chunk) - (len(bad) - n_bad))   # 저장한 것만
+     if bad:
+         print(f"[gen] 실패: 유한하지 않은 video {len(bad)} 개 {bad[:5]}", flush=True)
+         return 1
++    if a.num_shards == 1:
++        merge_gen_logs(a.out)                     # GPU N 장으로 돌다 끊긴 뒤 N = 1 로 끝낸 경우의 남은 shard log
+     print(f"[Done] gen -> {a.out}", flush=True)
+     return 0
+ 
+--- a/utils_local/jepa_score/measure.py
++++ b/utils_local/jepa_score/measure.py
+@@ -21,6 +21,11 @@
+                  keys other code compares as a whole. A later run with another data_root, checkpoint path or checkpoint
+                  content stops (exit 2). A folder written before it (2026-11-17) gets one on its next run, after its
+                  args*.json is checked for the same data_root and model_key (the old checkpoint content cannot be checked).
++Several GPUs (2026-11-27): --shard_id/--num_shards default to env SHARD_ID/NUM_SHARDS (shells/offline/common/multi_gpu.sh run_sharded);
++every shard writes its own *_s{k}of{n} files and readers glob scores*.jsonl. Completeness check after all shards: run the same command
++with --shard_id 0 --num_shards 1 (it reads every shard's scores, measures what is still missing and exits 0 only when every id is done),
++then python -m utils_local.jepa_score.merge_scores --dir <out> --list <list.csv> for one scores.jsonl (code that reads only that file).
++Progress: a tqdm bar on stderr (total = ids of this shard, initial = already done).
+ Rerunning the same command skips the ids that already have a finite score in scores*.jsonl (an interrupted last line
+ is ignored; a "score": null line, from an unreadable video or a non-finite score, does not count as done and is tried again).
+ Exit code: 0 = all done (every id of this shard has a finite score), 3 = incomplete (the run went through the list but
+@@ -49,6 +54,8 @@
+ import torch
+ 
+ from utils_local.check import gpu_guard
++from utils_local.common import multi_gpu as MG
++from utils_local.common import shard as SH
+ from . import videos
+ from . import vjepa2_score as V
+ 
+@@ -83,11 +90,15 @@
+     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+ 
+ 
+-def read_done(out_dir):
+-    """ids already measured with a finite score by any shard of this output folder ("score": null = not done)."""
++def read_done(out_dir, need_sv=False, need_emb=False):
++    """ids already measured by any shard of this output folder: a finite score ("score": null = not done) and, when this run
++    saves them, the sv/ and emb/ files of that id (a record cut between the score line and the .npy files is measured again)."""
+     done = set()
+     for p in glob.glob(os.path.join(out_dir, "scores*.jsonl")):
+         done.update(r["id"] for r in read_jsonl(p) if is_finite_score(r.get("score")))
++    for sub, on in (("sv", need_sv), ("emb", need_emb)):
++        if on:
++            done = {i for i in done if os.path.isfile(os.path.join(out_dir, sub, sv_name(i)))}
+     return done
+ 
+ 
+@@ -136,13 +147,21 @@
+     return {k: v for k, v in by.items() if len(v) > 1}
+ 
+ 
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++
++
+ def rel(path):
+-    """ROOT (the working directory) relative when inside it, else absolute (not tied to the folder name ori_vd_jepa_<N>)."""
++    """ROOT relative when inside it, else absolute (not tied to the folder name ori_vd_jepa_<N>, nor to the working directory)."""
+     ap_ = os.path.abspath(path)
+-    r = os.path.relpath(ap_)
++    r = os.path.relpath(ap_, ROOT)
+     return ap_ if r.startswith("..") else r
+ 
+ 
++def root_abs(path):
++    """a rel() value back to an absolute path (relative = under ROOT)."""
++    return path if os.path.isabs(path) else os.path.join(ROOT, path)
++
++
+ def file_sha(path, block=1 << 24):
+     """sha256 of the whole file (first 16 hex). The ViT-L weights (1.3 GB) take about 3.5 s; a hash of only the ends
+     would miss a change in the middle layers (2026-11-17 Codex r2)."""
+@@ -224,7 +243,10 @@
+             return {}
+         # else another shard wrote it just now: compare with that one
+     old = read_json_retry(path)
+-    return {k: (old.get(k), v) for k, v in src.items() if old.get(k) != v}
++    # paths: the same folder counts as the same (old rel() was relative to the working directory = ROOT in every shell; now ROOT)
++    same = lambda k: old.get(k) == src[k] or (k in ("data_root", "model_key") and isinstance(old.get(k), str)
++                                               and same_path(root_abs(old[k]), root_abs(src[k])))
++    return {k: (old.get(k), v) for k, v in src.items() if not same(k)}
+ 
+ 
+ COND_KEYS = ("T", "fps", "stride", "window", "transform", "transform_seed", "eps")
+@@ -271,8 +293,8 @@
+     ap.add_argument("--eps", type=float, default=1e-6)
+     ap.add_argument("--limit", type=int, default=0, help="first n videos of the list (0 = all)")
+     ap.add_argument("--train_T", type=int, default=0, help="> 0: CogVideoX 학습 frame (T 장, VideoREPA 공식 규칙) 안에서 --stride·--window 로 고름 (--fps 는 안 씀)")
+-    ap.add_argument("--shard_id", type=int, default=0)
+-    ap.add_argument("--num_shards", type=int, default=1, help="split the list over processes / GPUs (item i goes to shard i %% n)")
++    SH.add_shard_args(ap)   # --shard_id/--num_shards, defaults from env SHARD_ID/NUM_SHARDS (item i goes to shard i % n)
++    MG.add_args(ap)         # --num_gpus N: one process per GPU (common/multi_gpu.py), --batch_size per GPU, merged into the N = 1 file names
+     ap.add_argument("--device", default="cuda")
+     ap.add_argument("--yield_gpu", type=int, default=0, help="1 = stop with exit code 75 between videos when another compute process is on the GPU")
+     ap.add_argument("--min_free_ram_gib", type=float, default=4.0, help="pause (75) when holding J on the CPU would leave less free RAM than this (0 = off)")
+@@ -283,9 +305,75 @@
+         ap.error("--T must be even (tubelet size 2) or 1")
+     if not 0 <= args.shard_id < args.num_shards:
+         ap.error("--shard_id must be in [0, num_shards)")
++    if args.limit < 0:
++        ap.error("--limit must be >= 0 (0 = all)")
++    if args.num_gpus > 1 and args.num_shards > 1:
++        ap.error("--num_gpus and --num_shards are not used together")
++    if args.num_gpus > 1:
++        MG.check_num_gpus(args.num_gpus)   # exit 2 when fewer GPUs are visible
++        if args.device.startswith("cuda:") and args.device != "cuda:0":
++            ap.error("--num_gpus > 1 needs --device cuda (every worker sees its one GPU as cuda:0)")
++        if args.yield_gpu:
++            ap.error("--num_gpus > 1 with --yield_gpu 1: the workers would see each other as other jobs")
+     return args
+ 
+ 
++def merge_shard_files(out_dir, names, need_sv=False, need_emb=False):
++    """scores_s*of*.jsonl / timing_s*of*.csv (any N) → scores.jsonl / timing.csv, the file names of an N = 1 run. The lines of an id go
++    after the lines already in scores.jsonl, ids in list order; ids already finite there are not added again. A shard whose
++    lock is held (a live run) is left alone. The merged shard files (scores, timing, progress, args, lock) are removed."""
++    order = {n: k for k, n in enumerate(names)}
++    sp, tp = os.path.join(out_dir, "scores.jsonl"), os.path.join(out_dir, "timing.csv")
++    for f in (sp, tp):
++        if os.path.exists(f):
++            end_with_newline(f)
++    base_ok = {r["id"] for r in (read_jsonl(sp) if os.path.exists(sp) else []) if is_finite_score(r.get("score"))}
++    for sub, on in (("sv", need_sv), ("emb", need_emb)):              # 점수는 있는데 sv/emb 가 없던 id 는 shard 가 다시 잰 줄을 받음
++        if on:
++            base_ok = {i for i in base_ok if os.path.isfile(os.path.join(out_dir, sub, sv_name(i)))}
++    t_have = {r.get("id") for r in csv.DictReader(open(tp, newline=""))} if os.path.exists(tp) and os.path.getsize(tp) else set()
++    add, add_t, merged = [], [], []
++    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl"))):
++        sfx = os.path.basename(p)[len("scores"):-len(".jsonl")]
++        fd = run_lock(os.path.join(out_dir, f".measure{sfx}.lock"))
++        if fd is None:
++            print(f"[measure] {p}: another run holds this shard, not merged", flush=True); continue
++        merged.append((sfx, fd))
++        add += [r for r in read_jsonl(p) if r.get("id") not in base_ok]
++        q = os.path.join(out_dir, f"timing{sfx}.csv")
++        if os.path.exists(q):
++            add_t += [r for r in csv.DictReader(open(q, newline="")) if r.get("id") not in t_have]   # timing 은 timing.csv 에 없는 id 만 (scores 만 합치고 끊겨도 다시 맞음)
++    if not merged:
++        return 0
++    add.sort(key=lambda r: order.get(r.get("id"), len(order)))          # stable: an id keeps its own line order
++    add_t.sort(key=lambda r: order.get(r.get("id"), len(order)))
++    with open(sp + ".tmp", "w") as f:
++        if os.path.exists(sp):
++            f.write(open(sp).read())
++        for r in add:
++            f.write(json.dumps(r) + "\n")
++        f.flush(); os.fsync(f.fileno())
++    os.replace(sp + ".tmp", sp)
++    new = not os.path.exists(tp) or os.path.getsize(tp) == 0
++    with open(tp + ".tmp", "w", newline="") as f:
++        if not new:
++            f.write(open(tp).read())
++        w = csv.DictWriter(f, fieldnames=TIMING_COLS, extrasaction="ignore")
++        if new:
++            w.writeheader()
++        w.writerows(add_t)
++    os.replace(tp + ".tmp", tp)
++    for sfx, fd in merged:
++        for name in (f"scores{sfx}.jsonl", f"timing{sfx}.csv", f"progress{sfx}.json", f"args{sfx}.json", f".measure{sfx}.lock"):
++            try:
++                os.unlink(os.path.join(out_dir, name))
++            except FileNotFoundError:
++                pass
++        os.close(fd)
++    print(f"[measure] merged {len(merged)} shard file set(s): {len(add)} score lines -> {sp}", flush=True)
++    return len(merged)
++
++
+ def run_lock(path):
+     """Hold an exclusive lock on this output and shard until the process ends; None when another run holds it."""
+     fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o644)
+@@ -347,8 +435,8 @@
+     if args.limit:
+         names = names[:args.limit]
+     mine = [n for i, n in enumerate(names) if i % args.num_shards == args.shard_id]
+-    done = read_done(args.out)
+-    clash = sv_collisions(set(names) | done)
++    done = read_done(args.out, args.save_sv, args.save_emb)
++    clash = sv_collisions(set(names) | read_done(args.out))   # every recorded id (also those whose sv/ emb/ file is missing)
+     if clash:
+         print(f"Error: these ids would share one sv/ emb/ file: {dict(list(clash.items())[:5])}. Rename the files.", flush=True)
+         return 2
+@@ -368,7 +456,7 @@
+ 
+     def finish(t_run=None, n_run=0):
+         """completed when every id of this shard has a finite score, else incomplete (exit 3)."""
+-        have = read_done(args.out)
++        have = read_done(args.out, args.save_sv, args.save_emb)
+         missing = [n for n in mine if n not in have]
+         state["done"] = len(mine) - len(missing)
+         if missing:
+@@ -381,6 +469,17 @@
+             print(f"[Done] {score_path}  ({n_run} measured in this run, {(time.time() - t_run) / 60:.1f} min)", flush=True)
+         return 0
+ 
++    if args.num_gpus > 1 and todo:   # N GPUs: workers measure shard k % N, then the shard files are merged into scores.jsonl / timing.csv
++        rc = MG.run_on_gpus("utils_local.jepa_score.measure", argv if argv is not None else sys.argv[1:], args.num_gpus, os.path.join(args.out, "log"),
++                            done_fn=lambda: len(read_done(args.out, args.save_sv, args.save_emb) & set(mine)), total=len(mine),
++                            desc=f"measure ×{args.num_gpus}gpu")
++        merge_shard_files(args.out, names, args.save_sv, args.save_emb)
++        if rc:
++            progress(status="stopped" if rc == MG.SIG_RC else "failed", message=f"worker rc {rc}")
++            return rc
++        return finish()
++    if args.num_shards == 1:                     # 예전 N > 1 실행이 남긴 shard 파일 (살아 있는 shard 는 lock 으로 건너뜀) → N = 1 이름으로
++        merge_shard_files(args.out, names, args.save_sv, args.save_emb)
+     if not todo:
+         return finish()
+ 
+@@ -418,6 +517,7 @@
+             if on:
+                 os.makedirs(os.path.join(args.out, sub), exist_ok=True)
+         chunk = args.jac_chunk
++        bar = SH.progress(len(mine), n_before, f"measure{sfx}", "video")
+         t_run = time.time()
+         n_run = n_fin = 0
+         with open(score_path, "a") as fs, open(timing_path, "a", newline="") as ft:
+@@ -455,6 +555,7 @@
+                 state["n_error"] += len(bad)
+                 if not ids:
+                     progress()
++                    bar.update(len(bad))
+                     continue
+                 x = torch.stack(clips).to(device)  # [B, T, 3, H, W]
+                 del clips
+@@ -534,6 +635,7 @@
+                 progress(done_this_run=n_run, mean_s=round(mean_s, 2),
+                          eta_min=round(max(0, left) * mean_s / 60, 1), last_id=ids[-1], last_score=float(val) if finite else None,
+                          jac_chunk=chunk)
++                bar.update(len(ids) + len(bad))
+         return finish(t_run, n_run)
+     except (KeyboardInterrupt, SystemExit) as e:  # Ctrl-C / kill: the finished videos are kept, run again to go on
+         progress(status="stopped", message=f"{type(e).__name__} {e}".strip())
+@@ -543,6 +645,8 @@
+         raise
+     finally:
+         signal.signal(signal.SIGTERM, old_term)
++        if "bar" in locals():
++            bar.close()
+ 
+ 
+ if __name__ == "__main__":
+--- a/utils_local/physbench/videophy_eval.py
++++ b/utils_local/physbench/videophy_eval.py
+@@ -29,9 +29,13 @@
+ import os
+ import subprocess
+ import sys
++from utils_local.common.baselines import baseline_dir
++
++from utils_local.common import multi_gpu as MG
++from utils_local.common import shard as SH
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-TP = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "evaluation")
++TP = baseline_dir("VideoREPA", "evaluation")   # common/baselines.py
+ RUNNER = os.path.join(ROOT, "utils_local", "physbench", "vp_runner.py")   # transformers 4.57 상대 import 우회 (공식 code 는 그대로)
+ 
+ 
+@@ -162,6 +166,8 @@
+         want = {"path": a.ckpt, "files": ckpt_id(a.ckpt, mtime=False)} if v1 else ck
+         if oc != want:
+             raise SystemExit(f"[videophy_eval] {a.record_dir} 의 점수는 다른 평가기 ckpt 의 것 ({oc} ≠ {want}) → 새 --record_dir 를 쓰세요")
++        if old.get("code") not in (None, code_id(a.bench)):        # 공식 평가 code 지문 (2026-11-27 부터 기록; 없는 옛 기록은 그대로)
++            raise SystemExit(f"[videophy_eval] {a.record_dir} 의 점수는 다른 공식 평가 code 의 것 → 새 --record_dir 를 쓰세요")
+         ov = old.get("videos", {})
+         bad = []
+         for vp, cap in caps:
+@@ -183,10 +189,63 @@
+         vids = {}
+     vids.update(cur)
+     with open(fpath + ".tmp", "w") as f:
+-        json.dump({"bench": a.bench, "ckpt": ck, "videos": vids}, f, indent=1)
++        json.dump({"bench": a.bench, "ckpt": ck, "code": code_id(a.bench), "videos": vids}, f, indent=1)
+     os.replace(fpath + ".tmp", fpath)
+ 
+ 
++def shard_dir(record_dir, i, n):
++    return os.path.join(record_dir, f"shard_s{i}of{n}")
++
++
++def import_shards(a, caps, pre, col, pcol, lo, hi):
++    """--num_shards 1 (merge) 실행: record_dir/shard_s*of*/ 의 점수 중 지금 평가기 ckpt·같은 video 지문의 것만, main record 에 아직 유효 점수가
++    없는 video 의 줄을 main csv 에 덧붙임 (공식 csv 꼴 그대로; read_scored 는 마지막 유효 줄을 씀). 들여온 video 수."""
++    import glob
++    ck = {"path": a.ckpt, "files": ckpt_id(a.ckpt), "fp_version": FP_VERSION}
++    cur = {vp: video_fp(vp, cap) for vp, cap in caps}
++    n_in = 0
++    for d in sorted(glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*"))):
++        fp = os.path.join(d, f"{pre}_fingerprint.json")
++        if not os.path.isfile(fp):
++            continue
++        old = json.load(open(fp))
++        if old.get("ckpt") != ck or old.get("code") != code_id(a.bench):
++            print(f"[videophy_eval] {d}: 다른 평가기 ckpt·공식 평가 code 의 점수 → 들여오지 않음", flush=True); continue
++        okv = {vp for vp, f in old.get("videos", {}).items() if vp in cur and f == cur[vp]}
++        for tk in ("sa", "pc"):
++            src, dst = os.path.join(d, f"{pre}_{tk}.csv"), os.path.join(a.record_dir, f"{pre}_{tk}.csv")
++            trim_partial(src); trim_partial(dst)          # 읽기 전에 양쪽 끊긴 마지막 줄을 뗌
++            have = read_scored(dst, col, pcol, lo, hi)
++            good = {vp for vp in read_scored(src, col, pcol, lo, hi) if vp in okv and vp not in have}
++            if not good:
++                continue
++            allr = list(csv.reader(open(src, newline="")))
++            head = [r for r in allr[:1] if len(r) > pcol and r[pcol] == "videopath"]    # 공식 csv header (VideoPhy-2 = pandas index 열 포함)
++            rows = [r for r in allr if len(r) > col and r[pcol] != "videopath" and os.path.abspath(r[pcol]) in good]
++            new = not os.path.exists(dst) or os.path.getsize(dst) == 0
++            tmp = f"{dst}.tmp.{os.getpid()}"              # 기존 내용 + 새 줄 → tmp → rename (끊겨도 main csv 가 깨지지 않게)
++            with open(tmp, "w", newline="") as fo:
++                if not new:
++                    fo.write(open(dst, newline="").read())
++                csv.writer(fo).writerows((head if new else []) + rows)
++                fo.flush(); os.fsync(fo.fileno())
++            os.replace(tmp, dst)
++            n_in += len(good) if tk == "pc" else 0
++    return n_in
++
++
++def code_id(bench):
++    """공식 평가 code (VideoREPA evaluation/<videophy|VIDEOPHY2> 의 .py, 상대 경로 + 내용) + vp_runner.py 의 지문 — shard 점수를 들여올 때만 비교."""
++    base = os.path.join(TP, "videophy" if bench == "videophy" else "VIDEOPHY2")
++    h = hashlib.sha256(file_sha(RUNNER).encode())
++    for dp, dn, fn in os.walk(base):
++        dn.sort()
++        for f in sorted(fn):
++            if f.endswith(".py"):
++                q = os.path.join(dp, f); h.update(os.path.relpath(q, base).encode()); h.update(file_sha(q).encode())
++    return h.hexdigest()[:16]
++
++
+ def summarize(a, caps):
+     """이번 caption 목록의 video 만 집계. SA·PC 가 하나라도 유효하지 않으면 SystemExit."""
+     rec, ev = a.record_dir, a.eval_dir
+@@ -197,6 +256,8 @@
+     miss = [os.path.basename(vp) for vp in sorted(keep) if vp not in sa or vp not in pc]
+     if miss:
+         raise SystemExit(f"[videophy_eval] {a.bench}: 유효한 SA·PC 점수가 없는 video {len(miss)} 개 (예 {miss[:3]}) → 집계하지 않음")
++    order = list(dict.fromkeys(vp for vp, _ in caps))                    # 집계 순서 = caption 목록 순서 (shard 로 나눠 들여와도 같은 합)
++    sa, pc = {vp: sa[vp] for vp in order}, {vp: pc[vp] for vp in order}
+     if a.bench == "videophy":
+         thr = lambda d: sum(v >= 0.5 for v in d.values()) / len(d)
+         res = {"bench": "VideoPhy (VideoCon-Physics)", "n": len(pc), "SA": thr(sa), "PC": thr(pc),
+@@ -232,7 +293,14 @@
+     ap.add_argument("--videos", required=True, help="mp4 폴더"); ap.add_argument("--captions", required=True, help="csv: video (파일 이름), caption")
+     ap.add_argument("--ckpt", required=True); ap.add_argument("--eval_dir", required=True); ap.add_argument("--record_dir", required=True)
+     ap.add_argument("--batch_size", type=int, default=8); ap.add_argument("--limit", type=int, default=0)
++    SH.add_shard_args(ap)   # 여러 GPU: shard 마다 record_dir/shard_s<i>of<n>/ 에 점수, 끝에 --num_shards 1 (기본) 로 다시 → 들여와 남은 것 평가·집계
++    MG.add_args(ap)         # --num_gpus N: GPU 마다 worker (common/multi_gpu.py), --batch_size 는 GPU 당, 끝에 N = 1 과 같은 record·eval 로 합침
+     a = ap.parse_args(argv)
++    SH.check_shard(a.shard_id, a.num_shards)
++    if a.num_gpus > 1:
++        if a.num_shards > 1:
++            raise SystemExit("[videophy_eval] --num_gpus 와 --num_shards 는 함께 쓰지 않음")
++        MG.check_num_gpus(a.num_gpus)
+     for k in ("ckpt", "videos", "captions", "eval_dir", "record_dir"):        # subprocess 는 다른 cwd 에서 돎 → 모두 절대 경로
+         setattr(a, k, os.path.abspath(getattr(a, k)))
+     rows = list(csv.DictReader(open(a.captions)))
+@@ -250,15 +318,70 @@
+     os.makedirs(a.record_dir, exist_ok=True)
+     pre = "videophy" if a.bench == "videophy" else "videophy2"
+     col, pcol = (2, 0) if a.bench == "videophy" else (3, 1)
++    lo, hi = RANGE[a.bench]
++    sharded = a.num_shards > 1
++    if sharded:                                  # 이 shard 의 video 만, 자기 record 폴더에 (shard 끼리 같은 파일에 쓰지 않음)
++        caps_all, caps = caps, SH.shard_items(caps, a.shard_id, a.num_shards)
++        a.record_dir = shard_dir(a.record_dir, a.shard_id, a.num_shards); os.makedirs(a.record_dir, exist_ok=True)
+     check_fingerprint(a, caps, pre)
++    if not sharded:
++        n_in = import_shards(a, caps, pre, col, pcol, lo, hi)
++        if n_in:
++            print(f"[videophy_eval] shard 점수 {n_in} video 를 들여옴", flush=True)
++    if a.num_gpus > 1:
++        for t in ("sa", "pc"):
++            trim_partial(os.path.join(a.record_dir, f"{pre}_{t}.csv"))
++        scored = lambda d: [read_scored(os.path.join(d, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
++        left = [vp for vp, _ in caps if not all(vp in s for s in scored(a.record_dir))]
++        if left:
++            import glob
++            def cnt():
++                n = 0
++                for vp, _ in caps:
++                    for d in [a.record_dir] + glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*")):
++                        if all(vp in s for s in scored(d)):
++                            n += 1; break
++                return n
++            rc = MG.run_on_gpus("utils_local.physbench.videophy_eval", argv if argv is not None else sys.argv[1:], a.num_gpus,
++                                os.path.join(a.record_dir, "log"), done_fn=cnt, total=len(caps), desc=f"{a.bench} ×{a.num_gpus}gpu")
++            if rc:
++                return rc
++            import_shards(a, caps, pre, col, pcol, lo, hi)
+     for t in ("sa", "pc"):
+         trim_partial(os.path.join(a.record_dir, f"{pre}_{t}.csv"))
+-    lo, hi = RANGE[a.bench]
+     todos = {t: [c for c in caps if c[0] not in read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi)] for t in ("sa", "pc")}
+-    print(f"[videophy_eval] {a.bench}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
+-    if todos["sa"] or todos["pc"]:
+-        (videophy1 if a.bench == "videophy" else videophy2)(a, todos, a.record_dir)
++    if sharded:                                  # 부모 record (다른 N 의 shard 를 들여온 곳) 에 이미 있는 점수는 다시 재지 않음
++        parent = os.path.dirname(a.record_dir)
++        for t in ("sa", "pc"):
++            pp = os.path.join(parent, f"{pre}_{t}.csv"); trim_partial(pp)
++            have = read_scored(pp, col, pcol, lo, hi)
++            todos[t] = [c for c in todos[t] if c[0] not in have]
++    sh = f" shard {a.shard_id}/{a.num_shards}" if sharded else ""
++    print(f"[videophy_eval] {a.bench}{sh}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
++    n_todo = len(todos["sa"]) + len(todos["pc"])
++    if a.num_gpus > 1 and n_todo:
++        raise SystemExit(f"[videophy_eval] worker 뒤에도 점수가 없는 video (SA {len(todos['sa'])} · PC {len(todos['pc'])}) → 같은 명령으로 다시")
++    with SH.progress(2 * len(caps), 2 * len(caps) - n_todo, f"{a.bench}{sh}", "score") as bar:   # 공식 script (SA·PC) 가 끝나면 한 번에 (안쪽 진행은 공식 script 의 출력)
++        if n_todo:
++            (videophy1 if a.bench == "videophy" else videophy2)(a, todos, a.record_dir)
++            bar.update(n_todo)
++    if sharded:                                  # shard: 맡은 video 가 모두 유효한 SA·PC 를 가져야 0 (자기 폴더 또는 부모 record)
++        sa, pc = ({**read_scored(os.path.join(os.path.dirname(a.record_dir), f"{pre}_{t}.csv"), col, pcol, lo, hi),
++                   **read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi)} for t in ("sa", "pc"))
++        miss = [os.path.basename(vp) for vp, _ in caps if vp not in sa or vp not in pc]
++        if miss:
++            raise SystemExit(f"[videophy_eval]{sh}: 유효한 SA·PC 점수가 없는 video {len(miss)} 개 (예 {miss[:3]}) → 같은 명령으로 다시")
++        print(f"[videophy_eval]{sh} 끝 → 모든 shard 뒤 같은 명령을 --num_shards 1 로 (들여와 집계)", flush=True)
++        return 0
+     summarize(a, caps)
++    if a.num_gpus > 1:                           # 다 들여왔으면 그 shard 폴더만 지움 (N = 1 과 같은 record 꼴; 다른 bench·목록 밖 점수가 남은 폴더는 둠)
++        import glob, shutil
++        main_s = [read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
++        other = "videophy2" if pre == "videophy" else "videophy"
++        for d in glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*")):
++            mine = [read_scored(os.path.join(d, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
++            if all(set(m) <= set(s) for m, s in zip(mine, main_s)) and not glob.glob(os.path.join(glob.escape(d), f"{other}_*")):
++                shutil.rmtree(d)
+     return 0
+ 
+ 
+--- a/utils_local/physical_aware/b5_metrics.py
++++ b/utils_local/physical_aware/b5_metrics.py
+@@ -27,18 +27,26 @@
+ 이어 하기: --out 에 이미 있는 id 는 건너뜀 (끊긴 마지막 줄은 무시). batch = --batch_size video 의 frame 을 CLIP 한 번에.
+   (2026-11-17 Codex r1) 건너뛰는 조건 = 요청한 지표 (physics 4 개 + --clip_model 이 있으면 CLIP 2 개) 의 key 가 모두 있고, 줄의 src
+   (video 파일 지문 = 크기 + 앞·뒤 1 MiB sha, prompt sha) 가 지금 list.csv·영상과 같음, 값이 모두 유한 (Codex r2: src 없는 옛 줄은 다시 잼).
++  여러 GPU (2026-11-27): --shard_id/--num_shards (기본 env SHARD_ID/NUM_SHARDS; shells/offline/common/multi_gpu.sh run_sharded) 이면 list.csv 의
++    자리 k 를 shard k % n 이 재고 <out 이름>.s<i>of<n>.jsonl 에 씀 (shard 끼리 같은 파일에 쓰지 않음). 다 끝나면 같은 인자 + --merge 1 →
++    out 과 조각을 id 마다 하나로 (목록 순서) 합치고, 목록의 영상이 하나라도 빠졌거나 지표가 유한하지 않으면 rc 3 (같은 shard 명령으로 이어서).
++    진행 = tqdm (stderr; total = shard 의 영상 수, initial = 이어 하기로 건너뛴 수). video 하나씩 계산이라 batch 크기와 값이 같음 (CLIP 은 frame 마다).
+   영상이 container 의 frame 수보다 일찍 끝나면 (read_frames 의 eof_filled) 채운 frame 을 빼고 실제 decode 된 frame 만 씀 (EvalCrafter 와 같음).
+   CLIP 을 못 불러와 CLIP 이 빠진 줄은 다음 실행에서 다시 잼. append 전에 끊긴 마지막 줄 (개행 없음) 을 잘라 냄."""
+ import argparse
+ import csv
+ import json
+ import os
++import sys
+ import time
+ 
+ import hashlib
+ 
+ import torch
+ 
++from utils_local.common import multi_gpu as MG
++from utils_local.common import shard as SH
++
+ from utils_local.jepa_reward.wan import file_fp
+ from utils_local.physical_aware.b5_losses import lpmc_translation_loss, pgml_translation_loss, luma
+ 
+@@ -52,18 +60,8 @@
+ 
+ 
+ def read_done(path):
+-    """jsonl 의 id 집합 (끊긴 줄 무시)."""
+-    out = {}
+-    if not os.path.exists(path):
+-        return out
+-    for line in open(path):
+-        try:
+-            r = json.loads(line)
+-        except json.JSONDecodeError:
+-            continue
+-        if "id" in r:
+-            out[r["id"]] = r
+-    return out
++    """jsonl 의 id → 마지막 줄 (개행으로 끝난 성한 줄만; 끊긴 줄 무시 — merge 와 같은 규칙)."""
++    return {r["id"]: r for r in SH.read_jsonl(path) if "id" in r}
+ 
+ 
+ def repair_tail(path):
+@@ -193,24 +191,60 @@
+     ap.add_argument("--clip_model", default=DEFAULT_CLIP, help="CLIP (폴더 또는 HF id; 기본 EvalCrafter ViT-B/32, \"\" = CLIP 지표 없음)")
+     ap.add_argument("--batch_size", type=int, default=4)
+     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
++    SH.add_shard_args(ap)
++    MG.add_args(ap)
++    ap.add_argument("--merge", type=int, default=0, help="1 = 계산 없이 shard 조각을 --out 하나로 합치고 다 끝났는지 확인 (rc 3 = 빠짐)")
+     a = ap.parse_args(argv)
++    SH.check_shard(a.shard_id, a.num_shards)
++    if a.num_gpus > 1:
++        MG.check_num_gpus(a.num_gpus)   # 보이는 GPU 가 모자라면 exit 2 (아무것도 쓰기 전)
++        if a.device.startswith("cuda:") and a.device != "cuda:0":
++            raise SystemExit("[b5_metrics] --num_gpus > 1 은 --device cuda (worker 마다 자기 GPU 하나 = cuda:0)")
+     if a.batch_size < 1:
+         raise SystemExit(f"[b5_metrics] --batch_size 는 1 이상: {a.batch_size}")
+     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+     rows = list(csv.DictReader(open(os.path.join(a.gen_dir, "list.csv"))))
+-    cut = repair_tail(a.out)
+-    if cut:
+-        print(f"[b5_metrics] {a.out}: 끊긴 마지막 줄 {cut} byte 를 잘라 냄", flush=True)
+-    done = read_done(a.out)
+     need = PHYS_KEYS + (CLIP_KEYS if a.clip_model else ())
+-    srcs = {r["video"]: src_of(a.gen_dir, r) for r in rows}
+-    todo = [r for r in rows if not row_done(done.get(r["video"]), r, srcs[r["video"]], need)]
++    outp = SH.part_path(a.out, a.shard_id, a.num_shards)     # 이 shard 가 쓰는 파일 (num_shards 1 이면 --out)
++    if not a.merge:
++        cut = repair_tail(outp)
++        if cut:
++            print(f"[b5_metrics] {outp}: 끊긴 마지막 줄 {cut} byte 를 잘라 냄", flush=True)
++    if a.num_gpus > 1 and not a.merge:            # GPU N 장: worker 마다 shard → 끝나면 이 process 가 --out 하나로 합침 (N = 1 과 같은 파일)
++        if a.num_shards > 1:
++            raise SystemExit("[b5_metrics] --num_gpus 와 --num_shards 는 함께 쓰지 않음")
++        ids = [r["video"] for r in rows]
++        cnt = lambda: len({i for f in [a.out] + SH.part_paths(a.out) for i, x in read_done(f).items() if SH.finite_keys(x, need)} & set(ids))
++        rc = MG.run_on_gpus("utils_local.physical_aware.b5_metrics", argv if argv is not None else sys.argv[1:], a.num_gpus,
++                            os.path.join(os.path.dirname(os.path.abspath(a.out)), "log"), done_fn=cnt, total=len(ids), desc=f"b5_metrics ×{a.num_gpus}gpu")
++        if rc:
++            return rc
++        return main(MG.strip_args(argv if argv is not None else sys.argv[1:]) + ["--num_shards", str(a.num_gpus), "--merge", "1"])
++    cands = {}                                    # id → 줄 후보 (--out, 모든 N 의 shard 조각; 다른 N 으로 이어 해도 끝난 것을 봄)
++    for f in [a.out] + SH.part_paths(a.out):
++        for i, x in read_done(f).items():
++            cands.setdefault(i, []).append(x)
++    mine = rows if a.merge else SH.shard_items(rows, a.shard_id, a.num_shards)
++    srcs = {r["video"]: src_of(a.gen_dir, r) for r in mine}
++    ok = lambda r: any(row_done(x, r, srcs[r["video"]], need) for x in cands.get(r["video"], []))
++    todo = [] if a.merge else [r for r in mine if not ok(r)]
++    done = {i: xs[-1] for i, xs in cands.items()}
+     cond_p = os.path.join(os.path.dirname(os.path.abspath(a.out)), "condition.json")
+     cond = {"max_frames": a.max_frames, "clip_model": a.clip_model, "clip_fp": clip_fingerprint(a.clip_model) if a.clip_model else None,
+             "clip_input": CLIP_IMPL if a.clip_model else None,
+             "physics": "a2_physics: luma, lpmc_translation_loss / pgml_translation_loss defaults"}
+-    if done and not os.path.exists(cond_p):   # Codex r1: 조건 기록 없는 옛 줄은 쓰지 않음 (다른 --out 에 새로)
++    if (done or a.merge) and not os.path.exists(cond_p):   # Codex r1: 조건 기록 없는 옛 줄은 쓰지 않음 (다른 --out 에 새로)
+         raise SystemExit(f"[b5_metrics] {a.out} 에 줄이 있는데 {cond_p} 가 없음 → 조건을 알 수 없어 섞지 않음 (다른 --out 으로)")
++    if not os.path.exists(cond_p):                # 처음: 독점 생성 (shard 가 동시에 시작해도 조건 하나만; 다르면 아래 비교에서 멈춤)
++        tmp = f"{cond_p}.tmp.{os.getpid()}"
++        with open(tmp, "w") as fc:
++            json.dump(cond, fc, indent=1)
++        try:
++            os.link(tmp, cond_p)
++        except FileExistsError:
++            pass
++        finally:
++            os.unlink(tmp)
+     if os.path.exists(cond_p):
+         old = json.load(open(cond_p))
+         # Codex r1: 예전 실행이 CLIP 을 못 불러와 (clip_error) CLIP 값이 한 줄도 없으면, 같은 clip_model 의 지문이 바뀐 것 (가중치를 뒤에 넣음) 은 허용
+@@ -219,8 +253,14 @@
+         if {k: old.get(k) for k in cmp_keys} != {k: cond[k] for k in cmp_keys}:
+             raise SystemExit(f"[b5_metrics] {cond_p} 의 조건이 다름: { {k: (old.get(k), v) for k, v in cond.items() if old.get(k) != v} }")
+         cond = dict(old, **cond)
+-    print(f"[b5_metrics] {len(rows) - len(todo)} done, {len(todo)} to do -> {a.out}", flush=True)
++    if a.merge:
++        return merge(a, rows, need)
++    sh = f" shard {a.shard_id}/{a.num_shards}" if a.num_shards > 1 else ""
++    print(f"[b5_metrics]{sh} {len(mine) - len(todo)} done, {len(todo)} to do -> {outp}", flush=True)
+     if not todo:
++        if a.num_shards == 1 and SH.part_paths(a.out):
++            a.num_shards = 2; rc = merge(a, rows, need); a.num_shards = 1
++            return rc
+         return 0
+     clip = tok = None
+     if a.clip_model:
+@@ -232,11 +272,13 @@
+         except Exception as e:   # 가중치가 없는 서버: CLIP 지표만 빠짐 (기록)
+             print(f"[b5_metrics] 경고: CLIP {a.clip_model} 을 못 불러옴 → CLIP 지표 건너뜀 ({type(e).__name__}: {e})", flush=True)
+             cond["clip_error"] = f"{type(e).__name__}: {e}"[:500]
+-    with open(cond_p + ".tmp", "w") as fc:     # tmp → rename (2026-11-19 B28 Codex r1: 끊겨도 반쯤 쓴 condition.json 이 남지 않게)
++    tmp = f"{cond_p}.tmp.{os.getpid()}"   # tmp → rename (2026-11-19 B28 Codex r1); shard 가 함께 씀 → tmp 이름이 겹치지 않게
++    with open(tmp, "w") as fc:
+         json.dump(cond, fc, indent=1)
+-    os.replace(cond_p + ".tmp", cond_p)
++    os.replace(tmp, cond_p)
+     dev = torch.device(a.device)
+-    with open(a.out, "a") as fo:
++    bar = SH.progress(len(mine), len(mine) - len(todo), f"b5_metrics{sh}", "video")
++    with open(outp, "a") as fo, bar:
+         for s in range(0, len(todo), a.batch_size):
+             chunk = todo[s:s + a.batch_size]
+             t0 = time.time()
+@@ -264,7 +306,36 @@
+                 print(f"[b5_metrics] {r['video']}  " + " ".join(f"{k}={m[k]:.4g}" for k in PHYS_KEYS + CLIP_KEYS if k in m)
+                       + f"  {sec:.1f} s  peak {peak:.0f} MiB", flush=True)
+             fo.flush()
+-    print(f"[Done] b5_metrics -> {a.out}", flush=True)
++            bar.update(len(chunk))
++    if a.num_shards > 1:                          # shard: 맡은 영상의 요청 지표가 모두 유한해야 0 (아니면 3; merge 도 받지 않음)
++        have = {}
++        for f in [a.out] + SH.part_paths(a.out):
++            for i, x in read_done(f).items():
++                have.setdefault(i, []).append(x)
++        miss = [r["video"] for r in mine if not any(row_done(x, r, srcs[r["video"]], need) for x in have.get(r["video"], []))]
++        if miss:
++            print(f"[b5_metrics]{sh} 끝나지 않은 영상 {len(miss)} 개 (예 {miss[:3]}; CLIP 을 못 불러왔거나 값이 유한하지 않음) → rc 3", flush=True)
++            return 3
++    if a.num_shards == 1 and SH.part_paths(a.out):    # GPU N 장으로 돌다 끊긴 뒤 N = 1 로 끝낸 경우: 남은 조각을 --out 에 합침
++        a.num_shards = 2; rc = merge(a, rows, need); a.num_shards = 1
++        if rc:
++            return rc
++    print(f"[Done] b5_metrics{sh} -> {outp}" + (f" (다 끝나면 --merge 1 로 {a.out} 에 합침)" if outp != a.out else ""), flush=True)
++    return 0
++
++
++def merge(a, rows, need):
++    """shard 조각 + --out → --out (영상마다 지금 list·영상과 맞는 마지막 줄). 빠진 영상이 있으면 쓰지 않고 rc 3."""
++    if a.num_shards < 2:
++        raise SystemExit("[b5_metrics] --merge 1 은 --num_shards ≥ 2 와 함께")
++    by = {r["video"]: r for r in rows}
++    srcs = {r["video"]: src_of(a.gen_dir, r) for r in rows}
++    miss = SH.merge_jsonl(a.out, a.num_shards, list(by), key="id", ok=lambda x: x["id"] in by and row_done(x, by[x["id"]], srcs[x["id"]], need),
++                          remove_parts=True)        # 다 합치면 조각을 지움 (N = 1 과 같은 파일만)
++    if miss:
++        print(f"[b5_metrics] merge: 끝나지 않은 영상 {len(miss)}/{len(by)} (예 {miss[:3]}) → 같은 shard 명령으로 이어서", flush=True)
++        return 3
++    print(f"[Done] b5_metrics merge {len(by)} 영상 (shard {a.num_shards}) -> {a.out}", flush=True)
+     return 0
+ 
+ 

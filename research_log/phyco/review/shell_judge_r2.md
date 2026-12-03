@@ -1,0 +1,9 @@
+- [judge_data.py:259](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:259) — **MAJOR**: 픽셀 변화량만 확인하고 `reverse`·`freeze`·`shuffle`을 물리 위반으로 라벨링해, 멈춤이나 역재생이 가능한 영상에도 음성 정답을 부여합니다. 물체의 궤적과 접촉을 검증하거나 사람 검증을 통과한 섭동만 사용하세요.
+- [judge_data.py:112](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:112) — **MAJOR**: `pool_table`이 정지 물체 목록에 없어 `pool_table_force`의 물성 fallback이 공 대신 당구대의 마찰값을 선택할 수 있습니다. `pool_table`을 제외하고 `pool_ball_friction` 등 대상 물체의 명시적 값을 사용하세요.
+- [judge_data.py:277](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/judge_data.py:277) — **MAJOR**: 물성 경계를 상한 적용 후의 train 샘플로 계산하지만 SFT의 `scen_bounds()`는 전체 train 영상으로 계산하므로 같은 물성값의 judge 정답과 SFT 설명이 충돌할 수 있습니다. 두 곳에서 전체 train 영상으로 계산한 공통 경계를 사용하세요.
+- [vlm_judge_tracks_human_pc.sh:67](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/phyco_judge/vlm_judge_tracks_human_pc.sh:67) — **MAJOR**: 평가 지표만 각각 저장하고 헤더의 학습 AUC CI 하한 대 zero-shot AUC 및 Spearman CI 조건을 비교해 판정하지 않습니다. 두 결과를 읽어 명시된 조건과 정의되지 않은 지표를 처리하는 판정 단계를 추가하세요.
+- [vlm_judge_tracks_human_pc.sh:42](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/phyco_judge/vlm_judge_tracks_human_pc.sh:42) — **MAJOR**: 학습 결과인 adapter와 resume 파일을 지정된 결과 폴더 `workdir/` 밖의 `ckpt/lora_ckpt/`에 기록합니다. `LORA`와 이를 참조하는 경로를 `workdir/` 아래로 옮기세요.
+- [qwen_judge.py:25](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/phyco/qwen_judge.py:25) — **MAJOR**: `check_out`이 결과 경로로 `datasets/`, `ckpt/lora_ckpt/` 및 `PHYCO_EXTRA_OUT`의 임의 경로를 허용하고, `cache_frames`는 자체 검증 없이 씁니다. 결과 출력과 캐시를 `workdir/`로 제한하고 쓰기 함수에서도 검증하세요.
+- [vlm_judge_tracks_human_pc.sh:45](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/phyco_judge/vlm_judge_tracks_human_pc.sh:45) — **MAJOR**: 다른 디렉터리에서 상대경로로 실행하면 `cd` 이후 `DETACH=1`이 원래의 상대 `$0`를 재실행해 자식 스크립트를 찾지 못하면서 부모는 성공 종료합니다. `cd` 전에 스크립트 절대경로를 저장해 detach에 사용하세요.
+
+VERDICT: REVISE (0 CRITICAL, 7 MAJOR, 0 MINOR)

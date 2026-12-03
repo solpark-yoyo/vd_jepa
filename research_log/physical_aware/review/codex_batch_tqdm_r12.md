@@ -1,0 +1,6 @@
+- [sgv_order.py:278](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:278) — **MAJOR** — `short`는 인코딩된 구간의 프레임 수만 확인하므로, VJS 측정에서 짧은 원본이나 EOF 때문에 마지막 프레임을 반복한 영상도 정상으로 취급되어 VideoPhy와 시간 입력이 달라집니다. **수정:** 측정 행의 `short`와 `eof_filled`도 기록하고 해당 영상을 제외하거나 명시적으로 처리하세요.
+- [apply.sh:13](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:13) — **MAJOR** — `_analysis` 경로의 lock만 잡으므로 `TODO_LEGACY_ROOT=1`인 기존 실행이 `pgrep` 검사 직후 시작되면 코드 교체와 겹칠 수 있습니다. **수정:** 기존 결과 경로의 lock도 확보하거나 모든 실행과 교체가 공유하는 lock을 사용하세요.
+- [leading_sgv_body.sh:33](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:33) — **MAJOR** — 일반 online 설정의 기본 `GPU_LOCK`이 `${HOME}/tmp/gpu4090.lock`이어서 `workdir/` 밖에 디렉터리와 lock 파일을 씁니다. **수정:** 공통 `GPU_LOCK` 경로를 `workdir/` 아래로 옮기고 실제 경로를 검증하세요.
+- [truncated_vjs.py:250](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:250) — **MINOR** — `motion --exclude_short 1`은 짧은 영상만 빼지만 `db`는 같은 `scene` 전체를 빼므로, 최종 분석에서 제외될 짝 영상의 디코딩 실패로 실행이 중단될 수 있습니다. **수정:** `motion`에서도 같은 장면 전체를 제외하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

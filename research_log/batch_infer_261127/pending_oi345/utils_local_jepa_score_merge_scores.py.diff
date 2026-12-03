@@ -1,0 +1,36 @@
+--- a/utils_local/jepa_score/merge_scores.py
++++ b/utils_local/jepa_score/merge_scores.py
+@@ -12,18 +12,25 @@
+ 
+ 
+ def merge(d):
+-    out = {}
+-    for p in sorted(glob.glob(os.path.join(d, "scores*.jsonl"))):
++    """id 마다 마지막 줄 = seq (measure 가 쓰는 time_ns; 2026-11-27) 가 가장 큰 줄 — seq 없는 옛 줄은 그보다 앞, 파일 mtime·줄 순.
++    그 줄의 점수가 유한할 때만 (다시 재다 실패한 줄이 마지막이면 그 id 는 없는 것)."""
++    best = {}
++    for rank, p in enumerate(sorted(glob.glob(os.path.join(d, "scores*.jsonl")), key=os.path.getmtime)):
+         with open(p, encoding="utf-8") as f:
+-            for line in f:
++            for k, line in enumerate(f):
++                if not line.endswith("\n"):
++                    continue                            # 쓰다 끊긴 마지막 줄
+                 try:
+                     r = json.loads(line)
+                 except ValueError:
+-                    continue                            # 쓰다 끊긴 마지막 줄
+-                s = r.get("score")
+-                if isinstance(s, (int, float)) and not isinstance(s, bool) and math.isfinite(s):
+-                    out[r["id"]] = line.rstrip("\n")
+-    return out
++                    continue
++                if "id" not in r:
++                    continue
++                key = (1, int(r["seq"]), 0, 0) if isinstance(r.get("seq"), int) else (0, 0, rank, k)
++                if r["id"] not in best or key >= best[r["id"]][0]:
++                    best[r["id"]] = (key, r, line.rstrip("\n"))
++    fin = lambda s: isinstance(s, (int, float)) and not isinstance(s, bool) and math.isfinite(s)
++    return {i: line for i, (_, r, line) in best.items() if fin(r.get("score"))}
+ 
+ 
+ def main(argv=None):

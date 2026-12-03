@@ -25,7 +25,7 @@
 #   alpha LoRA alpha · warmup warmup step · lam_mode λ 방식 (method 기본과 다를 때만 폴더; 기본 aprx_vjs·vjs_infonce* = gradnorm,
 #   pgml·pgml_trans·lpmc_trans = sched) · lam λ0 · neg negative 비율 q · batch step 당 clip 수 · nneg batch 안 negative 수 · K anchor 당 positive 수 ·
 #   tau InfoNCE 온도 · topk rSVD k · jT/js JEPA 창 frame 수·stride · beta/sign/group reward 가중 · teacher/layer/ds/coef/margin VideoREPA ·
-#   ncand Best-of-N 후보 수.  값은 넘긴 그대로 (1e-4, 0.5). 모르는 key 는 오류.
+#   ncand Best-of-N 후보 수 · db 선호 data (triplet DB 이름) · G GRPO group 크기 · kl GRPO KL 계수 · clip GRPO ratio clip · nfe GRPO rollout step 수.  값은 넘긴 그대로 (1e-4, 0.5). 모르는 key 는 오류.
 #   학습 없는 method (baseline, videorepa_released, *_authors_videos, wmreward) 는 seed 가 없어도 됨 (예 workdir/<ckpt>/baseline/results/<setting>/).
 #   code 판 지문 (옛 _t<hash>·_h<hash>) 은 폴더 이름에 넣지 않음 → record/train/train_settings.txt · record/<setting>/ 의 cond 파일.
 #  <setting> = wd_setting <prompt 묶음> <seed> <seed 수> <HxWxT> → <묶음>_seed<S>[x<n>]_<HxWxT>
@@ -39,8 +39,8 @@
 #     그 옛 lora 폴더 (자리가 옮겨져 hash 가 바뀐 경우), 아니면 새 폴더를 출력.
 # ===================================================================
 WD_TOPIC="${WD_TOPIC:-physical_aware}"
-WD_KEY_ORDER=(res clips steps lr rank alpha warmup lam_mode lam neg batch nneg K tau topk jT js beta sign group teacher layer ds coef margin ncand guide gstart gend gevery)
-WD_NO_TRAIN=" baseline videorepa_released baseline_authors_videos videorepa_released_authors_videos wmreward physvid vjs_guidance vjs_rank bon_base bon_wmreward bon_vjs "
+WD_KEY_ORDER=(res clips steps lr rank alpha warmup lam_mode lam neg batch nneg K tau topk jT js beta sign group teacher layer ds coef margin ncand guide gstart gend gevery db G kl clip nfe)
+WD_NO_TRAIN=" baseline videorepa_released baseline_authors_videos videorepa_released_authors_videos wmreward physvid vjs_guidance vjs_rank bon_base bon_wmreward bon_vjs bon_aprx_vjs_top1 bon_aprx_vjs_top2 bon_aprx_vjs_top4 bon_aprx_vjs_top8 bon_aprx_vjs_top16 bon_voe bon_pc_oracle "
 [[ -n "${ROOT:-}" ]] || ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"   # shells/others/ 에서 두 칸 위 (2026-11-20)
 if [[ -z "${WD_MODE:-}" ]]; then case "${FRONT_MODE:-${MODE:-}}:$0" in offline:*|:*shells/offline/*) WD_MODE=offline;; *) WD_MODE=online;; esac; fi
 [[ "${WD_MODE}" == online || "${WD_MODE}" == offline ]] || { echo "[_paths] WD_MODE 는 online|offline: ${WD_MODE}" >&2; return 2 2> /dev/null || exit 2; }
@@ -67,7 +67,9 @@ wd_method() {   # wd_method <code 이름> → method 폴더 이름
     CogVideoX-5B_authors_videos|baseline_authors_videos) echo baseline_authors_videos;;
     VideoREPA-5B_released_authors_videos|videorepa_released_authors_videos) echo videorepa_released_authors_videos;;
     base|vjs_rw|vjs_draft|vjs_infonce|vjs_infonce_temporal|physvid|vjs_guidance) echo "$1";;
-    vjs_rank|bon_base|bon_wmreward|bon_vjs) echo "$1";;   # 2026-11-19 B20·B21 (vjs_rank = 바탕 모델 seed 묶음의 VJS 순위), B24 (같은 후보 묶음의 Best-of-N: base = 후보 0, wmreward, vjs)
+    vjs_rank|bon_base|bon_wmreward|bon_vjs|bon_voe|bon_pc_oracle) echo "$1";;   # bon_voe: 2026-11-29 VoE surprise BoN arm
+    bon_aprx_vjs_top1|bon_aprx_vjs_top2|bon_aprx_vjs_top4|bon_aprx_vjs_top8|bon_aprx_vjs_top16) echo "$1";;   # 2026-11-25 B24 근사 top-k VJS arm (261201 TODO)   # 2026-11-19 B20·B21 (vjs_rank = 바탕 모델 seed 묶음의 VJS 순위), B24 (같은 후보 묶음의 Best-of-N: base = 후보 0, wmreward, vjs)
+    vjs_triplet_dpo|vjs_triplet_dpo_random|vjs_triplet_grpo|vjs_triplet_grpo_offline|vjs_triplet_grpo_offline_random) echo "$1";;   # 2026-11-24 VJS triplet 선호 학습 (Flow-DPO·무작위 짝 대조·Flow-GRPO)
     *) echo "[_paths] 모르는 method/code 이름 '$1'" >&2; return 2;;
   esac
 }
@@ -151,3 +153,42 @@ wd_shell() {   # wd_shell <상대 경로>: shells/<p> 또는 shells/others/<p> (
   echo "[_paths] shell 없음: shells/${p} (shells/others/ 도 봄)" >&2; return 2
 }
 _wd_norm_settings() { wd_norm_settings "$@"; }   # 옛 이름 (B14.sh 가 씀)
+# 공식 third-party repo 자리 (2026-11-27; python 쪽 = utils_local/common/baselines.py, 같은 순서; repo 마다 따로):
+#   baseline_dir <repo> [하위 경로] → BASELINES_ROOT/<repo> (env 가 있으면 그대로; 상대 경로는 ROOT 기준) > ROOT/baselines/<repo> > ROOT/../baselines/<repo>
+#                                    > ROOT/utils_local/third_party/<repo> (옛 자리; 아무 데도 없으면 이 경로)
+#   baseline_canon (stdin → stdout): 글 안의 실제 repo 경로를 옛 꼴 utils_local/third_party/<repo> 로 (지문·조건 글이 repo 자리와 무관하게)
+BASELINE_REPOS=(VideoREPA PhysVid PhyGenBench WMReward)
+baseline_dir() {
+  local repo="${1:-}" br c
+  [[ "${repo}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "${repo}" != *..* ]] || { echo "[_paths] baseline repo 이름은 폴더 하나: '${repo}'" >&2; return 2; }
+  shift
+  if [[ -n "${BASELINES_ROOT:-}" ]]; then
+    br="${BASELINES_ROOT}"; [[ "${br}" == /* ]] || br="${ROOT}/${br}"
+    br="$(realpath -m -s -- "${br}")" || return 2; c="${br%/}/${repo}"   # python os.path.normpath 와 같은 글 (symlink 는 풀지 않음)
+  else
+    for c in "${ROOT}/baselines/${repo}" "$(dirname "${ROOT}")/baselines/${repo}" "${ROOT}/utils_local/third_party/${repo}"; do [[ -d "${c}" ]] && break; done
+  fi
+  echo "${c}${1:+/$1}"
+}
+# 실행 환경 폴더 (Dockerfile·ddiff tar·IMAGE.json; 2026-11-27 ROOT 옆 vd_jepa/env 로 옮김): env_dir [하위 경로]
+#   ENV_ROOT (env 가 있으면 그대로; 상대 경로는 ROOT 기준) > ROOT/env > ROOT/../env (아무 데도 없으면 ROOT/../env). python 쪽 = utils_local/common/baselines.py env_dir
+env_dir() {
+  local c
+  if [[ -n "${ENV_ROOT:-}" ]]; then c="${ENV_ROOT}"; [[ "${c}" == /* ]] || c="${ROOT}/${c}"; c="$(realpath -m -s -- "${c}")" || return 2
+  else
+    for c in "${ROOT}/env" "$(dirname "${ROOT}")/env"; do [[ -d "${c}" ]] && break; done
+  fi
+  echo "${c}${1:+/$1}"
+}
+baseline_canon() {   # 글자 그대로 바꿈 (정규식 아님); 경로 뒤가 '/'·끝·영문숫자._- 밖의 글자일 때만 (VideoREPA_x 같은 이웃 폴더는 그대로)
+  local r d pairs=""
+  for r in "${BASELINE_REPOS[@]}"; do d="$(baseline_dir "${r}")" || return 2; pairs+="${d}"$'\n'"utils_local/third_party/${r}"$'\n'; done
+  _BLC="${pairs}" awk 'BEGIN { n = split(ENVIRON["_BLC"], a, "\n") - 1 }
+    { out = ""; s = $0
+      while (s != "") { best = 0; bl = 0
+        for (i = 1; i < n; i += 2) { p = index(s, a[i]); if (p > 0 && (best == 0 || p < best || (p == best && length(a[i]) > bl))) {
+            nx = substr(s, p + length(a[i]), 1); if (nx == "" || nx !~ /[A-Za-z0-9._-]/) { best = p; bl = length(a[i]); bi = i } } }
+        if (best == 0) { out = out s; break }
+        out = out substr(s, 1, best - 1) a[bi + 1]; s = substr(s, best + bl) }
+      print out }'
+}

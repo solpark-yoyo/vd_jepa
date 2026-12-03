@@ -1,0 +1,13 @@
+- [utils_local/motive/db_eval.py:312](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:312) — **MAJOR**: 두 arm에 공통으로 선택된 clip을 독립 표본으로 bootstrap·permutation하므로 차이의 CI와 p값이 잘못된다. **수정:** clip ID별 의존성을 보존하는 재표집·검정을 쓰거나 공통 clip을 제외한 비교로 정의한다.
+- [utils_local/motive/db_eval.py:289](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:289) — **MAJOR**: `DB_STAGES=table` 단독 실행은 현재 영상·caption·평가기 지문을 확인하지 않아, 같은 ID의 입력이 바뀌면 이전 점수를 새 입력의 결과로 표시할 수 있다. **수정:** 표 작성 전에 현재 입력과 두 평가기의 점수 지문을 검증한다.
+- [utils_local/motive/db_eval.py:192](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:192) — **MAJOR**: `L["out"]`만 검사하므로 그 아래 `record/clips` 등이 외부를 가리키는 symlink이면 MP4와 JSON이 `workdir/` 밖에 기록된다. **수정:** 실제 clip 출력 경로와 하위 symlink를 검사한다.
+- [utils_local/motive/db_eval.py:314](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:314) — **MAJOR**: 표 파일명에 arm 이름만 들어가므로 같은 data key에서 `FRAC`, seed 또는 선택 설정이 다른 실험이 서로의 표를 덮어쓴다. **수정:** selection 경로·내용과 분석 설정의 지문별로 결과를 분리한다.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:29](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:29) — **MAJOR**: 본 실행의 `H/W/T/FPS`를 바꿔도 DB 평가 기본값은 별도로 고정돼, FT와 다른 구간·해상도를 평가하거나 짧은 clip 오류가 난다. **수정:** 본 실행 설정에서 DB 기본값을 유도하고 명시적 차이를 검증한다.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:71](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:71) — **MAJOR**: `FLOW_MODE=track0` 또는 `delta`로 선택한 결과를 읽어도 표에는 기본 `pair`의 `mag_mean`을 넣거나 결측 처리한다. **수정:** 선택에 사용한 `FLOW_MODE` 또는 `--flow_dir`을 표 단계에 전달한다.
+- [utils_local/motive/clip_io.py:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/clip_io.py:48) — **MAJOR**: 가변 프레임률 영상도 평균 fps와 decode 인덱스로 재표집하므로 실제 `k/fps` 시각의 프레임과 달라질 수 있다. **수정:** PTS와 time base로 재표집하거나 가변 프레임률 입력을 검출해 거부한다.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:25](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:25) — **MINOR**: 모든 인자를 거부해 프로젝트 공통 인터페이스인 `--num_gpus N`을 사용할 수 없다. **수정:** 해당 인자를 파싱해 `NUM_GPUS`에 반영한다.
+- [utils_local/motive/db_eval.py:137](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:137) — **MINOR**: `libx264` CRF 18과 `yuv420p` 재인코딩은 손실이 있어 평가 영상의 픽셀이 FT 입력과 정확히 같지 않다. **수정:** 무손실 RGB 입력을 사용하거나 표에 근사 평가임을 명시한다.
+
+지정된 세 파일에는 [논문](https://arxiv.org/html/2601.08828)의 motion-weighted gradient·투영·선택 식이 구현되어 있지 않아, 이 파일들만으로 해당 식의 일치 여부를 판정할 수 없다.
+
+VERDICT: REVISE (0 CRITICAL, 7 MAJOR, 2 MINOR)

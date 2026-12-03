@@ -29,9 +29,13 @@ import math
 import os
 import subprocess
 import sys
+from utils_local.common.baselines import baseline_dir
+
+from utils_local.common import multi_gpu as MG
+from utils_local.common import shard as SH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TP = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "evaluation")
+TP = baseline_dir("VideoREPA", "evaluation")   # common/baselines.py
 RUNNER = os.path.join(ROOT, "utils_local", "physbench", "vp_runner.py")   # transformers 4.57 상대 import 우회 (공식 code 는 그대로)
 
 
@@ -57,7 +61,7 @@ def read_scored(path, col=2, pcol=0, lo=-math.inf, hi=math.inf):
 def run(cmd, cwd):
     print("+ " + " ".join(cmd), flush=True)
     env = dict(os.environ, PYTHONPATH=cwd + os.pathsep + os.environ.get("PYTHONPATH", ""))
-    return subprocess.run(cmd, cwd=cwd, env=env).returncode
+    return subprocess.run(cmd, cwd=cwd, env=env, preexec_fn=MG.pdeathsig_preexec()).returncode   # 이 process 가 죽으면 공식 script 도
 
 
 def trim_partial(path):
@@ -162,6 +166,8 @@ def check_fingerprint(a, caps, pre):
         want = {"path": a.ckpt, "files": ckpt_id(a.ckpt, mtime=False)} if v1 else ck
         if oc != want:
             raise SystemExit(f"[videophy_eval] {a.record_dir} 의 점수는 다른 평가기 ckpt 의 것 ({oc} ≠ {want}) → 새 --record_dir 를 쓰세요")
+        if old.get("code") not in (None, code_id(a.bench)):        # 공식 평가 code 지문 (2026-11-27 부터 기록; 없는 옛 기록은 그대로)
+            raise SystemExit(f"[videophy_eval] {a.record_dir} 의 점수는 다른 공식 평가 code 의 것 → 새 --record_dir 를 쓰세요")
         ov = old.get("videos", {})
         bad = []
         for vp, cap in caps:
@@ -183,8 +189,61 @@ def check_fingerprint(a, caps, pre):
         vids = {}
     vids.update(cur)
     with open(fpath + ".tmp", "w") as f:
-        json.dump({"bench": a.bench, "ckpt": ck, "videos": vids}, f, indent=1)
+        json.dump({"bench": a.bench, "ckpt": ck, "code": code_id(a.bench), "videos": vids}, f, indent=1)
     os.replace(fpath + ".tmp", fpath)
+
+
+def shard_dir(record_dir, i, n):
+    return os.path.join(record_dir, f"shard_s{i}of{n}")
+
+
+def import_shards(a, caps, pre, col, pcol, lo, hi):
+    """--num_shards 1 (merge) 실행: record_dir/shard_s*of*/ 의 점수 중 지금 평가기 ckpt·같은 video 지문의 것만, main record 에 아직 유효 점수가
+    없는 video 의 줄을 main csv 에 덧붙임 (공식 csv 꼴 그대로; read_scored 는 마지막 유효 줄을 씀). 들여온 video 수."""
+    import glob
+    ck = {"path": a.ckpt, "files": ckpt_id(a.ckpt), "fp_version": FP_VERSION}
+    cur = {vp: video_fp(vp, cap) for vp, cap in caps}
+    n_in = 0
+    for d in sorted(glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*"))):
+        fp = os.path.join(d, f"{pre}_fingerprint.json")
+        if not os.path.isfile(fp):
+            continue
+        old = json.load(open(fp))
+        if old.get("ckpt") != ck or old.get("code") != code_id(a.bench):
+            print(f"[videophy_eval] {d}: 다른 평가기 ckpt·공식 평가 code 의 점수 → 들여오지 않음", flush=True); continue
+        okv = {vp for vp, f in old.get("videos", {}).items() if vp in cur and f == cur[vp]}
+        for tk in ("sa", "pc"):
+            src, dst = os.path.join(d, f"{pre}_{tk}.csv"), os.path.join(a.record_dir, f"{pre}_{tk}.csv")
+            trim_partial(src); trim_partial(dst)          # 읽기 전에 양쪽 끊긴 마지막 줄을 뗌
+            have = read_scored(dst, col, pcol, lo, hi)
+            good = {vp for vp in read_scored(src, col, pcol, lo, hi) if vp in okv and vp not in have}
+            if not good:
+                continue
+            allr = list(csv.reader(open(src, newline="")))
+            head = [r for r in allr[:1] if len(r) > pcol and r[pcol] == "videopath"]    # 공식 csv header (VideoPhy-2 = pandas index 열 포함)
+            rows = [r for r in allr if len(r) > col and r[pcol] != "videopath" and os.path.abspath(r[pcol]) in good]
+            new = not os.path.exists(dst) or os.path.getsize(dst) == 0
+            tmp = f"{dst}.tmp.{os.getpid()}"              # 기존 내용 + 새 줄 → tmp → rename (끊겨도 main csv 가 깨지지 않게)
+            with open(tmp, "w", newline="") as fo:
+                if not new:
+                    fo.write(open(dst, newline="").read())
+                csv.writer(fo).writerows((head if new else []) + rows)
+                fo.flush(); os.fsync(fo.fileno())
+            os.replace(tmp, dst)
+            n_in += len(good) if tk == "pc" else 0
+    return n_in
+
+
+def code_id(bench):
+    """공식 평가 code (VideoREPA evaluation/<videophy|VIDEOPHY2> 의 .py, 상대 경로 + 내용) + vp_runner.py 의 지문 — shard 점수를 들여올 때만 비교."""
+    base = os.path.join(TP, "videophy" if bench == "videophy" else "VIDEOPHY2")
+    h = hashlib.sha256(file_sha(RUNNER).encode())
+    for dp, dn, fn in os.walk(base):
+        dn.sort()
+        for f in sorted(fn):
+            if f.endswith(".py"):
+                q = os.path.join(dp, f); h.update(os.path.relpath(q, base).encode()); h.update(file_sha(q).encode())
+    return h.hexdigest()[:16]
 
 
 def summarize(a, caps):
@@ -197,6 +256,8 @@ def summarize(a, caps):
     miss = [os.path.basename(vp) for vp in sorted(keep) if vp not in sa or vp not in pc]
     if miss:
         raise SystemExit(f"[videophy_eval] {a.bench}: 유효한 SA·PC 점수가 없는 video {len(miss)} 개 (예 {miss[:3]}) → 집계하지 않음")
+    order = list(dict.fromkeys(vp for vp, _ in caps))                    # 집계 순서 = caption 목록 순서 (shard 로 나눠 들여와도 같은 합)
+    sa, pc = {vp: sa[vp] for vp in order}, {vp: pc[vp] for vp in order}
     if a.bench == "videophy":
         thr = lambda d: sum(v >= 0.5 for v in d.values()) / len(d)
         res = {"bench": "VideoPhy (VideoCon-Physics)", "n": len(pc), "SA": thr(sa), "PC": thr(pc),
@@ -232,7 +293,14 @@ def main(argv=None):
     ap.add_argument("--videos", required=True, help="mp4 폴더"); ap.add_argument("--captions", required=True, help="csv: video (파일 이름), caption")
     ap.add_argument("--ckpt", required=True); ap.add_argument("--eval_dir", required=True); ap.add_argument("--record_dir", required=True)
     ap.add_argument("--batch_size", type=int, default=8); ap.add_argument("--limit", type=int, default=0)
+    SH.add_shard_args(ap)   # 여러 GPU: shard 마다 record_dir/shard_s<i>of<n>/ 에 점수, 끝에 --num_shards 1 (기본) 로 다시 → 들여와 남은 것 평가·집계
+    MG.add_args(ap)         # --num_gpus N: GPU 마다 worker (common/multi_gpu.py), --batch_size 는 GPU 당, 끝에 N = 1 과 같은 record·eval 로 합침
     a = ap.parse_args(argv)
+    SH.check_shard(a.shard_id, a.num_shards)
+    if a.num_gpus > 1:
+        if a.num_shards > 1:
+            raise SystemExit("[videophy_eval] --num_gpus 와 --num_shards 는 함께 쓰지 않음")
+        MG.check_num_gpus(a.num_gpus)
     for k in ("ckpt", "videos", "captions", "eval_dir", "record_dir"):        # subprocess 는 다른 cwd 에서 돎 → 모두 절대 경로
         setattr(a, k, os.path.abspath(getattr(a, k)))
     rows = list(csv.DictReader(open(a.captions)))
@@ -250,15 +318,75 @@ def main(argv=None):
     os.makedirs(a.record_dir, exist_ok=True)
     pre = "videophy" if a.bench == "videophy" else "videophy2"
     col, pcol = (2, 0) if a.bench == "videophy" else (3, 1)
+    lo, hi = RANGE[a.bench]
+    sharded = a.num_shards > 1
+    if sharded:                                  # 이 shard 의 video 만, 자기 record 폴더에 (shard 끼리 같은 파일에 쓰지 않음)
+        caps_all, caps = caps, SH.shard_items(caps, a.shard_id, a.num_shards, a.batch_size)   # batch 통째로: 공식 script 의 batch 구성 (padding) 이 N = 1 과 같게
+        a.record_dir = shard_dir(a.record_dir, a.shard_id, a.num_shards); os.makedirs(a.record_dir, exist_ok=True)
     check_fingerprint(a, caps, pre)
+    if not sharded:
+        n_in = import_shards(a, caps, pre, col, pcol, lo, hi)
+        if n_in:
+            print(f"[videophy_eval] shard 점수 {n_in} video 를 들여옴", flush=True)
+    if a.num_gpus > 1:
+        for t in ("sa", "pc"):
+            trim_partial(os.path.join(a.record_dir, f"{pre}_{t}.csv"))
+        scored = lambda d: [read_scored(os.path.join(d, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
+        left = [vp for vp, _ in caps if not all(vp in s for s in scored(a.record_dir))]
+        if left:
+            import glob
+            def cnt():
+                n = 0
+                for vp, _ in caps:
+                    for d in [a.record_dir] + glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*")):
+                        if all(vp in s for s in scored(d)):
+                            n += 1; break
+                return n
+            rc = MG.run_on_gpus("utils_local.physbench.videophy_eval", argv if argv is not None else sys.argv[1:], a.num_gpus,
+                                os.path.join(a.record_dir, "log"), done_fn=cnt, total=len(caps), desc=f"{a.bench} ×{a.num_gpus}gpu")
+            if rc:
+                return rc
+            import_shards(a, caps, pre, col, pcol, lo, hi)
     for t in ("sa", "pc"):
         trim_partial(os.path.join(a.record_dir, f"{pre}_{t}.csv"))
-    lo, hi = RANGE[a.bench]
     todos = {t: [c for c in caps if c[0] not in read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi)] for t in ("sa", "pc")}
-    print(f"[videophy_eval] {a.bench}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
-    if todos["sa"] or todos["pc"]:
-        (videophy1 if a.bench == "videophy" else videophy2)(a, todos, a.record_dir)
+    if sharded:                                  # 부모 record (다른 N 의 shard 를 들여온 곳) 에 이미 있는 점수는 다시 재지 않음
+        parent = os.path.dirname(a.record_dir)
+        for t in ("sa", "pc"):
+            pp = os.path.join(parent, f"{pre}_{t}.csv"); trim_partial(pp)
+            have = read_scored(pp, col, pcol, lo, hi)
+            todos[t] = [c for c in todos[t] if c[0] not in have]
+    # batch = caps 의 고정된 묶음 (batch_size): 빠진 점수가 하나라도 있는 batch 는 통째로 다시 (공식 script 의 batch 안 padding 이
+    #   끊기지 않은 실행과 같게; 이미 있던 점수는 같은 batch 에서 다시 나온 줄이 뒤에 붙음 — read_scored 는 마지막 줄)
+    for t in ("sa", "pc"):
+        miss = {c[0] for c in todos[t]}
+        todos[t] = [c for s in range(0, len(caps), a.batch_size) for blk in [caps[s:s + a.batch_size]] if any(x[0] in miss for x in blk) for c in blk]
+    sh = f" shard {a.shard_id}/{a.num_shards}" if sharded else ""
+    print(f"[videophy_eval] {a.bench}{sh}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
+    n_todo = len(todos["sa"]) + len(todos["pc"])
+    if a.num_gpus > 1 and n_todo:
+        raise SystemExit(f"[videophy_eval] worker 뒤에도 점수가 없는 video (SA {len(todos['sa'])} · PC {len(todos['pc'])}) → 같은 명령으로 다시")
+    with SH.progress(2 * len(caps), 2 * len(caps) - n_todo, f"{a.bench}{sh}", "score") as bar:   # 공식 script (SA·PC) 가 끝나면 한 번에 (안쪽 진행은 공식 script 의 출력)
+        if n_todo:
+            (videophy1 if a.bench == "videophy" else videophy2)(a, todos, a.record_dir)
+            bar.update(n_todo)
+    if sharded:                                  # shard: 맡은 video 가 모두 유효한 SA·PC 를 가져야 0 (자기 폴더 또는 부모 record)
+        sa, pc = ({**read_scored(os.path.join(os.path.dirname(a.record_dir), f"{pre}_{t}.csv"), col, pcol, lo, hi),
+                   **read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi)} for t in ("sa", "pc"))
+        miss = [os.path.basename(vp) for vp, _ in caps if vp not in sa or vp not in pc]
+        if miss:
+            raise SystemExit(f"[videophy_eval]{sh}: 유효한 SA·PC 점수가 없는 video {len(miss)} 개 (예 {miss[:3]}) → 같은 명령으로 다시")
+        print(f"[videophy_eval]{sh} 끝 → 모든 shard 뒤 같은 명령을 --num_shards 1 로 (들여와 집계)", flush=True)
+        return 0
     summarize(a, caps)
+    if a.num_gpus > 1:                           # 다 들여왔으면 그 shard 폴더만 지움 (N = 1 과 같은 record 꼴; 다른 bench·목록 밖 점수가 남은 폴더는 둠)
+        import glob, shutil
+        main_s = [read_scored(os.path.join(a.record_dir, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
+        other = "videophy2" if pre == "videophy" else "videophy"
+        for d in glob.glob(os.path.join(glob.escape(a.record_dir), "shard_s*of*")):
+            mine = [read_scored(os.path.join(d, f"{pre}_{t}.csv"), col, pcol, lo, hi) for t in ("sa", "pc")]
+            if all(set(m) <= set(s) for m, s in zip(mine, main_s)) and not glob.glob(os.path.join(glob.escape(d), f"{other}_*")):
+                shutil.rmtree(d)
     return 0
 
 

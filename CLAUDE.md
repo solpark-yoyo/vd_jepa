@@ -28,7 +28,7 @@
 
 ## 환경
 
-- 오프라인: image `vd-jepa:h100` (`env/load.sh`: ddiff tar → image; python `/ddiff-base/py3.10-torch2.9.0/.venv/bin/python`, torch 2.9.0+cu126). 온라인 4090: conda env `vd` (py3.10, torch 2.5.1), `PYTHONNOUSERSITE=1`.
+- 오프라인: image `vd-jepa:h100` (`../env/load.sh` = vd_jepa/env, 2026-11-27 ROOT 옆으로 옮김 (code 는 `env_dir`: ENV_ROOT > ROOT/env > ROOT/../env): ddiff tar → image; python `/ddiff-base/py3.10-torch2.9.0/.venv/bin/python`, torch 2.9.0+cu126). 온라인 4090: conda env `vd` (py3.10, torch 2.5.1), `PYTHONNOUSERSITE=1`.
 - python 고르기: `B_PYTHON` > image python > conda env vd (`shells/others/_common.sh`).
 - 시험: `bash shells/others/check/pytest.sh` (CPU), 전체 점검 `bash shells/others/check/smoke.sh`.
 

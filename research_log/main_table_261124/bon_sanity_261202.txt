@@ -1,0 +1,52 @@
+VP2 known 295 per col [100  63  58  74] cross-arm conflicts 0 missing 105
+
+[1]
+50 per seed PC [0.2  0.14 0.12 0.14] SA [0.44 0.36 0.44 0.44] PCraw [0.288 0.278 0.252 0.268] SAraw [0.401 0.372 0.393 0.423] | random PC 0.150 SA 0.420
+   c0 - mean(c1..3) PC +0.067 [-0.047,+0.193] SA +0.027 [-0.087,+0.140] PCraw +0.022 [-0.027,+0.071] SAraw +0.005 [-0.074,+0.083]
+   50 base PC 0.20 vs random +0.050 [-0.035,+0.145] vs base +0.000 [+0.000,+0.000] raw vs random +0.016 [-0.020,+0.053] raw vs base +0.000 [+0.000,+0.000]
+   50 base SA 0.44 vs random +0.020 [-0.065,+0.105] vs base +0.000 [+0.000,+0.000] raw vs random +0.004 [-0.054,+0.066] raw vs base +0.000 [+0.000,+0.000]
+   50 wmreward PC 0.20 vs random +0.050 [-0.035,+0.140] vs base +0.000 [-0.140,+0.140] raw vs random +0.040 [+0.006,+0.073] raw vs base +0.023 [-0.028,+0.075]
+   50 wmreward SA 0.42 vs random +0.000 [-0.060,+0.060] vs base -0.020 [-0.120,+0.080] raw vs random -0.007 [-0.044,+0.032] raw vs base -0.011 [-0.087,+0.064]
+   50 vjs PC 0.18 vs random +0.030 [-0.050,+0.115] vs base -0.020 [-0.100,+0.060] raw vs random +0.004 [-0.031,+0.039] raw vs base -0.012 [-0.041,+0.015]
+   50 vjs SA 0.42 vs random +0.000 [-0.080,+0.080] vs base -0.020 [-0.060,+0.000] raw vs random +0.006 [-0.049,+0.060] raw vs base +0.002 [-0.041,+0.036]
+   50 voe PC 0.16 vs random +0.010 [-0.065,+0.090] vs base -0.040 [-0.180,+0.100] raw vs random +0.004 [-0.028,+0.038] raw vs base -0.012 [-0.066,+0.041]
+   50 voe SA 0.42 vs random +0.000 [-0.080,+0.080] vs base -0.020 [-0.160,+0.100] raw vs random -0.009 [-0.064,+0.045] raw vs base -0.013 [-0.103,+0.076]
+   50 pc_oracle PC 0.44 vs random +0.290 [+0.195,+0.385] vs base +0.240 [+0.120,+0.360] raw vs random +0.156 [+0.134,+0.180] raw vs base +0.140 [+0.100,+0.181]
+   50 pc_oracle SA 0.44 vs random +0.020 [-0.070,+0.110] vs base +0.000 [-0.100,+0.120] raw vs random +0.036 [-0.024,+0.097] raw vs base +0.032 [-0.034,+0.103]
+   50 aprx_vjs_top1 PC 0.10 vs random -0.050 [-0.120,+0.025] vs base -0.100 [-0.220,+0.000] raw vs random -0.026 [-0.058,+0.007] raw vs base -0.042 [-0.090,+0.005]
+   50 aprx_vjs_top1 SA 0.42 vs random +0.000 [-0.080,+0.080] vs base -0.020 [-0.100,+0.060] raw vs random +0.009 [-0.045,+0.065] raw vs base +0.005 [-0.057,+0.066]
+   50 aprx_vjs_top2 PC 0.10 vs random -0.050 [-0.120,+0.025] vs base -0.100 [-0.220,+0.000] raw vs random -0.023 [-0.051,+0.007] raw vs base -0.039 [-0.085,+0.006]
+   50 aprx_vjs_top2 SA 0.42 vs random +0.000 [-0.085,+0.080] vs base -0.020 [-0.100,+0.060] raw vs random +0.011 [-0.046,+0.067] raw vs base +0.008 [-0.057,+0.068]
+   50 aprx_vjs_top4 PC 0.12 vs random -0.030 [-0.105,+0.050] vs base -0.080 [-0.200,+0.020] raw vs random -0.020 [-0.052,+0.012] raw vs base -0.036 [-0.083,+0.008]
+   50 aprx_vjs_top4 SA 0.48 vs random +0.060 [-0.025,+0.145] vs base +0.040 [-0.060,+0.140] raw vs random +0.049 [-0.004,+0.104] raw vs base +0.045 [-0.014,+0.109]
+100 per seed PC [0.19 0.12 0.11 0.1 ] SA [0.43 0.34 0.39 0.45] PCraw [0.282 0.245 0.232 0.235] SAraw [0.402 0.363 0.38  0.42 ] | random PC 0.130 SA 0.403
+   c0 - mean(c1..3) PC +0.080 [+0.003,+0.160] SA +0.037 [-0.037,+0.113] PCraw +0.044 [+0.010,+0.081] SAraw +0.015 [-0.038,+0.068]
+   100 base PC 0.19 vs random +0.060 [+0.003,+0.120] vs base +0.000 [+0.000,+0.000] raw vs random +0.033 [+0.007,+0.060] raw vs base +0.000 [+0.000,+0.000]
+   100 base SA 0.43 vs random +0.028 [-0.028,+0.085] vs base +0.000 [+0.000,+0.000] raw vs random +0.011 [-0.029,+0.051] raw vs base +0.000 [+0.000,+0.000]
+   100 wmreward PC 0.17 vs random +0.040 [-0.013,+0.095] vs base -0.020 [-0.100,+0.060] raw vs random +0.031 [+0.008,+0.054] raw vs base -0.003 [-0.039,+0.032]
+   100 wmreward SA 0.39 vs random -0.013 [-0.062,+0.037] vs base -0.040 [-0.110,+0.030] raw vs random -0.018 [-0.052,+0.014] raw vs base -0.029 [-0.080,+0.020]
+   100 vjs PC 0.18 vs random +0.050 [-0.005,+0.107] vs base -0.010 [-0.050,+0.030] raw vs random +0.025 [-0.001,+0.052] raw vs base -0.008 [-0.026,+0.008]
+   100 vjs SA 0.46 vs random +0.058 [+0.003,+0.115] vs base +0.030 [-0.010,+0.080] raw vs random +0.027 [-0.010,+0.066] raw vs base +0.016 [-0.011,+0.044]
+   100 voe PC 0.15 vs random +0.020 [-0.028,+0.072] vs base -0.040 [-0.120,+0.040] raw vs random +0.005 [-0.017,+0.028] raw vs base -0.029 [-0.064,+0.005]
+   100 voe SA 0.35 vs random -0.052 [-0.105,+0.000] vs base -0.080 [-0.160,+0.000] raw vs random -0.034 [-0.071,+0.002] raw vs base -0.045 [-0.105,+0.015]
+   100 pc_oracle PC 0.35 vs random +0.220 [+0.158,+0.285] vs base +0.160 [+0.090,+0.240] raw vs random +0.148 [+0.130,+0.168] raw vs base +0.115 [+0.090,+0.142]
+   100 pc_oracle SA 0.43 vs random +0.028 [-0.035,+0.090] vs base +0.000 [-0.080,+0.080] raw vs random +0.022 [-0.018,+0.064] raw vs base +0.011 [-0.041,+0.064]
+   100 aprx_vjs_top1 PC 0.08 vs random -0.050 [-0.090,-0.007] vs base -0.110 [-0.190,-0.030] raw vs random -0.021 [-0.042,+0.001] raw vs base -0.054 [-0.090,-0.020]
+   100 aprx_vjs_top1 SA 0.42 vs random +0.018 [-0.037,+0.072] vs base -0.010 [-0.080,+0.060] raw vs random +0.012 [-0.020,+0.044] raw vs base +0.001 [-0.046,+0.045]
+   100 aprx_vjs_top2 PC 0.08 vs random -0.050 [-0.092,-0.007] vs base -0.110 [-0.190,-0.030] raw vs random -0.024 [-0.044,-0.005] raw vs base -0.058 [-0.092,-0.024]
+   100 aprx_vjs_top2 SA 0.39 vs random -0.013 [-0.065,+0.043] vs base -0.040 [-0.110,+0.030] raw vs random -0.003 [-0.041,+0.032] raw vs base -0.014 [-0.065,+0.035]
+   100 aprx_vjs_top4 PC 0.10 vs random -0.030 [-0.075,+0.018] vs base -0.090 [-0.170,-0.020] raw vs random -0.015 [-0.038,+0.007] raw vs base -0.049 [-0.082,-0.016]
+   100 aprx_vjs_top4 SA 0.42 vs random +0.018 [-0.037,+0.075] vs base -0.010 [-0.080,+0.070] raw vs random +0.015 [-0.020,+0.051] raw vs base +0.004 [-0.047,+0.054]
+slots any/none/all pass PC 35 65 2
+
+[2]
+c0 100 unselected n 100 both+ 19 VPonly 0 VP2only 54 both- 27 Jaccard 0.26 kappa 0.16 rho 0.68 p=6.27e-15 P(VP2+|VP+) 1.00 P(VP2+|VP-) 0.67 P(VP+|VP2+) 0.26 P(VP+|VP2-) 0.00
+   AUC VP->VP2>=4 0.90, VP2>=5 0.83, kappa VP2>=5 0.44 VP2 hist {3.0: 27, 4.0: 46, 5.0: 27}
+c0 first50 n 50 both+ 10 VPonly 0 VP2only 26 both- 14 Jaccard 0.28 kappa 0.18 rho 0.71 p=7.75e-09 P(VP2+|VP+) 1.00 P(VP2+|VP-) 0.65 P(VP+|VP2+) 0.28 P(VP+|VP2-) 0.00
+   AUC VP->VP2>=4 0.91, VP2>=5 0.85, kappa VP2>=5 0.35 VP2 hist {3.0: 14, 4.0: 22, 5.0: 14}
+all known (arm-selected) n 295 both+ 47 VPonly 0 VP2only 167 both- 81 Jaccard 0.22 kappa 0.13 rho 0.63 p=1.05e-34 P(VP2+|VP+) 1.00 P(VP2+|VP-) 0.67 P(VP+|VP2+) 0.22 P(VP+|VP2-) 0.00
+   AUC VP->VP2>=4 0.85, VP2>=5 0.85, kappa VP2>=5 0.42 VP2 hist {3.0: 81, 4.0: 151, 5.0: 63}
+within pairs 312 VP2 tied 178 concordant 110 / 128
+50 oracle VP+ 0.44 VP2+ 0.82 both 0.44 | base 0.20 0.72 both 0.20 oracle-base VP +0.240 [+0.120,+0.360] VP2 +0.100 [-0.020,+0.220]
+100 oracle VP+ 0.35 VP2+ 0.83 both 0.35 | base 0.19 0.73 both 0.19 oracle-base VP +0.160 [+0.090,+0.230] VP2 +0.100 [+0.020,+0.190]
+W,H,frames,fps Counter({(832.0, 480.0, 97.0, 24.0): 400})

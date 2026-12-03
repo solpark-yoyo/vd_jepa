@@ -20,9 +20,9 @@
 | `utils_local/common/` | `wd_layout.py` (workdir 경로 조립, `shells/others/_paths.sh` 와 같은 규칙), `video_out.py` |
 | `utils_local/proxy/` | `openvid_zip` (zip range reader) |
 | `utils_local/check/` | agent 점검: `tests/`, `env_check`, `ckpt_manifest`, `check_layout`, `gpu_guard`, `monitor`, migrate script, Codex review prompt |
-| `utils_local/third_party/` | 공식 code 사본 (출처 `SOURCE_*.md`, 고치지 않음) |
+| `baselines/` | 공식 code 사본 (VideoREPA·PhysVid·PhyGenBench·WMReward, 출처 `SOURCE_*.md`, 고치지 않음; 2026-11-27 `utils_local/third_party/` 에서 옮김). code 는 자리를 `BASELINES_ROOT` > `baselines/` > `../baselines/` > `utils_local/third_party/` 순으로 찾음 (python `utils_local/common/baselines.py`, shell `baseline_dir` in `shells/others/_paths.sh`) |
 | `shells/` | 실행 입구·몸통·점검 (`shells/README.md`) |
-| `env/` | `Dockerfile`, `requirements*.txt`, `IMAGE.json`, `build.sh`, `load.sh`, `ddiff/`, `h100_full/` |
+| `../env/` (vd_jepa/env, 2026-11-27 ROOT 옆으로 옮김) | `Dockerfile`, `requirements*.txt`, `IMAGE.json`, `build.sh`, `load.sh`, `ddiff/`, `h100_full/` (code 는 `env_dir`: ENV_ROOT > ROOT/env > ROOT/../env) |
 | `workdir/` | 결과만 (아래) |
 | `research_log/` | `physical_aware/` (TODO·계획·LOOP_RESULTS·review/), `jepa_openvid/`, `ckpt_structure_*.md` |
 
@@ -34,7 +34,7 @@
 ## 순서 (오프라인 H100)
 
 ```bash
-bash env/load.sh                                   # ddiff tar → image vd-jepa:h100
+bash ../env/load.sh                                # ddiff tar → image vd-jepa:h100 (env = vd_jepa/env)
 docker run --rm -it --gpus all --shm-size 64g -v $PWD:/workspace/root -w /workspace/root vd-jepa:h100 bash
 bash shells/others/check/ckpt_check.sh                    # ckpt/ 가 목록대로인지
 bash shells/others/check/preflight_official.sh     # 정석 설정 입력이 다 있는지 (읽기만)
@@ -42,17 +42,24 @@ bash shells/others/check/smoke.sh                         # DRY_RUN + 단위 시
 bash shells/offline/exp_main/_all/official_all_models.sh
 ```
 
-자세한 것: `shells/README.md`, `research_log/physical_aware/OFFLINE_RUNBOOK_261118.md`, `env/README.md`.
+자세한 것: `shells/README.md`, `research_log/physical_aware/OFFLINE_RUNBOOK_261118.md`, `../env/README.md`.
 
-## GitHub 에 없는 것 (2026-12-03)
+## GitHub 에 없는 것 (2026-12-03, A6000 판)
 
-- `ckpt/` (258 GB): HF `ParkSol/ori_vd_jepa` 에 있음. 구조는 `research_log/ckpt_structure_261116.md`.
-- `datasets/`, `workdir/`, `env/h100_full/`, `env/ddiff/` (docker image tar), mp4·latent·가중치 파일: 올리지 않음 (`.gitignore`).
-- `utils_local/third_party/` 중 upstream 그대로인 것은 아래 commit 으로 받는다 (`PhysVid/` 는 repo 에 포함).
+- `ckpt/` : HF `ParkSol/ori_vd_jepa` 에 있음. 구조는 `research_log/ckpt_structure_261116.md`.
+- `datasets/`, `workdir/`, mp4·latent·가중치 파일, `.err/.out/.log` 실행 로그, Codex 리뷰 원본 기록 (`research_log/**/review/*.jsonl`): 올리지 않음 (`.gitignore`).
+- `env/` : repo 에는 작은 파일 (Dockerfile·requirements·build/load.sh 등) 만 있음. A6000 에서는 `vd_jepa/env` (ROOT 옆) 에 있고, code 는 ENV_ROOT > ROOT/env > ROOT/../env 순으로 찾음. `env/h100_full/`, `env/ddiff/` (docker tar), `env/conda_envs/` 는 올리지 않음.
+- `baselines/` 중 upstream 그대로인 것은 아래 commit 으로 받는다 (`PhysVid/`, `alltracker/` 는 repo 에 포함, 출처는 `baselines/SOURCE_*.md`).
 
 | 폴더 | upstream | commit |
 |---|---|---|
-| `utils_local/third_party/PhyGenBench` | https://github.com/OpenGVLab/PhyGenBench | f8642cb |
-| `utils_local/third_party/VideoREPA` | https://github.com/aHapBean/VideoREPA | 8d581dc |
-| `utils_local/third_party/WMReward` | https://github.com/facebookresearch/WMReward | f2af537 |
-| `utils_local/third_party/WMReward/vjepa2` | https://github.com/facebookresearch/vjepa2 | c2963a4 |
+| `baselines/PhyGenBench` | https://github.com/OpenGVLab/PhyGenBench | f8642cb |
+| `baselines/VideoREPA` | https://github.com/aHapBean/VideoREPA | 8d581dc |
+| `baselines/WMReward` | https://github.com/facebookresearch/WMReward | f2af537 |
+| `baselines/WMReward/vjepa2` | https://github.com/facebookresearch/vjepa2 | c2963a4 |
+| `baselines/EvalCrafter` | https://github.com/evalcrafter/EvalCrafter | 1275bda (+ `_pylib/`: `SOURCE_EvalCrafter.md` 의 pip --target) |
+| `baselines/GeoPhys` | https://github.com/ChristianInterno/GeoPhys | de81c33 |
+| `baselines/physics-IQ-benchmark` | https://github.com/google-deepmind/physics-IQ-benchmark | 1f86fc8 |
+| `baselines/CORnet` | https://github.com/dicarlolab/CORnet | d0cc17d |
+| `baselines/vonenet` | https://github.com/dicarlolab/vonenet | 3c3a0b2 |
+| `baselines/VBench` | https://github.com/Vchitect/VBench | fd18b3d (.git 지운 사본) |

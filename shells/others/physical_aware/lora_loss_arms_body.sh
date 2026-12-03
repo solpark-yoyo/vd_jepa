@@ -48,7 +48,7 @@ for f in "${NEED[@]}"; do
 done
 [[ "${B9_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B9_VP2=0 으로 빼기)" 3
 BASE_MODEL="$(basename "${WAN}")"
-EP="${B9_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
+EP="${B9_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
 CLIPS="${B9_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
 # 학습 latent 캐시 (2026-11-19 owner: method 마다 따로) = wd_latent_dir <바탕> <prefix>_<H>x<W>_T=<T>_<학습 arm 의 method 폴더 이름 (+ 로 이음)>
 #   → workdir/<mode>/<exp>/<바탕>/_data/physical_aware/latents/<이름> (같은 이름의 옛 datasets/physical_aware/aux_latents/<이름>/manifest.json 이 있으면 그것).
@@ -139,7 +139,8 @@ check_train_settings() {
 }
 check_train_settings early
 gpu() {   # GPU 단계: 남의 process 에 양보 (online; offline 서버는 혼자 씀) → lock → 명령
-  if [[ "${DRY_RUN}" != 1 && "${FRONT_MODE:-${MODE:-online}}" != offline ]]; then source "$(wd_shell check/gpu_yield.sh)" && gpu_yield || return 1; fi
+  # YIELD_GPU=0 을 명시하면 양보 생략 (A6000 다중 GPU: gpu_yield 는 서버 전체 process 를 보므로 남의 GPU 가 늘 차 있으면 끝없이 기다림; 2026-11-27 사용자 지시). 비어 있으면 예전처럼 양보.
+  if [[ "${DRY_RUN}" != 1 && "${FRONT_MODE:-${MODE:-online}}" != offline && "${YIELD_GPU-}" != 0 ]]; then source "$(wd_shell check/gpu_yield.sh)" && gpu_yield || return 1; fi
   if [[ -n "${GPU_LOCK:-}" && "${DRY_RUN}" != 1 ]]; then flock "${GPU_LOCK}" "$@"; else "$@"; fi
 }
 export PYTHONDONTWRITEBYTECODE=1

@@ -16,7 +16,7 @@ DRY_RUN="${DRY_RUN:-0}"; SMOKE="${SMOKE:-0}"; SEED="${EVAL_SEED:-42}"; GEN_BATCH
 CKPT=Wan2.2-TI2V-5B-Diffusers; CKO="${ROOT:?}/ckpt/original_ckpt"; A="${ROOT}/examples/assets/physical_aware"
 declare -F pick_python > /dev/null || source "${ROOT:?}/shells/others/_common.sh"
 PY="${B_PYTHON:-$(pick_python)}"
-VP_OFFICIAL="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"
+VP_OFFICIAL="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"
 if [[ "${SMOKE}" == 1 ]]; then
   HH=256; WW=448; TT=17; NFE=2; JT_D=8; JS_D=2; OFF_D=1
   VP_SET=vp10first1; VP_TXT="${A}/prompts_smoke1.txt"; N2=1; NG=1; V2="${A}/videophy2/online10.csv"; PG="${A}/phygenbench/online10.csv"

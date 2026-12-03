@@ -1,0 +1,6 @@
+- [table.py:224](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/table.py:224) — **MAJOR**: `--prereg`에 임의의 proxy와 데이터셋을 지정해도 “사전 등록 판정”으로 표시하므로 dev 결과나 등록된 4개 검정과 다른 결과를 확증 결과로 오인할 수 있습니다. **수정:** 등록된 보류 DB, 두 proxy와 두 DB를 검증한 경우에만 해당 판정을 출력하세요.
+- [phyprobe_score.py:49](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/phyprobe_score.py:49) — **MAJOR**: `model_fp`에 PE-Core backbone 가중치와 `perception_models` 버전이 없어 변경 후에도 이전 점수를 재사용하거나 서로 다른 모델의 점수를 합칠 수 있습니다. **수정:** backbone 체크포인트 해시와 관련 코드·전처리 의존성 버전을 지문에 포함하세요.
+- [vjepa_proxy_beats_wmreward.sh:51](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjepa_proxy_pc/vjepa_proxy_beats_wmreward.sh:51) — **MINOR**: ROOT 밖에서 상대 경로로 실행하면 `DETACH=1` 재실행이 변경된 작업 디렉터리에서 `$0`을 찾아 실패합니다. **수정:** `cd` 전에 스크립트의 절대 경로를 저장해 재실행에 사용하세요.
+- [vjepa_proxy_beats_wmreward.sh:23](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjepa_proxy_pc/vjepa_proxy_beats_wmreward.sh:23) — **MINOR**: 공통 초기화는 `HOME`이 없거나 쓸 수 없으면 `/tmp/vd_jepa_home_<uid>`를 생성해 `workdir/` 밖에 씁니다. **수정:** 공통 초기화 전에 fallback 경로를 `workdir/` 내부로 지정하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 2 MINOR)

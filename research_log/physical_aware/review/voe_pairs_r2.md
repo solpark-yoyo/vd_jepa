@@ -1,0 +1,7 @@
+- [voe_pairs.py:101](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:101) — **MAJOR** — 기준 점수는 CSV에서 읽고 clip 지문은 별도 WMReward 기록에서 확인하므로, 재측정 후 오래된 CSV가 현재 clip의 점수로 통과할 수 있으며 Full VJS와 PC의 출처도 검증되지 않습니다. 수정: 각 점수의 원천과 clip 지문 및 CSV 값의 일치를 검증하거나 검증된 원천에서 직접 읽으세요.
+- [voe_pairs.py:81](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:81) — **MAJOR** — raw 설정의 이름만 비교해 실제 stride, context, 방향, window 또는 `code_ver`가 다른 자료도 받아들입니다. 수정: 전체 `configs`, `win`, `wstride`, `code_ver`를 기대 추출 조건과 비교하세요.
+- [voe_pairs.py:56](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:56) — **MAJOR** — 완전한 장면 쌍이 통째로 빠진 목록도 허용해 명시된 100쌍 대신 일부만으로 순위와 검정을 계산할 수 있습니다. 수정: 지정된 100개 장면과 200개 영상의 목록 완전성을 검증하세요.
+- [voe_pairs.py:140](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:140) — **MAJOR** — 영상별 CSV의 `ours (VoE)`는 정의된 정규화 점수가 아니라 `2 * sum(rank)`여서 정의보다 `6n`배 큽니다. 수정: 정수 합은 짝 판정에 유지하고 CSV에는 `rsum2 / (2 * len(CFGS) * n)`을 기록하세요.
+- [voe_pairs.py:126](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/voe_pairs.py:126) — **MINOR** — context 행 이름의 `|`가 Markdown 열 구분자로 해석되어 결과 표의 열이 어긋납니다. 수정: 행 이름의 `|`를 이스케이프하거나 다른 구분자로 바꾸세요.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

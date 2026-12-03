@@ -1,0 +1,10 @@
+- [shells/offline/common/multi_gpu.sh:35](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:35) — **MAJOR** — `run_sharded`를 `| tee`로 호출하면 감시 대상이 상위 호출자가 아닌 파이프라인 subshell이므로, 상위 bash가 `SIGKILL`돼도 shard가 계속 실행될 수 있다. 호출자의 생명주기를 추적하거나 파이프라인 밖에서 실행하도록 수정한다.
+- [shells/offline/common/multi_gpu.sh:66](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:66) — **MAJOR** — 모든 shard를 띄운 뒤 감시자를 시작하므로 그전에 부모가 `SIGKILL`되면 이미 실행된 shard의 자손이 남을 수 있다. 첫 shard 전에 감시자를 시작하고 process group을 등록한다.
+- [utils_local/common/shard.py:90](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:90) — **MAJOR** — 실행 지문 없이 기존 `out`과 shard 조각을 합쳐 오래된 결과로 누락을 채우거나 최신 `out`을 덮어쓸 수 있다. 입력·설정 지문을 검증하고 현재 실행에 속하는 결과만 병합한다.
+- [utils_local/common/shard.py:92](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:92) — **MAJOR** — 기본 `--need`가 비어 있어 `NaN`이나 `Infinity`가 든 행도 완료로 인정해 저장한다. 비유한 값을 기본적으로 거부하고 필수 수치 필드를 검증한다.
+- [utils_local/check/tests/common/test_multi_gpu.py:26](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/common/test_multi_gpu.py:26) — **MAJOR** — 테스트 worker가 잘린 JSONL 꼬리 뒤에 그대로 append하므로 재개 시 첫 정상 행이 손실될 수 있다. append 전에 꼬리를 복구하고 쓰기 도중 중단된 경우를 테스트한다.
+- [utils_local/check/tests/common/test_multi_gpu.py:82](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/check/tests/common/test_multi_gpu.py:82) — **MAJOR** — 기준 실행도 4개 shard여서 요구된 단일 실행과 shard 결과의 동등성을 검증하지 못한다. batch 1 단일 실행을 기준으로 shard 병합 및 재개 결과를 비교한다.
+- [utils_local/common/shard.py:56](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/common/shard.py:56) — **MINOR** — `num_shards`가 0 이하이어도 기존 `out`만 읽고 병합 성공을 반환할 수 있다. 병합 진입 시 `num_shards >= 1`을 검증한다.
+- [shells/offline/common/multi_gpu.sh:77](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/offline/common/multi_gpu.sh:77) — **MINOR** — 누적 로그 전체에서 마지막 tqdm을 읽어 재실행이 진행률 출력 전에 실패하면 이전 실행의 완료 수치를 표시한다. 현재 실행에서 추가된 로그 구간만 읽는다.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 2 MINOR)

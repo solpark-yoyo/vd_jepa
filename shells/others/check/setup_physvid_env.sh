@@ -7,7 +7,7 @@
 # =====================================================================================================
 set -u -o pipefail
 export PATH=/usr/local/bin:/usr/bin:/bin:${PATH} PYTHONNOUSERSITE=1 TMPDIR="${HOME}/tmp" PIP_NO_INPUT=1
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"; SRC="${ROOT}/utils_local/third_party/PhysVid"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"; source "${ROOT}/shells/others/_paths.sh" || exit 2; SRC="$(baseline_dir PhysVid)"   # 공식 repo 자리
 CONDA="${HOME}/anaconda3/bin/conda"; ENV_DIR="${HOME}/anaconda3/envs/physvid"; PY="${ENV_DIR}/bin/python"
 run() { echo "+ $*"; [[ "${DRY_RUN:-0}" == 1 ]] || "$@" || { echo "[physvid_env] 실패: $*" >&2; exit 1; }; }
 [[ -x "${PY}" ]] || run "${CONDA}" create -y -n physvid python=3.12

@@ -1,0 +1,8 @@
+- [extract.py:56](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:56) — **MAJOR** — v1은 원본 FPS를 그대로 사용하므로 FPS가 다른 영상의 `surp_s2`·`surp_s4` 등이 서로 다른 실제 시간 간격을 측정합니다. 수정: 공통 FPS로 재표본화한 새 원자료 판을 사용하거나 실제 시간 기준으로 window를 구성하세요.
+- [extract.py:46](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:46) — **MAJOR** — PC 상관이 가장 좋았던 간격을 보고 v2 설정을 확장한 뒤 같은 영상에서 평가하므로 선택된 proxy의 성능을 독립적인 검증 결과로 해석할 수 없습니다. 수정: proxy와 판정 기준을 고정한 뒤 별도 보류 영상에서 평가하고 전체 시도에 대한 다중 비교를 보정하세요.
+- [extract.py:98](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:98) — **MAJOR** — 재개 검사는 `mean_*`의 유한성만 확인하므로 `err_*`·`pers_*`·`feat_*`의 잘못된 shape나 비유한 값이 있는 NPZ도 완료로 처리합니다. 수정: 모든 배열의 예상 shape와 허용된 위치를 제외한 유한성을 검증한 뒤 재사용하세요.
+- [extract.py:264](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:264) — **MAJOR** — `condition.json`에 추출 코드와 전처리 구현의 버전이 없어 구현을 바꿔도 기존 NPZ를 건너뛰고 서로 다른 계산 결과를 섞을 수 있습니다. 수정: 추출·전처리 코드의 지문을 조건에 포함하고 불일치 시 재추출을 요구하세요.
+- [plugins.py:191](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/plugins.py:191) — **MAJOR** — `surp_s4_d1` 설명은 window가 원본 1프레임씩 이동한다고 하지만 실제로는 간격 4로 고른 열에서 한 칸씩, 즉 원본 4프레임씩 이동합니다. 수정: 원본 프레임마다 시작점을 생성해 네 위상을 모두 평가하거나 proxy 설명을 실제 이동 단위로 고치세요.
+- [plugins.py:159](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/plugins.py:159) — **MINOR** — 특징 차이가 0인 구간에서 정의되지 않은 방향 사이 각도를 `π/2`로 계산해 정지 구간을 굴곡으로 취급합니다. 수정: 영벡터가 포함된 쌍을 제외하고 유효한 쌍이 없는 경우를 명시적으로 처리하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

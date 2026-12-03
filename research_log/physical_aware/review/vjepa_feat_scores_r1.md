@@ -1,0 +1,9 @@
+- [utils_local/physical_aware/vjepa_feat_scores.py:141](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:141) — **MAJOR**: 전체 IntPhys 데이터의 표준편차를 모든 교차검증 fold에 사용해 검증 장면 정보가 학습에 누출됩니다. 수정: fold마다 학습 장면만으로 표준편차를 계산하세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:89](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:89) — **MAJOR**: 같은 장면의 중복 라벨은 덮어쓰고 불완전한 짝은 조용히 제외하므로 잘못된 짝으로 학습할 수 있습니다. 수정: 장면마다 같은 번호의 `Possible`과 `Impossible`이 정확히 하나씩 있는지 검증하세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:165](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:165) — **MAJOR**: DB별 CSV를 먼저 덮어쓴 뒤 후속 계산이 실패하면 새 CSV와 이전 JSON·표가 섞여 남습니다. 수정: 전체 계산을 완료한 뒤 결과를 일괄 공개하거나 실패 시 기존 결과를 무효화하세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:57](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:57) — **MAJOR**: `frame_diff`와 `png_bpp`의 유한성을 검사하지 않아 무한대가 정상 순위로 처리되어 잘못된 proxy가 만들어질 수 있습니다. 수정: 입력 지표와 계산 결과가 모두 유한한지 검증하고 아니면 중단하세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:165](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:165) — **MAJOR**: `--out_dir`에 제한이 없어 결과를 `workdir/` 밖에도 쓸 수 있습니다. 수정: 정규화된 출력 경로가 `workdir/` 내부인지 확인한 뒤 쓰세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:175](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:175) — **MINOR**: 라벨의 `|`가 Markdown 표의 구분자로 해석되어 두 proxy 행의 열이 어긋납니다. 수정: 표에 넣기 전에 라벨의 `|`를 이스케이프하세요.
+- [utils_local/physical_aware/vjepa_feat_scores.py:188](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_feat_scores.py:188) — **MINOR**: 사용법에 명시된 `--n_perm`을 parser가 지원하지 않아 해당 옵션을 쓰면 실행이 실패합니다. 수정: 옵션을 구현해 검정과 출력 메타데이터에 전달하거나 사용법에서 제거하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 2 MINOR)

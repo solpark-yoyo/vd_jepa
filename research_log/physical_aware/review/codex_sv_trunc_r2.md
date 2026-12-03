@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/truncated_vjs.py:678](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:678) — **MAJOR** — DB별 `ks`가 다르면 선택된 k가 검증 DB에 없어도 표 생성에 성공해 해당 검정을 누락한다. **수정:** 모든 독립 검증 DB에 선택된 k의 행이 있는지 확인하고 없으면 중단한다.
+- [utils_local/physical_aware/truncated_vjs.py:221](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:221) — **MAJOR** — 서로 다른 영상 ID의 basename이 같으면 `motion`이 같은 파일을 두 번 읽고 성공할 수 있다. **수정:** 작업 전에 basename과 stem 충돌을 거부하거나 ID별 경로를 보존한다.
+- [utils_local/physical_aware/sgv_order.py:205](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:205) — **MAJOR** — 디코딩이 기록된 `hi` 이전에 끝나도 프레임이 하나 이상이면 짧은 clip을 성공으로 저장해 VJS와 PC의 구간이 달라질 수 있다. **수정:** `n == hi - lo + 1`을 검증하고 불일치 시 실패 처리한다.
+- [utils_local/physical_aware/sgv_order.py:227](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/sgv_order.py:227) — **MAJOR** — 재개 시 출력 clip의 내용은 검사하지 않아 손상되거나 교체된 파일을 그대로 사용할 수 있다. **수정:** 생성 clip의 해시를 manifest에 기록하고 재개 시 대조한다.
+- [utils_local/jepa_score/sv_trunc.py:37](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/sv_trunc.py:37) — **MINOR** — `eps`가 0 이하이거나 비유한 값이면 `truncated_vjs`와 `full_vjs`가 조용히 `inf` 또는 `NaN`을 반환할 수 있다. **수정:** 두 함수에서 `eps`가 유한한 양수인지 검증한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

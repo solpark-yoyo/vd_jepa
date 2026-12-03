@@ -17,7 +17,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_exp.sh" || exit 2;
 TODO_CRITERION="구축 예 = DB·요약 파일이 만들어짐; 단계별 짝 수·PC 일치율을 결과로 적음 (판정 아님)"
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
-export B20_PROMPT_SRC="${B20_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
+export B20_PROMPT_SRC="${B20_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
 export B20_N_SEEDS="${B20_N_SEEDS:-8}" B20_SEED0="${B20_SEED0:-0}" B20_GEN_H="${B20_GEN_H:-256}" B20_GEN_W="${B20_GEN_W:-448}" B20_GEN_T="${B20_GEN_T:-17}" B20_NFE="${B20_NFE:-20}"
 export B20_JT="${B20_JT:-8}" B20_JSTRIDE="${B20_JSTRIDE:-2}"
 export B28_MARGIN_STD="${B28_MARGIN_STD:-0.5}" B28_UMAG_REL="${B28_UMAG_REL:-0.2}" B28_MET_BATCH="${B28_MET_BATCH:-4}" B28_NEED_PC="${B28_NEED_PC:-1}" B28_N_PERM="${B28_N_PERM:-1000}"

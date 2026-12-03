@@ -1,0 +1,4 @@
+- [shells/others/physical_aware/leading_sgv_body.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/leading_sgv_body.sh:12) — **MAJOR** — 불러온 경로 설정이 환경 변수 `WD_TOPIC`을 검증하지 않아 `WD_TOPIC=../../..`이면 결과와 로그가 `workdir/` 밖에 기록됩니다. **수정:** `WD_TOPIC`을 `physical_aware`로 고정하거나 단일 경로 구성요소인지 검증하세요.
+- [utils_local/physical_aware/truncated_vjs.py:684](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/truncated_vjs.py:684) — **MINOR** — `--full_rtol nan` 또는 `inf`가 score와 SV의 불일치 검사를 무력화합니다. **수정:** 허용오차가 유한한 비음수인지 실행 전에 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

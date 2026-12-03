@@ -1,0 +1,13 @@
+검토한 두 파일은 학습 clip 평가용이며 MOTIVE의 gradient·influence 식을 계산하지 않습니다. 따라서 이 범위에서는 [논문](https://arxiv.org/abs/2601.08828)의 해당 식과 구현이 일치하는지 판정할 수 없습니다.
+
+- [utils_local/motive/db_eval.py:367](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:367) — **MAJOR** — 겹친 clip을 뺀 차집합의 평균 차이를 주 결과로 내므로 shell 헤더의 전체 DB 간 차이와 크기가 달라집니다. 수정: 전체 선택 DB의 비율 차이를 주 추정치로 계산하세요.
+- [utils_local/motive/db_eval.py:373](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:373) — **MAJOR** — 전체 비교에서 양쪽에 공통인 clip을 독립 관측치로 재표집·순열해 CI와 p값이 잘못됩니다. 수정: 공통 id의 의존성을 보존하는 방법을 쓰거나 해당 CI·p값을 생략하세요.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:9](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:9) — **MAJOR** — 관측 차이가 약 0이라는 이유만으로 DB 물리 타당성이 FT 차이를 설명하지 못한다고 결론 내리면 표본 불확실성과 인과관계를 무시합니다. 수정: CI와 사전 정의한 동등성 범위를 함께 해석하고 인과 결론을 제한하세요.
+- [utils_local/motive/db_eval.py:283](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:283) — **MAJOR** — `check_scored`가 저장된 `captions.csv`만 지문과 비교해 현재 pool caption이 바뀌어도 이전 caption의 점수를 허용합니다. 수정: 현재 pool caption을 동일하게 정규화해 저장된 caption과 비교하세요.
+- [utils_local/motive/db_eval.py:290](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:290) — **MAJOR** — `table`만 실행할 때 저장된 평가 코드 지문을 현재 코드와 비교하지 않아 코드 변경 전 점수를 현재 결과로 사용할 수 있습니다. 수정: 저장된 `code`를 `VE.code_id(bench)`와 대조하세요.
+- [utils_local/motive/db_eval.py:436](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:436) — **MAJOR** — `selection.json`의 입력 fingerprint가 있으면 실제 `selected.csv` 내용을 표 이름에 반영하지 않아 선택 결과가 바뀌어도 이전 표를 덮어씁니다. 수정: 실제 CSV 해시를 항상 포함하고 기록된 출력 체크섬을 검증하세요.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:62](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:62) — **MAJOR** — `DETACH=1 ... --num_gpus 2`에서 파싱으로 소진된 인자가 자식에 전달되지 않고 `NUM_GPUS`도 export되지 않아 자식이 기본 1 GPU로 실행됩니다. 수정: 파싱한 GPU 수를 자식에게 명시적으로 전달하세요.
+- [shells/online/exp_main/data_curation/db_eval_videophy.sh:77](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:77) — **MAJOR** — 평가 단계가 `eval`·`record` 하위 경로를 검증 없이 공용 평가기에 넘겨 해당 경로가 외부 symlink이면 `workdir/` 밖에 기록할 수 있습니다. 수정: 평가 전에 두 출력 경로와 하위 symlink를 검사하세요.
+- [utils_local/motive/db_eval.py:255](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:255) — **MINOR** — 반복 횟수가 큰 bootstrap·permutation 작업에 진행 표시가 없어 모든 단계에 tqdm을 적용한다는 프로젝트 규칙을 충족하지 않습니다. 수정: 장시간 반복에 공용 진행 표시를 추가하세요.
+
+VERDICT: REVISE (0 CRITICAL, 8 MAJOR, 1 MINOR)

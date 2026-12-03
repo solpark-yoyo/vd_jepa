@@ -1,0 +1,4 @@
+- [utils_local/physical_aware/b24_bon.py:117](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:117) — **MAJOR** — 기존에 알려진 문제: WMReward 영상 지문이 크기와 앞뒤 1 MiB만 확인하므로, 점수 측정 후 `cand_list` 전에 같은 크기의 영상 중간이 바뀌면 오래된 점수로 후보를 선택할 수 있음. 수정: WMReward 점수 기록·재개·선택에 전체 파일 SHA-256을 사용하고 기존 부분 지문 점수는 재계산.
+- [shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:21](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh:21) — **MINOR** — 공통 런타임이 기본적으로 `HOME/.cache`와 `HOME/tmp`를 만들고 사용하므로 실행 중 쓰기가 `workdir/` 밖에서 발생함. 수정: 공통 런타임을 불러오기 전에 캐시와 임시 디렉터리를 `workdir/` 아래로 지정.
+
+VERDICT: REVISE (0 CRITICAL, 1 MAJOR, 1 MINOR)

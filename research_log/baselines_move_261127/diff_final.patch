@@ -1,0 +1,857 @@
+--- a/README.md
++++ b/README.md
+@@ -20,7 +20,7 @@
+ | `utils_local/common/` | `wd_layout.py` (workdir 경로 조립, `shells/others/_paths.sh` 와 같은 규칙), `video_out.py` |
+ | `utils_local/proxy/` | `openvid_zip` (zip range reader) |
+ | `utils_local/check/` | agent 점검: `tests/`, `env_check`, `ckpt_manifest`, `check_layout`, `gpu_guard`, `monitor`, migrate script, Codex review prompt |
+-| `utils_local/third_party/` | 공식 code 사본 (출처 `SOURCE_*.md`, 고치지 않음) |
++| `utils_local/third_party/` | 공식 code 사본 (출처 `SOURCE_*.md`, 고치지 않음). 자리 = `BASELINES_ROOT` > `baselines/` > `../baselines/` > 여기 (python `utils_local/common/baselines.py`, shell `baseline_dir` in `shells/others/_paths.sh`) |
+ | `shells/` | 실행 입구·몸통·점검 (`shells/README.md`) |
+ | `env/` | `Dockerfile`, `requirements*.txt`, `IMAGE.json`, `build.sh`, `load.sh`, `ddiff/`, `h100_full/` |
+ | `workdir/` | 결과만 (아래) |
+--- a/shells/offline/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh
++++ b/shells/offline/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces.sh
+@@ -11,7 +11,7 @@
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
+ _R="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd -P)"
+ source "${_R}/shells/others/_paths.sh"
+-export B15_PROMPTS="${B15_PROMPTS:-${_R}/utils_local/third_party/VideoREPA/inference/videophy.txt}" B15_LIMIT="${B15_LIMIT-0}"
++export B15_PROMPTS="${B15_PROMPTS:-$(baseline_dir VideoREPA)/inference/videophy.txt}" B15_LIMIT="${B15_LIMIT-0}"
+ export B15_SETTING="${B15_SETTING:-$(wd_setting vp344 42 1 "${B15_H:-480}x${B15_W:-720}x${B15_T:-49}")}" B15_BATCH="${B15_BATCH:-1}" B15_OFFLOAD="${B15_OFFLOAD:-none}"   # H100 (80 GB): 공식 pipe.to("cuda") 그대로; 24 GB 면 B15_OFFLOAD=model
+ export B15_B8_EVAL="${B15_B8_EVAL-}"   # offline 서버에는 online B8_ref 가 없음 → 대조 안 함 (있으면 경로 지정)
+ export B15_VP_BATCH="${B15_VP_BATCH:-8}" B15_VP2="${B15_VP2:-1}" B15_VP_CHUNK="${B15_VP_CHUNK:-50}"
+--- a/shells/offline/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh
++++ b/shells/offline/exp_main/phy_aware/vjs/ours/cogvideox_vjs_loss_beats_videorepa.sh
+@@ -67,7 +67,7 @@
+ RELEASED="${B16_RELEASED:-${CKO}/baselines/videorepa/released/VideoREPA_5B}"
+ VP1="${B16_VIDEOPHY_CKPT:-${CKO}/evaluator/phyeval/videocon_physics}"; VP2="${B16_VIDEOPHY2_CKPT:-${CKO}/evaluator/phyeval/videophy_2_auto}"
+ CLIPS_CSV="${B16_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
+-EP="${B16_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++EP="${B16_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
+ FFMPEG="${B16_FFMPEG:-$(command -v ffmpeg || true)}"
+ GPU_LOCK="${GPU_LOCK-}"
+ set -f; BBS=(${B16_BACKBONES//,/ }); ARMS0=(${B16_ARMS//,/ }); set +f          # here-string 없이 (DRY_RUN 에 임시 파일 안 만듦; Codex r1)
+--- a/shells/offline/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
++++ b/shells/offline/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
+@@ -31,7 +31,8 @@
+ export B12_STEPS="${B12_STEPS:-200}" B12_BATCH="${B12_BATCH:-2}" B12_RANK="${B12_RANK:-16}" B12_LR="${B12_LR:-1e-4}" B12_SEED="${B12_SEED:-0}" B12_DPO_BETA="${B12_DPO_BETA:-5000}"
+ export B12_VJS_SIGN="${B12_VJS_SIGN:-1}" B12_MARGIN_Q="${B12_MARGIN_Q:-0.5}" B12_UMAG_FILTER="${B12_UMAG_FILTER:-median}"
+ export B12_MIN_TRAIN_PAIRS="${B12_MIN_TRAIN_PAIRS:-32}" B12_MIN_TRAIN_HARD="${B12_MIN_TRAIN_HARD:-8}" B12_EXTRA_N="${B12_EXTRA_N:-64}" B12_EXTRA_GEN_BATCH="${B12_EXTRA_GEN_BATCH:-4}"
+-export B12_EXTRA_SRC="${B12_EXTRA_SRC:-utils_local/third_party/VideoREPA/evaluation/VIDEOPHY2/videophy2.csv}"
++source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh" || exit 2   # baseline_dir (공식 repo 자리)
++export B12_EXTRA_SRC="${B12_EXTRA_SRC:-$(baseline_dir VideoREPA evaluation/VIDEOPHY2/videophy2.csv)}"
+ export B12_CLIPS="${B12_CLIPS-${B9_CLIPS}}" B12_H="${B12_H:-${B9_H}}" B12_W="${B12_W:-${B9_W}}" B12_T="${B12_T:-${B9_T}}"
+ export B12_REPA_TEACHER="${B12_REPA_TEACHER:-${B9_REPA_TEACHER}}" B12_REPA_LAYER="${B12_REPA_LAYER:-${B9_REPA_LAYER}}" B12_REPA_DS="${B12_REPA_DS:-${B9_REPA_DS}}"
+ export B12_REPA_COEF="${B12_REPA_COEF:-${B9_REPA_COEF}}" B12_REPA_MARGIN="${B12_REPA_MARGIN:-${B9_REPA_MARGIN}}"
+--- a/shells/offline/physical_aware/_cfg.sh
++++ b/shells/offline/physical_aware/_cfg.sh
+@@ -83,7 +83,7 @@
+ export B14_CLIPS_CSV="${B14_CLIPS_CSV:-${B9_CLIPS_CSV:-}}" B14_CLIPS="${B14_CLIPS:-${B9_CLIPS}}" B14_H="${B14_H:-${B9_H}}" B14_W="${B14_W:-${B9_W}}" B14_T="${B14_T:-${B9_T}}"
+ export B14_STEPS="${B14_STEPS:-${B9_STEPS}}" B14_BATCH="${B14_BATCH:-${B9_BATCH}}" B14_RANK="${B14_RANK:-${B9_RANK}}" B14_LR="${B14_LR:-${B9_LR}}" B14_SEED="${B14_SEED:-${B9_SEED}}"
+ export B14_LAMBDA_MODE="${B14_LAMBDA_MODE:-sched}" B14_LAMBDA0="${B14_LAMBDA0:-0.1}" B14_GATE="${B14_GATE:-d}"
+-export B14_PROMPTS="${B14_PROMPTS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++export B14_PROMPTS="${B14_PROMPTS:-$(ROOT="${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)}"; source "$(dirname "${BASH_SOURCE[0]}")/../../others/_paths.sh" > /dev/null && baseline_dir VideoREPA evaluation/videophy/videophy.txt)}"   # 공식 repo 자리 = baseline_dir
+ export B14_EVAL_SEEDS="${B14_EVAL_SEEDS:-1}" B14_EVAL_SEED0="${B14_EVAL_SEED0:-42}" B14_PROMPT_SET="${B14_PROMPT_SET:-vp344}" B14_TABLE_TAG="${B14_TABLE_TAG:-main}"
+ export B14_GEN_H="${B14_GEN_H:-${B9_GEN_H}}" B14_GEN_W="${B14_GEN_W:-${B9_GEN_W}}" B14_GEN_T="${B14_GEN_T:-${B9_GEN_T}}" B14_NFE="${B14_NFE:-${B9_NFE}}" B14_GEN_BATCH="${B14_GEN_BATCH:-${B9_GEN_BATCH}}"
+ export B14_VP_BATCH="${B14_VP_BATCH:-${B9_VP_BATCH}}" B14_VP2="${B14_VP2:-1}" B14_EXT_ARMS="${B14_EXT_ARMS-}"
+--- a/shells/online/exp_add/vjs_phy/_gen_rank_stage.sh
++++ b/shells/online/exp_add/vjs_phy/_gen_rank_stage.sh
+@@ -20,7 +20,7 @@
+ TODO_CRITERION="예 = 모든 영상에 유한 정확 VJS, prompt 마다 상위·하위 k 개 목록 (구축 완료)"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../physical_aware/_cfg.sh"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
+-export B20_PROMPT_SRC="${B20_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
++export B20_PROMPT_SRC="${B20_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
+ export B20_N_SEEDS="${B20_N_SEEDS:-8}" B20_SEED0="${B20_SEED0:-0}" B20_GEN_H="${B20_GEN_H:-256}" B20_GEN_W="${B20_GEN_W:-448}" B20_GEN_T="${B20_GEN_T:-17}" B20_NFE="${B20_NFE:-20}"
+ export B20_JT="${B20_JT:-8}" B20_JSTRIDE="${B20_JSTRIDE:-2}"
+ export B20_GEN_BATCH="${B20_GEN_BATCH:-2}" B20_JBATCH="${B20_JBATCH:-2}" B20_TOPK="${B20_TOPK:-2}" B20_VJS_SIGN="${B20_VJS_SIGN:-1}"
+--- a/shells/online/exp_add/vjs_phy/_rank_corr_stage.sh
++++ b/shells/online/exp_add/vjs_phy/_rank_corr_stage.sh
+@@ -19,7 +19,7 @@
+ TODO_CRITERION="예 (offline) = PC prompt 안 ρ 평균 > 0, 순열 p < 0.05, 상위−하위 PC > 0, 그 순열 p < 0.05; online 은 판정 안 함"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../physical_aware/_cfg.sh"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
+-export B20_PROMPT_SRC="${B20_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
++export B20_PROMPT_SRC="${B20_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
+ export B20_N_SEEDS="${B20_N_SEEDS:-8}" B20_SEED0="${B20_SEED0:-0}" B20_GEN_H="${B20_GEN_H:-256}" B20_GEN_W="${B20_GEN_W:-448}" B20_GEN_T="${B20_GEN_T:-17}" B20_NFE="${B20_NFE:-20}"
+ export B20_JT="${B20_JT:-8}" B20_JSTRIDE="${B20_JSTRIDE:-2}"
+ export B21_VP_CHUNK="${B21_VP_CHUNK:-32}" B21_VP2="${B21_VP2:-1}" B21_VP_BATCH="${B21_VP_BATCH:-2}" B21_WM_BATCH="${B21_WM_BATCH:-4}" B21_N_PERM="${B21_N_PERM:-1000}"
+--- a/shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh
++++ b/shells/online/exp_main/phy_aware/vjs/baselines/lora_ranks_hold_on_ref_benches.sh
+@@ -107,6 +107,9 @@
+   local arm="$1" name="$2" sig="$3" out="$4"; shift 4
+   local mark="${ARM_ROOT}/${arm}/record/stages/${name}.done" t0 rc
+   inside_workdir "${mark}"
++  if [[ -f "${mark}" && "${EVAL_ID}" != "${EVAL_ID_OLD:-${EVAL_ID}}" && "${sig}" == *"${EVAL_ID}"* && "$(< "${mark}")" == "${sig/"${EVAL_ID}"/"${EVAL_ID_OLD}"}" ]] && outs_ok "${out}"; then
++    [[ "${DRY_RUN}" == 1 ]] || { printf '%s' "${sig}" > "${mark}.tmp" && mv "${mark}.tmp" "${mark}"; }   # 바로 전 판 code 의 완료 표시 → 새 지문으로 (경로 줄만 다름)
++  fi
+   if [[ -f "${mark}" && "$(< "${mark}")" == "${sig}" ]] && outs_ok "${out}"; then echo "[${TODO_ID}] ${arm} ${name}: 끝남, 건너뜀"; return 0; fi
+   t0=$(date +%s); run "$@"; rc=$?
+   [[ "${DRY_RUN}" == 1 ]] && return 0
+@@ -128,14 +131,22 @@
+ PYC=(env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= "${PY}")
+ # 지문: 완료 표시를 다시 쓸 수 있는 조건. 가중치 = 파일 이름·크기·mtime (수십 GB 내용 hash 는 하지 않음), code = 내용, 의존성 = env 의 설치 목록
+ dir_fp() { find -L "$@" -type f -printf '%P %s %T@\n' 2> /dev/null | LC_ALL=C sort | sha256sum | cut -c1-16; }
+-code_fp() { find -L "$@" -type f \( -name '*.py' -o -name '*.json' -o -name '*.yaml' \) -not -path '*/__pycache__/*' -print0 2> /dev/null | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -c1-16; }
++code_fp() { find -L "$@" -type f \( -name '*.py' -o -name '*.json' -o -name '*.yaml' \) -not -path '*/__pycache__/*' -print0 2> /dev/null | xargs -0 -r sha256sum | _fp_compat | baseline_canon | LC_ALL=C sort -k2 | sha256sum | cut -c1-16; }   # 공식 repo 파일 경로는 옛 꼴로 (repo 자리를 옮겨도 같은 값; 2026-11-27)
+ pkg_fp() { local p; for p in "$@"; do echo "${p}"; ls -d "$(dirname "$(dirname "${p}")")"/lib/python*/site-packages/*.dist-info 2> /dev/null; done | LC_ALL=C sort | sha256sum | cut -c1-16; }   # 실제로 쓰는 interpreter 의 경로와 설치 목록
++# 2026-11-27: 공식 repo 경로를 baseline_dir 로 바꾼 판의 파일 내용 sha (새 판=바로 전 판). FP_SUB=1 이면 code_fp 가 새 판 sha 를 전 판 sha 로 읽음
++#   → 바로 전 판으로 만든 run_id.txt·완료 표시를 같은 code 로 인정 (차이가 경로 줄뿐인 것은 diff 로 확인; 파일이 또 바뀌면 sha 가 안 맞아 엄격히 멈춤)
++FP_COMPAT=(08416b611513ef35051eafd0598b113a4914694ea3109dc98c236f4d560dfe1d=0e6ae59b0377c22f96f11b0b0aeec40d2c4e0b869da760fe1cf5b8dbb10694a3   # utils_local/physbench/phygenbench_eval.py
++           784bd5c28b92385524e548bfd5fe822c66d904d8afb0277af51abd5ebfba854b=6fe5f055eb86a8e5cbd8e7bdfcfaec87ddbec5ec57763f279fd7d4994407fb24)  # utils_local/physbench/videophy_eval.py
++_fp_compat() { local x a=(); [[ "${FP_SUB:-0}" == 1 ]] || { cat; return; }; for x in "${FP_COMPAT[@]}"; do a+=(-e "s/^${x%%=*}  /${x#*=}  /"); done; sed "${a[@]}"; }
+ PGB_PY_REAL="${PGB_PY:-${HOME}/anaconda3/envs/phygen/bin/python}"; PGB_IV2_REAL="${PGB_IV2_PY:-${HOME}/anaconda3/envs/phygen_iv2/bin/python}"   # phygenbench_eval 의 기본값과 같음
+ GEN_ID="wan $(dir_fp "${WAN}") code $(code_fp utils_local/jepa_reward/gen.py utils_local/jepa_reward/wan.py) pkg $(pkg_fp "${PY}")"
+-EVAL_ID="code $(code_fp utils_local/physbench/physical_aware_eval.py utils_local/physbench/videophy_eval.py utils_local/physbench/videophy2_tracks.py utils_local/physbench/vp_runner.py utils_local/physbench/phygenbench_eval.py utils_local/physbench/phygen_stubs utils_local/third_party/PhyGenBench/PhyGenEval utils_local/third_party/PhyGenBench/PhyGenBench utils_local/third_party/VideoREPA/evaluation) \
++eval_code() { code_fp utils_local/physbench/physical_aware_eval.py utils_local/physbench/videophy_eval.py utils_local/physbench/videophy2_tracks.py utils_local/physbench/vp_runner.py utils_local/physbench/phygenbench_eval.py utils_local/physbench/phygen_stubs "$(baseline_dir PhyGenBench PhyGenEval)" "$(baseline_dir PhyGenBench PhyGenBench)" "$(baseline_dir VideoREPA evaluation)"; }
++EVAL_CODE="$(eval_code)"; EVAL_CODE_OLD="$(FP_SUB=1 eval_code)"
++EVAL_ID="code ${EVAL_CODE} \
+ weights $(dir_fp "${CKO}/evaluator/phyeval/videophy_2_auto" "${CKO}/evaluator/phyeval/phygenbench/hf_hub") pkg $(pkg_fp "${PY}" "${PGB_PY_REAL}" "${PGB_IV2_REAL}")"
+ # 지문이 바뀌면 같은 폴더의 옛 영상·점수를 하위 평가기가 건너뛰어 섞일 수 있음 → 멈춤 (폴더를 옮기거나 다른 SETTING 으로)
+-RUN_ID="${GEN_ID} | ${EVAL_ID}"; RUN_ID_F="${RECORD_DIR}/run_id.txt"
++EVAL_ID_OLD="code ${EVAL_CODE_OLD} ${EVAL_ID#"code ${EVAL_CODE} "}"   # 바로 전 판 code 의 지문 (같으면 EVAL_ID 와 같음)
++RUN_ID="${GEN_ID} | ${EVAL_ID}"; RUN_ID_OLD="${GEN_ID} | ${EVAL_ID_OLD}"; RUN_ID_F="${RECORD_DIR}/run_id.txt"
+ # 2. [Run]
+ echo "[${TODO_ID}] gen ${H}×${W}×${T} NFE ${NFE} seed ${EVAL_SEED} batch ${GEN_BATCH} | VideoPhy-2 batch ${VP_BATCH} | PhyGenBench batch ${PGB_BATCH} | out ${OUT}"
+ for f in "${WAN}/model_index.json" "${VP2_CSV}" "${PGB_CSV}" "${CKO}/evaluator/phyeval/videophy_2_auto" "${CKO}/evaluator/phyeval/phygenbench/hf_hub"; do
+@@ -143,7 +154,8 @@
+ done
+ # 지문 저장은 필수 입력을 확인한 뒤 (입력이 빠져 실패한 실행의 지문이 남아 다음 실행을 막지 않게)
+ if [[ "${DRY_RUN}" != 1 ]]; then
+-  [[ ! -f "${RUN_ID_F}" || "$(< "${RUN_ID_F}")" == "${RUN_ID}" ]] || die "${RUN_ID_F} 의 모델·code·의존성 지문이 지금과 다름 (옛 결과와 섞지 않음)" 2
++  [[ -f "${RUN_ID_F}" && "${RUN_ID}" != "${RUN_ID_OLD}" && "$(< "${RUN_ID_F}")" == "${RUN_ID_OLD}" ]] && echo "[${TODO_ID}] run_id.txt = 경로 줄만 다른 바로 전 판 code → 새 지문으로 갈아씀"
++  [[ ! -f "${RUN_ID_F}" || "$(< "${RUN_ID_F}")" == "${RUN_ID}" || "$(< "${RUN_ID_F}")" == "${RUN_ID_OLD}" ]] || die "${RUN_ID_F} 의 모델·code·의존성 지문이 지금과 다름 (옛 결과와 섞지 않음)" 2
+   printf '%s' "${RUN_ID}" > "${RUN_ID_F}.tmp" && mv "${RUN_ID_F}.tmp" "${RUN_ID_F}"
+   [[ -f "${GEN_F}" ]] || { printf '%s\n' "${SETTING}" > "${GEN_F}.tmp" && mv "${GEN_F}.tmp" "${GEN_F}"; }
+ fi
+--- a/shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces_videophy2.sh
++++ b/shells/online/exp_main/phy_aware/vjs/baselines/videorepa_official_reproduces_videophy2.sh
+@@ -18,7 +18,7 @@
+ source "${ROOT}/shells/others/_paths.sh"
+ PY=$HOME/anaconda3/envs/vd/bin/python; FFMPEG=$HOME/anaconda3/envs/phygen/bin/ffmpeg; LOCK=$HOME/tmp/gpu4090.lock
+ N="${B15V_N:-10}"; H="${B15V_H:-384}"; W="${B15V_W:-576}"; T="${B15V_T:-25}"; BATCH="${B15V_BATCH:-1}"; VB="${B15V_VP_BATCH:-4}"; IDLE="${B15V_IDLE_MIN:-30}"
+-OFF=utils_local/third_party/VideoREPA/inference/videophy2.csv
++OFF="$(baseline_dir VideoREPA inference/videophy2.csv)"; OFF_ID="$(printf '%s' "${OFF}" | baseline_canon)"   # cond 에는 자리와 무관한 옛 꼴 (utils_local/third_party/…)
+ BASE=ckpt/original_ckpt/ours/CogVideoX-5b; LORA=ckpt/original_ckpt/baselines/videorepa/released/VideoREPA_5B
+ VP2=ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto
+ CKPT_NAME="$(basename "${BASE}")"
+@@ -67,7 +67,7 @@
+ P=(--prompts "$C/vp2_pick.txt" --videophy_txt "$C/vp2_short.txt" --detailed_txt "$C/vp2_long.txt")
+ for arm in "${ARMS[@]}"; do
+   lp=""; [[ "$arm" == VideoREPA-5B_released ]] && lp="$LORA"
+-  put_cond "${AC[${arm}]}/B15vp2_gen_cond.txt" "$(printf '%s\n' "base=${BASE}" "lora=${lp}" "prompts=${PSHA:-none}" "src=${OFF} n ${N}" \
++  put_cond "${AC[${arm}]}/B15vp2_gen_cond.txt" "$(printf '%s\n' "base=${BASE}" "lora=${lp}" "prompts=${PSHA:-none}" "src=${OFF_ID} n ${N}" \
+     "gen=vrepa_gen ${H}x${W}x${T} offload model encoder ffmpeg" "videophy2=${VP2}")"
+   gpu env PYTHONPATH="$ROOT" "$PY" -m utils_local.physbench.vrepa_gen gen --model_path "$BASE" --lora_path "$lp" "${P[@]}" \
+       --out_videos "${AR[${arm}]}" --record_dir "${AC[${arm}]}" --height "$H" --width "$W" --num_frames "$T" --batch_size "$BATCH" --offload model \
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh
+@@ -22,7 +22,7 @@
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
+ 
+-export B24_PROMPT_SRC="${B24_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst2}" B24_N_PROMPTS="${B24_N_PROMPTS:-2}"
++export B24_PROMPT_SRC="${B24_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst2}" B24_N_PROMPTS="${B24_N_PROMPTS:-2}"
+ export B24_N_SLOTS="${B24_N_SLOTS:-2}" B24_SEED0="${B24_SEED0:-0}" B24_N_CAND="${B24_N_CAND:-4}" B24_SEED_STRIDE="${B24_SEED_STRIDE:-1000}"
+ export B24_GEN_H="${B24_GEN_H:-256}" B24_GEN_W="${B24_GEN_W:-448}" B24_GEN_T="${B24_GEN_T:-17}" B24_NFE="${B24_NFE:-20}" B24_GEN_BATCH="${B24_GEN_BATCH:-2}"
+ export B24_JT="${B24_JT:-8}" B24_JSTRIDE="${B24_JSTRIDE:-2}" B24_JBATCH="${B24_JBATCH:-2}" B24_VJS_SIGN="${B24_VJS_SIGN:-1}"
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_dpo_lora_improves_phys.sh
+@@ -34,7 +34,8 @@
+ export B12_STEPS="${B12_STEPS:-40}" B12_BATCH="${B12_BATCH:-1}" B12_RANK="${B12_RANK:-16}" B12_LR="${B12_LR:-1e-4}" B12_SEED="${B12_SEED:-0}" B12_DPO_BETA="${B12_DPO_BETA:-5000}"
+ export B12_VJS_SIGN="${B12_VJS_SIGN:-1}" B12_MARGIN_Q="${B12_MARGIN_Q:-0.5}" B12_UMAG_FILTER="${B12_UMAG_FILTER:-median}"
+ export B12_MIN_TRAIN_PAIRS="${B12_MIN_TRAIN_PAIRS:-12}" B12_MIN_TRAIN_HARD="${B12_MIN_TRAIN_HARD:-4}" B12_EXTRA_N="${B12_EXTRA_N:-8}" B12_EXTRA_GEN_BATCH="${B12_EXTRA_GEN_BATCH:-2}"
+-export B12_EXTRA_SRC="${B12_EXTRA_SRC:-utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh" || exit 2   # baseline_dir (공식 repo 자리)
++export B12_EXTRA_SRC="${B12_EXTRA_SRC:-$(baseline_dir VideoREPA evaluation/videophy/videophy.txt)}"
+ export B12_CLIPS="${B12_CLIPS-${B9_CLIPS}}" B12_H="${B12_H:-${B9_H}}" B12_W="${B12_W:-${B9_W}}" B12_T="${B12_T:-${B9_T}}"
+ export B12_REPA_TEACHER="${B12_REPA_TEACHER:-${B9_REPA_TEACHER}}" B12_REPA_LAYER="${B12_REPA_LAYER:-${B9_REPA_LAYER}}" B12_REPA_DS="${B12_REPA_DS:-${B9_REPA_DS}}"
+ export B12_REPA_COEF="${B12_REPA_COEF:-${B9_REPA_COEF}}" B12_REPA_MARGIN="${B12_REPA_MARGIN:-${B9_REPA_MARGIN}}"
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh
+@@ -77,7 +77,7 @@
+ SETTING="$(wd_setting "${PSET}" "${EVAL_SEED}" 1 "${GH}x${GW}x${GT}")" || exit 2
+ B2C_TD="$(wd_table "${CKPT}" videophy "${SETTING}" B2c)" || exit 2
+ EP="${B18_EVAL_PROMPTS:-${B2C_TD}/record/prompts_vp10.txt}"; [[ -n "${B18_EVAL_PROMPTS:-}" || -f "${EP}" ]] || EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"   # B2c 표가 없으면 같은 10 개 prompt 원본
+-REF_CSV="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/reference.csv"
++REF_CSV="$(baseline_dir VideoREPA)/evaluation/videophy/reference.csv"
+ # 학습 latent (2026-11-19 owner: method 마다 따로, B9 것을 읽지 않음) = wd_latent_dir <ckpt> <prefix>_<H>x<W>_T=<T>_<arm method 이름 + 로 이음>
+ #   → workdir/<mode>/<exp>/<ckpt>/_data/physical_aware/latents/<이름>; 여기서 aux_data 로 만듦 (끝난 clip 은 건너뜀). B18_DATA 로 바꿀 수 있음.
+ #   B18_DATA = TRAIN_DATA_SHARED (_train_scale.sh scale_prepare 의 공용 캐시) 이면 읽기만: aux_data 를 돌리지 않음 (DATA_RO=1).
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh.new_layout
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_infonce_lora_improves_phys.sh.new_layout
+@@ -76,7 +76,7 @@
+ SETTING="$(wd_setting "${PSET}" "${EVAL_SEED}" 1 "${GH}x${GW}x${GT}")" || exit 2
+ B2C_TD="$(wd_table "${CKPT}" videophy "${SETTING}" B2c)" || exit 2
+ EP="${B18_EVAL_PROMPTS:-${B2C_TD}/record/prompts_vp10.txt}"; [[ -n "${B18_EVAL_PROMPTS:-}" || -f "${EP}" ]] || EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"   # B2c 표가 없으면 같은 10 개 prompt 원본
+-REF_CSV="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/reference.csv"
++REF_CSV="$(baseline_dir VideoREPA)/evaluation/videophy/reference.csv"
+ # 학습 latent (2026-11-19 owner: method 마다 따로, B9 것을 읽지 않음) = wd_latent_dir <ckpt> <prefix>_<H>x<W>_T=<T>_<arm method 이름 + 로 이음>
+ #   → workdir/<mode>/<exp>/<ckpt>/_data/physical_aware/latents/<이름>; 여기서 aux_data 로 만듦 (끝난 clip 은 건너뜀). B18_DATA 로 바꿀 수 있음.
+ #   B18_DATA = TRAIN_DATA_SHARED (_train_scale.sh scale_prepare 의 공용 캐시) 이면 읽기만: aux_data 를 돌리지 않음 (DATA_RO=1).
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh
+@@ -17,7 +17,7 @@
+ TODO_CRITERION="구축 예 = DB·요약 파일이 만들어짐; 단계별 짝 수·PC 일치율을 결과로 적음 (판정 아님)"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../physical_aware/_cfg.sh"
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh"   # ROOT·wd_shell (아래 기본값이 ROOT 를 씀)
+-export B20_PROMPT_SRC="${B20_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
++export B20_PROMPT_SRC="${B20_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B20_BUNDLE="${B20_BUNDLE:-vpfirst2}" B20_N_PROMPTS="${B20_N_PROMPTS:-2}"
+ export B20_N_SEEDS="${B20_N_SEEDS:-8}" B20_SEED0="${B20_SEED0:-0}" B20_GEN_H="${B20_GEN_H:-256}" B20_GEN_W="${B20_GEN_W:-448}" B20_GEN_T="${B20_GEN_T:-17}" B20_NFE="${B20_NFE:-20}"
+ export B20_JT="${B20_JT:-8}" B20_JSTRIDE="${B20_JSTRIDE:-2}"
+ export B28_MARGIN_STD="${B28_MARGIN_STD:-0.5}" B28_UMAG_REL="${B28_UMAG_REL:-0.2}" B28_MET_BATCH="${B28_MET_BATCH:-4}" B28_NEED_PC="${B28_NEED_PC:-1}" B28_N_PERM="${B28_N_PERM:-1000}"
+--- a/shells/others/check/preflight_official.sh
++++ b/shells/others/check/preflight_official.sh
+@@ -25,7 +25,8 @@
+ ok()  { printf '  [OK]   %s\n' "$1"; NOK=$((NOK + 1)); }
+ bad() { printf '  [없음] %s%s\n' "$1" "${2:+  → $2}"; NBAD=$((NBAD + 1)); BAD+=("$1"); }
+ sec() { printf '\n== %s\n' "$1"; }
+-chk() { local why="${3:-}"; [[ -e "${ROOT}/$1" ]] && ok "$2 ($1)" || bad "$2 ($1)" "${why}"; }          # chk <ROOT 기준 상대 경로> <이름> [안내]
++_abs() { [[ "$1" == /* ]] && echo "$1" || echo "${ROOT}/$1"; }   # ROOT 기준 상대 또는 절대 (공식 repo 는 ROOT 밖일 수 있음)
++chk() { local why="${3:-}"; [[ -e "$(_abs "$1")" ]] && ok "$2 ($1)" || bad "$2 ($1)" "${why}"; }          # chk <ROOT 기준 상대 경로> <이름> [안내]
+ files() { local p="$1" n="$2" f miss=(); shift 2; for f in "$@"; do [[ -e "${ROOT}/${p}/${f}" ]] || miss+=("${f}"); done   # files <폴더> <이름> <파일…>
+   (( ${#miss[@]} == 0 )) && ok "${n} (${p})" || bad "${n} (${p})" "빠진 파일: ${miss[*]}"; }
+ shards() { local idx="$1" py="$2"   # safetensors index 의 shard 가 모두 있고 비어 있지 않은지
+@@ -123,13 +124,14 @@
+ 
+ sec "5. prompt · caption 자산"
+ csvn() { "${PY_SYS}" -I -c "import csv,sys;print(len(list(csv.DictReader(open(sys.argv[1],newline='')))))" "${ROOT}/$1" 2> /dev/null; }
+-nl() { local f="${ROOT}/$1" n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(grep -c . "${f}")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 줄 ($1)" || bad "$2 ($1)" "${n} 줄 (기대 $3)"; }
++nl() { local f; f="$(_abs "$1")"; local n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(grep -c . "${f}")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 줄 ($1)" || bad "$2 ($1)" "${n} 줄 (기대 $3)"; }
+ nr() { local f="${ROOT}/$1" n; [[ -f "${f}" ]] || { bad "$2 ($1)" "파일 없음"; return; }; n="$(csvn "$1")"; [[ "${n}" == "$3" ]] && ok "$2 ${n} 행 ($1)" || bad "$2 ($1)" "${n:-읽기 실패} 행 (기대 $3)"; }
+-nl utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt "VideoPhy prompt" 344
++source "${ROOT}/shells/others/_paths.sh" || exit 2   # baseline_dir
++nl "$(baseline_dir VideoREPA evaluation/videophy/videophy.txt)" "VideoPhy prompt" 344
+ nr "${A}/videophy2/full.csv" "VideoPhy-2 caption" 590
+ nr "${A}/phygenbench/full.csv" "PhyGenBench prompt" 160
+-chk utils_local/third_party/PhyGenBench "PhyGenBench 공식 code (PhyGenEval)"
+-has wan21 && chk utils_local/third_party/PhysVid "PhysVid 공식 code"
++chk "$(baseline_dir PhyGenBench)" "PhyGenBench 공식 code (PhyGenEval)"
++has wan21 && chk "$(baseline_dir PhysVid)" "PhysVid 공식 code"
+ 
+ sec "6. 학습 clip csv 와 영상"
+ CLIPS="${A}/b3c_train_clips.csv"
+--- a/shells/others/check/setup_physvid_env.sh
++++ b/shells/others/check/setup_physvid_env.sh
+@@ -7,7 +7,7 @@
+ # =====================================================================================================
+ set -u -o pipefail
+ export PATH=/usr/local/bin:/usr/bin:/bin:${PATH} PYTHONNOUSERSITE=1 TMPDIR="${HOME}/tmp" PIP_NO_INPUT=1
+-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"; SRC="${ROOT}/utils_local/third_party/PhysVid"
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"; source "${ROOT}/shells/others/_paths.sh" || exit 2; SRC="$(baseline_dir PhysVid)"   # 공식 repo 자리
+ CONDA="${HOME}/anaconda3/bin/conda"; ENV_DIR="${HOME}/anaconda3/envs/physvid"; PY="${ENV_DIR}/bin/python"
+ run() { echo "+ $*"; [[ "${DRY_RUN:-0}" == 1 ]] || "$@" || { echo "[physvid_env] 실패: $*" >&2; exit 1; }; }
+ [[ -x "${PY}" ]] || run "${CONDA}" create -y -n physvid python=3.12
+--- a/shells/others/_paths.sh
++++ b/shells/others/_paths.sh
+@@ -153,3 +153,32 @@
+   echo "[_paths] shell 없음: shells/${p} (shells/others/ 도 봄)" >&2; return 2
+ }
+ _wd_norm_settings() { wd_norm_settings "$@"; }   # 옛 이름 (B14.sh 가 씀)
++# 공식 third-party repo 자리 (2026-11-27; python 쪽 = utils_local/common/baselines.py, 같은 순서; repo 마다 따로):
++#   baseline_dir <repo> [하위 경로] → BASELINES_ROOT/<repo> (env 가 있으면 그대로; 상대 경로는 ROOT 기준) > ROOT/baselines/<repo> > ROOT/../baselines/<repo>
++#                                    > ROOT/utils_local/third_party/<repo> (옛 자리; 아무 데도 없으면 이 경로)
++#   baseline_canon (stdin → stdout): 글 안의 실제 repo 경로를 옛 꼴 utils_local/third_party/<repo> 로 (지문·조건 글이 repo 자리와 무관하게)
++BASELINE_REPOS=(VideoREPA PhysVid PhyGenBench WMReward)
++baseline_dir() {
++  local repo="${1:-}" br c
++  [[ "${repo}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "${repo}" != *..* ]] || { echo "[_paths] baseline repo 이름은 폴더 하나: '${repo}'" >&2; return 2; }
++  shift
++  if [[ -n "${BASELINES_ROOT:-}" ]]; then
++    br="${BASELINES_ROOT}"; [[ "${br}" == /* ]] || br="${ROOT}/${br}"
++    br="$(realpath -m -s -- "${br}")" || return 2; c="${br%/}/${repo}"   # python os.path.normpath 와 같은 글 (symlink 는 풀지 않음)
++  else
++    for c in "${ROOT}/baselines/${repo}" "$(dirname "${ROOT}")/baselines/${repo}" "${ROOT}/utils_local/third_party/${repo}"; do [[ -d "${c}" ]] && break; done
++  fi
++  echo "${c}${1:+/$1}"
++}
++baseline_canon() {   # 글자 그대로 바꿈 (정규식 아님); 경로 뒤가 '/'·끝·영문숫자._- 밖의 글자일 때만 (VideoREPA_x 같은 이웃 폴더는 그대로)
++  local r d pairs=""
++  for r in "${BASELINE_REPOS[@]}"; do d="$(baseline_dir "${r}")" || return 2; pairs+="${d}"$'\n'"utils_local/third_party/${r}"$'\n'; done
++  _BLC="${pairs}" awk 'BEGIN { n = split(ENVIRON["_BLC"], a, "\n") - 1 }
++    { out = ""; s = $0
++      while (s != "") { best = 0; bl = 0
++        for (i = 1; i < n; i += 2) { p = index(s, a[i]); if (p > 0 && (best == 0 || p < best || (p == best && length(a[i]) > bl))) {
++            nx = substr(s, p + length(a[i]), 1); if (nx == "" || nx !~ /[A-Za-z0-9._-]/) { best = p; bl = length(a[i]); bi = i } } }
++        if (best == 0) { out = out s; break }
++        out = out substr(s, 1, best - 1) a[bi + 1]; s = substr(s, best + bl) }
++      print out }'
++}
+--- a/shells/others/physical_aware/cog_method.sh
++++ b/shells/others/physical_aware/cog_method.sh
+@@ -16,7 +16,7 @@
+ GEN_STEPS="${NFE:-50}"; ES="${EVAL_SET:-${ES_D}}"; SEED="${SEED:-0}"; LR="${LR:-1e-4}"; RANK="${RANK:-128}"; ALPHA="${ALPHA:-64}"; BETA2=0.999; EVAL_SEED="${EVAL_SEED:-42}"
+ WARMUP="${WARMUP:-$([[ "${MODE}" == offline ]] && echo 100 || echo $(( STEPS / 10 > 0 ? STEPS / 10 : 1 )))}"; LAM="${LAM:-0.1}"; NEG="${NEG:-0.1}"; BCL="${BATCH:-4}"; NNEG="${NNEG:-1}"; KP="${K:-1}"; TAU="${TAU:-0.1}"; BETA="${BETA:-1.0}"; RSIGN="${SIGN:-1}"
+ case "${ES}" in vp10) EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt";; vp10first1) EP="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt";;
+-  vp344) EP="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt";; *) echo "[cog] EVAL_SET 은 vp10 · vp10first1 · vp344: ${ES}" >&2; exit 2;; esac
++  vp344) EP="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt";; *) echo "[cog] EVAL_SET 은 vp10 · vp10first1 · vp344: ${ES}" >&2; exit 2;; esac
+ EP="${PROMPTS:-${EP}}"; [[ -f "${EP}" ]] || { echo "[cog] prompt 파일 없음: ${EP}" >&2; exit 3; }
+ LIMIT=0; [[ "${NCLIP}" == all ]] || LIMIT="${NCLIP}"
+ SETTING="$(wd_setting "${ES}" "${EVAL_SEED}" 1 "${H}x${W}x${T}")" || exit 2
+--- a/shells/others/physical_aware/_front_cogvideox.sh
++++ b/shells/others/physical_aware/_front_cogvideox.sh
+@@ -44,8 +44,8 @@
+ _fr_limit() {   # EVAL_SET → 생성·평가에 쓸 prompt 수 (vp10·vp344 = 파일 전체 0, vpfirst<N> = N, 그 밖 = 빈 값: 몸통 기본)
+   case "$1" in vp10|vp344) echo 0;; vpfirst*) echo "${1#vpfirst}";; esac
+ }
+-VP_FULL="${ROOT}/utils_local/third_party/VideoREPA/inference/videophy.txt"   # VideoPhy 공식 344 prompt (B15 inference)
+-VP_EVAL="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"   # 같은 344 prompt 의 평가 쪽 파일 (B16 몸통 기본)
++VP_FULL="$(baseline_dir VideoREPA)/inference/videophy.txt"   # VideoPhy 공식 344 prompt (B15 inference)
++VP_EVAL="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"   # 같은 344 prompt 의 평가 쪽 파일 (B16 몸통 기본)
+ RUN_ID="${FM}_cogvideox"
+ export B15_VP2=0 B16_VP2=0
+ if [[ "${SMOKE:-0}" == 1 ]]; then   # 아주 짧게: clip 4 · 3 step (공식 optimizer 의 최소) · prompt 1 개 · 생성 2 step
+--- a/shells/others/physical_aware/_front_wan.sh
++++ b/shells/others/physical_aware/_front_wan.sh
+@@ -29,7 +29,7 @@
+ [[ "${FRONT_MODE}" == offline && "${WAN_BACKBONE:-wan}" == wan ]] && source "$(dirname "${BASH_SOURCE[0]}")/_wan22_official_env.sh"   # offline Wan2.2 = 공식 model card 설정
+ FRONT_CFG_DIR="${ROOT}/shells/${FRONT_MODE}/physical_aware"
+ export B9_VP2=0 B14_VP2=0 B18_VP2=0   # 여기서는 VideoPhy 만. VideoPhy-2·PhyGenBench 는 자기 prompt 로 따로 생성해 평가 (run_bench_<model>.sh)
+-VP_TXT="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"
++VP_TXT="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"
+ VP10_TXT="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"
+ SMOKE_TXT="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt"
+ # 짧은 이름은 _cfg.sh 가 같은 이름 (T·LR·STEPS·BATCH·GEN_T …, B1·B3 용) 을 export 하므로 처음에 U_<이름> 으로 떠 둠 → 이 뒤로는 U_* 만 읽음
+--- a/shells/others/physical_aware/gen_rank_corr_body.sh
++++ b/shells/others/physical_aware/gen_rank_corr_body.sh
+@@ -18,7 +18,7 @@
+ source "${B21_SH_DIR}/_gen_rank_frame.sh"; source "${B21_SH_DIR}/_stage.sh"
+ VP1="${B21_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
+ VP2="${B21_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
+-WM="${ROOT}/utils_local/third_party/WMReward"
++WM="$(baseline_dir WMReward)"
+ WMV="${B21_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
+ for f in "${VP1}/pytorch_model.bin" "${WMV}" "${WM}/utils.py"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "없음: ${f}" 3; done
+ [[ "${B21_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B21_VP2=0 으로 빼기)" 3
+--- a/shells/others/physical_aware/lora_loss_arms_body.sh
++++ b/shells/others/physical_aware/lora_loss_arms_body.sh
+@@ -48,7 +48,7 @@
+ done
+ [[ "${B9_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B9_VP2=0 으로 빼기)" 3
+ BASE_MODEL="$(basename "${WAN}")"
+-EP="${B9_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++EP="${B9_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
+ CLIPS="${B9_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
+ # 학습 latent 캐시 (2026-11-19 owner: method 마다 따로) = wd_latent_dir <바탕> <prefix>_<H>x<W>_T=<T>_<학습 arm 의 method 폴더 이름 (+ 로 이음)>
+ #   → workdir/<mode>/<exp>/<바탕>/_data/physical_aware/latents/<이름> (같은 이름의 옛 datasets/physical_aware/aux_latents/<이름>/manifest.json 이 있으면 그것).
+--- a/shells/others/physical_aware/_make_table.sh
++++ b/shells/others/physical_aware/_make_table.sh
+@@ -27,7 +27,7 @@
+ # 벤치마크마다 자기 prompt 로 만든 영상의 setting (같은 생성 크기)
+ _st="${SETTING%_s[0-9]*}"; [[ "${SETTING}" =~ _s[0-9]+$ ]] || _st="${SETTING}"; _res="${_st##*_}"; _sd="${SETTING#*_seed}"; _sd="${_sd%%_*}"; read -r _n2 _ng <<< "$(wd_bench_n "${SETTING%%_seed*}")"; _n2="${BENCH_N2:-${_n2}}"; _ng="${BENCH_NG:-${_ng}}"
+ VP2_SETTING="$(wd_setting "vp2_${_n2}" "${_sd}" 1 "${_res}")" || exit 2; PGB_SETTING="$(wd_setting "pgb${_ng}" "${_sd}" 1 "${_res}")" || exit 2
+-REF="${REFERENCE:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/reference.csv}"
++REF="${REFERENCE:-$(baseline_dir VideoREPA)/evaluation/videophy/reference.csv}"
+ TD="$(wd_table "${CK}" videophy "${SETTING}" main ${TBL_TAG:+"${TBL_TAG}"})" || exit 2   # TBL_TAG (예 vjs_vs_videorepa): 계열·baseline 별 표는 main/<tag>/ 에 (전체 표 main/ 을 덮지 않음, 2026-11-20)
+ echo "[make_table ${CK}] setting ${SETTING} | rows ${ROWS:-전부} | → ${TD#"${ROOT}"/}/main_table.*"
+ [[ -f "${REF}" ]] || { echo "[make_table] reference.csv 없음: ${REF}" >&2; exit 3; }
+--- a/shells/others/physical_aware/physvid.sh
++++ b/shells/others/physical_aware/physvid.sh
+@@ -19,7 +19,7 @@
+ case "${EVAL_SET}" in
+   vp10) EP="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt";;
+   vp10first1) EP="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt";;
+-  vp344|vpfirst[1-9]*) EP="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt";;
++  vp344|vpfirst[1-9]*) EP="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt";;
+   *) echo "[physvid] EVAL_SET 은 vp10 · vp10first1 · vp344 · vpfirst<N>: ${EVAL_SET}" >&2; exit 2;;
+ esac
+ [[ "${GEN_T:-81}" == 81 ]] || { echo "[physvid] PhysVid 는 81 frame 구조만 (GEN_T=${GEN_T})" >&2; exit 2; }
+--- a/shells/others/physical_aware/proxy_pc_spearman_body.sh
++++ b/shells/others/physical_aware/proxy_pc_spearman_body.sh
+@@ -12,6 +12,7 @@
+ #   폴더 (분석 실험): workdir/_analysis/physical_aware/<결과 key>/{results/ (합친 표), eval/<db>/, record/<db>/, record/stage_times.csv, record/log/}
+ #   이어 하기: 같은 명령 (measure·VideoPhy·WMReward 는 끝난 영상을 건너뜀, 표는 매번 다시). record/condition.txt 가 다르면 멈춤.
+ TODO_LAYOUT=erc
++unset TODO_RUN_DIR; export WD_TOPIC=physical_aware   # 결과는 workdir/_analysis/physical_aware/<key>/ 에만 (상속된 값으로 다른 자리에 쓰지 않게; Codex tqdm r1)
+ PS_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" || exit 1
+ source "${PS_SH_DIR}/_todo.sh" || exit 1
+ source "${PS_SH_DIR}/_stage.sh"
+@@ -27,7 +28,7 @@
+ need_ori
+ # 1. [Parser]
+ JM="${MODEL_KEY:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256}"; VP1="${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics"
+-WM="${ROOT}/utils_local/third_party/WMReward"; WMV="${PS_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
++WM="$(baseline_dir WMReward)"; WMV="${PS_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
+ for f in "${JM}/model.safetensors" "${VP1}/config.json" "${WMV}" "${WM}/utils.py"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "가중치·code 없음: ${f}" 3; done
+ for v in PS_DBS PS_N PS_GEN_SEED PS_T PS_FPS PS_BATCH PS_VP_BATCH PS_VP_CHUNK PS_WM_BATCH PS_KS PS_ALPHA PS_MAX_HOURS PS_RUN_LS PS_LS_SHELL PS_GEN_DIR; do
+   [[ -n "${!v}" ]] || die "${v} 가 비었음 (진입 shell)" 2
+@@ -51,7 +52,11 @@
+ common_lock || die "공통 lock 실패" 2
+ cond_guard "${RECORD_DIR}/condition.txt" "${COND}"
+ # 이번 실행이 끝나기 전에는 옛 합친 표를 최신 결과로 오인하지 않게 지움 (끝에서 모든 DB 를 다시 읽어 새로 만듦; 실패하면 표 없음)
+-[[ "${DRY_RUN}" == 1 ]] || rm -f "${RESULTS_DIR}/proxy_pc_spearman_table.csv" "${RESULTS_DIR}/proxy_pc_spearman_table.md"
++#   이번에 도는 DB 의 옛 표도 시작할 때 한꺼번에 지움 → 병렬로 도는 다른 실행의 merge 에 진행 중인 DB 가 들어가지 않음 (Codex tqdm r1)
++if [[ "${DRY_RUN}" != 1 ]]; then
++  rm -f "${RESULTS_DIR}/proxy_pc_spearman_table.csv" "${RESULTS_DIR}/proxy_pc_spearman_table.md"
++  for _db in ${PS_DBS}; do rm -f "${EVAL_DIR}/${_db}"/proxy_pc_spearman.{csv,json} "${EVAL_DIR}/${_db}/proxy_pc_videos.csv"; done
++fi
+ common_unlock
+ # VideoPhy 공식 inference 는 넘긴 목록을 다 돈 뒤에 저장 → caption 을 PS_VP_CHUNK 개씩 나눠 부름 (조각마다 record 에 확정, 끊겨도 끝난 조각은 건너뜀;
+ #   _rank_corr_stage 의 vp_chunked 와 같은 방식). 마지막에 전체 목록으로 한 번 더 불러 per_video (모두 점수가 있어 추론 없이 집계만).
+@@ -65,8 +70,10 @@
+     t=os.path.join(d, f'c{i // n:04d}.csv'); f=open(t+'.tmp','w',newline='',encoding='utf-8'); w=csv.DictWriter(f, fieldnames=['video','caption']); w.writeheader(); w.writerows(r[i:i+n]); f.close(); os.replace(t+'.tmp', t)" \
+       "${caps}" "${cd}" "${PS_VP_CHUNK}" || return 1
+   fi
++  local nc i=0; nc=$(compgen -G "${cd}/c*.csv" | wc -l)
+   for c in "${cd}"/c*.csv; do
+     [[ -f "${c}" ]] || continue
++    i=$((i + 1)); echo "[${TODO_ID}] ${db} VideoPhy 조각 ${i}/${nc} (${PS_VP_CHUNK} 개씩; 끝난 영상은 건너뜀)" | tee -a "${LOG}"   # 진행 표시 (사용자 규칙 2026-11-27)
+     stage "videophy_${db}_$(basename "${c}" .csv)" 1 "${PYE[@]}" -m utils_local.physbench.videophy_eval --bench videophy --videos "${vids}" --captions "${c}" \
+         --ckpt "${VP1}" --eval_dir "${cd}/eval" --record_dir "${rd}" --batch_size "${PS_VP_BATCH}" || return 1
+   done
+@@ -82,8 +89,6 @@
+ fi
+ for db in ${PS_DBS}; do
+   RD="${RECORD_DIR}/${db}"; ED="${EVAL_DIR}/${db}"
+-  # 이 DB 의 옛 표는 이번 실행이 끝까지 가기 전에는 무효 (병렬로 도는 다른 실행의 합친 표에 섞이지 않게; Codex r2)
+-  if [[ "${DRY_RUN}" != 1 ]]; then common_lock || die "공통 lock 실패" 2; rm -f "${ED}"/proxy_pc_spearman.{csv,json} "${ED}/proxy_pc_videos.csv"; common_unlock; fi
+   case "${db}" in
+     gen)
+       DR="${PS_GEN_DIR}"; LIST="${RD}/list.csv"; SCD="${RD}/vjs"; CLIPS="${RD}/clips"; PCV="${ED}/videophy/videophy_per_video.csv"
+--- a/shells/others/physical_aware/vjs_dpo_lora_body.sh
++++ b/shells/others/physical_aware/vjs_dpo_lora_body.sh
+@@ -43,7 +43,7 @@
+ for f in "${NEED[@]}"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "가중치 없음: ${f}" 3; done
+ [[ "${B12_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B12_VP2=0 으로 빼기)" 3
+ BASE_MODEL="$(basename "${WAN}")"
+-EP="${B12_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++EP="${B12_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
+ CLIPS="${B12_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
+ DATA="$(wd_latent_dir "${BASE_MODEL}" "wan22_${B12_H}x${B12_W}_T=${B12_T}")" || { echo "[B12] 학습 latent 폴더 이름 실패" >&2; exit 2; }
+ NCLIP="${B12_CLIPS/#0/all}"
+--- a/shells/others/physical_aware/vjs_guidance.sh
++++ b/shells/others/physical_aware/vjs_guidance.sh
+@@ -16,7 +16,7 @@
+ CKPT=Wan2.2-TI2V-5B-Diffusers; CKO="${ROOT:?}/ckpt/original_ckpt"; A="${ROOT}/examples/assets/physical_aware"
+ declare -F pick_python > /dev/null || source "${ROOT:?}/shells/others/_common.sh"
+ PY="${B_PYTHON:-$(pick_python)}"
+-VP_OFFICIAL="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"
++VP_OFFICIAL="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"
+ if [[ "${SMOKE}" == 1 ]]; then
+   HH=256; WW=448; TT=17; NFE=2; JT_D=8; JS_D=2; OFF_D=1
+   VP_SET=vp10first1; VP_TXT="${A}/prompts_smoke1.txt"; N2=1; NG=1; V2="${A}/videophy2/online10.csv"; PG="${A}/phygenbench/online10.csv"
+--- a/shells/others/physical_aware/vjs_pair_verdict_body.sh
++++ b/shells/others/physical_aware/vjs_pair_verdict_body.sh
+@@ -21,7 +21,7 @@
+ JM="${MODEL_KEY:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256}"
+ VP1="${B11_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
+ VP2="${B11_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
+-EP="${B11_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
++EP="${B11_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
+ for f in "${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/pytorch_model.bin" "${EP}"; do
+   [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "가중치·입력 없음: ${f}" 3
+ done
+--- a/shells/others/physical_aware/vjs_triplet_pref_body.sh
++++ b/shells/others/physical_aware/vjs_triplet_pref_body.sh
+@@ -42,7 +42,7 @@
+ VP2="${TP_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
+ CLIP_MODEL="${TP_CLIP_MODEL-ckpt/original_ckpt/evaluator/phyeval/pgml/clip-vit-base-patch32}"   # lora_loss_arms_body (B9) 와 같은 기본
+ OPENVID="${TP_OPENVID:-${ROOT}/datasets/openvid/OpenVid-1M.csv}"
+-EP="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"          # 평가 prompt (VideoPhy 344)
++EP="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"          # 평가 prompt (VideoPhy 344)
+ VP2_TXT="${ROOT}/examples/assets/physical_aware/videophy2/full.csv"                       # 학습 prompt 에서 뺄 것 (VideoPhy-2 590)
+ read -r -a ARMS <<< "${TP_ARMS//,/ }"
+ for a in "${ARMS[@]}"; do case "${a}" in base|dpo_vjs|dpo_random|grpo_vjs|grpo_random) ;; *) die "TP_ARMS 의 '${a}' 는 base · dpo_vjs · dpo_random · grpo_vjs · grpo_random 중" 2;; esac; done
+--- a/shells/others/physical_aware/wmreward_bon_body.sh
++++ b/shells/others/physical_aware/wmreward_bon_body.sh
+@@ -23,7 +23,7 @@
+ VP1="${B9_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
+ VP2="${B9_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
+ for k in GEN_H GEN_W GEN_T NFE GEN_BATCH EVAL_LIMIT EVAL_SEEDS EVAL_SEED0 JT JSTRIDE VP2; do v="B9_${k}"; [[ -n "${!v}" ]] || die "_cfg.sh 에 ${v} 없음" 2; printf -v "E_${k}" '%s' "${!v}"; done
+-EP="${B13_EVAL_PROMPTS:-${B9_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}}"
++EP="${B13_EVAL_PROMPTS:-${B9_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}}"
+ fsha() { if [[ -n "$1" && -f "$1" ]]; then sha256sum "$1" | cut -c1-16; else echo none; fi; }
+ source "$(dirname "${BASH_SOURCE[0]}")/_lora_loss_arms_dirs.sh"     # B9_CKPT·SETTING·B9_TAG, b9_mdir <arm> (B9 와 같은 평가 틀)
+ ARM="${B13_ARM}"
+@@ -34,7 +34,7 @@
+ wd_set_dirs "${MDIR}" "${SETTING}" || die "폴더 이름 실패" 2
+ R="${RECORD_DIR}"; MET_DIR="$(wd_eval "${MDIR}" pgml_metrics "${SETTING}")"
+ BASE_DIR="$(b9_mdir baseline)"; BASE_REC="$(wd_record "${BASE_DIR}" "${SETTING}")"     # B9 baseline (같은 slot seed 의 LoRA 없는 생성; 후보 0 비교)
+-WM="${ROOT}/utils_local/third_party/WMReward"
++WM="$(baseline_dir WMReward)"
+ WMV="${B13_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
+ NEED=("${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/pytorch_model.bin" "${WMV}" "${WM}/utils.py" "${WM}/vjepa2/src/models/predictor.py")
+ for f in "${NEED[@]}"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "없음: ${f}" 3; done
+--- a/utils_local/check/tests/lora_train/test_closed_network_fixes.py
++++ b/utils_local/check/tests/lora_train/test_closed_network_fixes.py
+@@ -113,7 +113,8 @@
+ 
+ def _physvid_attention():
+     import importlib.util
+-    p = os.path.join(ROOT, "utils_local/third_party/PhysVid/physvid/models/wan/wan_base/modules/attention.py")
++    from utils_local.common.baselines import baseline_dir
++    p = baseline_dir("PhysVid", "physvid/models/wan/wan_base/modules/attention.py")
+     spec = importlib.util.spec_from_file_location("physvid_attention_test", p)
+     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+     m.FLASH_ATTN_2_AVAILABLE = m.FLASH_ATTN_3_AVAILABLE = False
+--- a/utils_local/check/tests/physbench/test_b16_layout_guards.py
++++ b/utils_local/check/tests/physbench/test_b16_layout_guards.py
+@@ -101,7 +101,8 @@
+ 
+ def test_front_prompt_count_must_match_set(tmp_path):
+     ten = tmp_path / "ten.txt"; ten.write_text("".join(f"p{i}\n" for i in range(10)))
+-    full = os.path.join(ROOT, "utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt")
++    from utils_local.common.baselines import baseline_dir
++    full = baseline_dir("VideoREPA", "evaluation/videophy/videophy.txt")
+     for mode in ("online", "offline"):
+         assert sh(FRB.format(mode), EVAL_SET="vp344", PROMPTS=str(ten)).returncode == 2
+         assert sh(FRB.format(mode), EVAL_SET="vp10", PROMPTS=full).returncode == 2
+--- a/utils_local/check/tests/physical_aware/test_videorepa_official_shell.py
++++ b/utils_local/check/tests/physical_aware/test_videorepa_official_shell.py
+@@ -3,6 +3,8 @@
+ import re
+ import subprocess
+ 
++from utils_local.common.baselines import baseline_dir
++
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+ SH = os.path.join(ROOT, "shells", "offline", "exp_main", "_rows", "baselines", "videorepa_official_cogvideox.sh")
+ 
+@@ -17,7 +19,7 @@
+     r = dry(); out = r.stdout + r.stderr
+     assert r.returncode == 0, out[-1500:]
+     gen = next(x for x in out.splitlines() if "physbench.vrepa_gen gen" in x)
+-    assert "ours/CogVideoX-5b" in gen and "baselines/videorepa/released/VideoREPA_5B" in gen and "third_party/VideoREPA/inference/videophy.txt" in gen
++    assert "ours/CogVideoX-5b" in gen and "baselines/videorepa/released/VideoREPA_5B" in gen and "/VideoREPA/inference/videophy.txt" in gen
+     assert not re.search(r"--(height|width|num_frames|steps|guidance|upsampled|lora_alpha|lora_rank) ", gen)     # 아래 공식 기본값을 그대로 씀
+     assert "vp344_seed42_480x720x49" in out and "--bench videophy " in out and "--bench videophy2" not in out
+ 
+@@ -28,7 +30,7 @@
+                 r'"--guidance", type=float, default=6\.0', r'"--seed", type=int, default=42', r'"--fps", type=int, default=8', r'"--upsampled", type=int, default=1',
+                 r'"--lora_alpha", type=int, default=64', r'"--lora_rank", type=int, default=128'):
+         assert re.search(pat, s), pat
+-    assert sum(1 for x in open(os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "inference", "videophy.txt"), encoding="utf-8") if x.strip()) == 344
++    assert sum(1 for x in open(baseline_dir("VideoREPA", "inference", "videophy.txt"), encoding="utf-8") if x.strip()) == 344
+ 
+ 
+ def test_settings_cannot_be_changed():
+--- a/utils_local/check/tests/physical_aware/test_vjs_guidance.py
++++ b/utils_local/check/tests/physical_aware/test_vjs_guidance.py
+@@ -347,7 +347,7 @@
+     prompts = [re.search(r"--prompts (\S+)", l).group(1) for l in g]
+     assert len(set(prompts)) == 3
+     txt = {"vp10": "examples/assets/physical_aware/prompts_vp10.txt", "vp10first1": "examples/assets/physical_aware/prompts_smoke1.txt",
+-           "vp344": "utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"}[sets[0]]
++           "vp344": "/VideoREPA/evaluation/videophy/videophy.txt"}[sets[0]]   # repo 자리 (baseline_dir) 와 무관한 꼬리
+     assert prompts[0].endswith(txt) and prompts[1].endswith(f"/record/videophy2/{sets[1].split('_')[1]}/prompts.csv") and prompts[2].endswith(f"/record/phygenbench/{sets[2][3:]}/prompts.csv")
+     n2, ng = sets[1].split("_")[1], sets[2][3:]
+     a2, ag = ("full", "full") if mode == "offline" and not env else ("online10", "online10")
+@@ -359,8 +359,9 @@
+ 
+ 
+ def test_videophy_prompt_files_have_expected_counts():
++    from utils_local.common.baselines import baseline_dir
+     from utils_local.jepa_reward import gen as G
+-    for f, n in (("examples/assets/physical_aware/prompts_smoke1.txt", 1), ("examples/assets/physical_aware/prompts_vp10.txt", 10), ("utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt", 344)):
++    for f, n in (("examples/assets/physical_aware/prompts_smoke1.txt", 1), ("examples/assets/physical_aware/prompts_vp10.txt", 10), (baseline_dir("VideoREPA", "evaluation/videophy/videophy.txt"), 344)):
+         assert len(G.read_prompts(os.path.join(ROOT, f))) == n
+ 
+ 
+--- a/utils_local/physbench/make_prompt_sets.py
++++ b/utils_local/physbench/make_prompt_sets.py
+@@ -17,10 +17,11 @@
+ import os
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++from utils_local.common.baselines import baseline_dir
+ ASSETS = os.path.join(ROOT, "examples", "assets", "physical_aware")
+ VP2_RAW = os.path.join(ASSETS, "videophy2", "source", "videophy2_test.csv")
+-VP2_ORDER = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "evaluation", "VIDEOPHY2", "videophy2.csv")
+-PGB_PROMPTS = os.path.join(ROOT, "utils_local", "third_party", "PhyGenBench", "PhyGenBench", "prompts.json")
++VP2_ORDER = baseline_dir("VideoREPA", "evaluation", "VIDEOPHY2", "videophy2.csv")   # common/baselines.py
++PGB_PROMPTS = baseline_dir("PhyGenBench", "PhyGenBench", "prompts.json")
+ TRACK = {"Sports and Physical Activities": "Activity", "Object Interactions": "Interaction"}
+ DOMAIN = {"Force": "Mechanics", "Light": "Optics", "Heat": "Thermal", "Physical Properties": "Material", "Chemical Properties": "Material"}
+ 
+--- a/utils_local/physbench/phygenbench_eval.py
++++ b/utils_local/physbench/phygenbench_eval.py
+@@ -27,12 +27,13 @@
+ import signal
+ import subprocess
+ import sys
++from utils_local.common.baselines import baseline_dir, wrapper_compat
+ import time
+ 
+ from utils_local.physbench.videophy_eval import ckpt_id, file_sha
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "PhyGenBench")
++OFFICIAL = baseline_dir("PhyGenBench")   # common/baselines.py
+ STUBS = os.path.join(ROOT, "utils_local", "physbench", "phygen_stubs")
+ HF_HUB = os.path.join(ROOT, "ckpt", "original_ckpt", "evaluator", "phyeval", "phygenbench", "hf_hub")
+ ARM = "evalarm"
+@@ -307,6 +308,12 @@
+             "python": {"phygen": os.path.realpath(a.phygen_python), "phygen_iv2": os.path.realpath(a.phygen_iv2_python)}}
+ 
+ 
++def same_eval(old, key):
++    """old 지문이 key 와 같거나, wrapper 만 다르고 그 둘이 검증된 (바로 전 판, 이번 판) 짝 (common/baselines.py WRAPPER_COMPAT; 차이 = 공식 repo 경로 줄) 이면 True."""
++    return old == key or (isinstance(old, dict) and wrapper_compat("phygenbench_eval.py", old.get("wrapper"), key.get("wrapper"))
++                          and {**old, "wrapper": key["wrapper"]} == key)
++
++
+ def check_fingerprint(a, items, key):
+     p = os.path.join(a.record_dir, "phygenbench_fingerprint.json")
+     cur = {str(x["idx"]): {"name": x["name"], "sha256": x["sha256"]} for x in items}
+@@ -314,8 +321,9 @@
+     if os.path.exists(p):
+         with open(p, encoding="utf-8") as f:
+             old = json.load(f)
+-        if old["eval"] != key:
++        if not same_eval(old["eval"], key):
+             raise SystemExit(f"[phygenbench_eval] {a.record_dir} 의 점수는 다른 평가기·code 의 것 → 새 --record_dir 를 쓰세요")
++        key = old["eval"]   # 같은 code: 기록된 지문을 그대로 (작업공간 이름도 같게 → 끊긴 batch 의 끝난 단계를 다시 씀)
+         diff = [k for k, v in cur.items() if k in old["videos"] and old["videos"][k] != v]
+         if diff:
+             raise SystemExit(f"[phygenbench_eval] video 가 바뀐 prompt {len(diff)} 개 (예 {diff[:3]}) → 새 --record_dir 를 쓰세요")
+@@ -323,6 +331,7 @@
+     elif os.path.exists(os.path.join(a.record_dir, "phygenbench_open.jsonl")):
+         raise SystemExit(f"[phygenbench_eval] {a.record_dir} 에 지문 없는 옛 점수가 있음 → 새 --record_dir 를 쓰세요")
+     write_json(p, {"eval": key, "videos": vids})
++    return key
+ 
+ 
+ def write_json(path, obj):
+@@ -570,8 +579,7 @@
+     if bad:
+         raise SystemExit("[phygenbench_eval] 시작 전 점검 실패:\n  " + "\n  ".join(bad))
+     os.makedirs(a.record_dir, exist_ok=True)
+-    key = eval_key(a); key_txt = json.dumps(key, sort_keys=True)
+-    check_fingerprint(a, items, key)
++    key = check_fingerprint(a, items, eval_key(a)); key_txt = json.dumps(key, sort_keys=True)
+     status = os.path.join(a.record_dir, "phygenbench_status.json")
+     def on_term(sig, frame):
+         raise KeyboardInterrupt
+--- a/utils_local/physbench/vrepa_gen.py
++++ b/utils_local/physbench/vrepa_gen.py
+@@ -30,12 +30,13 @@
+ import os
+ import signal
+ import sys
++from utils_local.common.baselines import baseline_dir, wrapper_compat
+ import time
+ 
+ from utils_local.common import video_out as VO
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "VideoREPA", "inference")
++OFFICIAL = baseline_dir("VideoREPA", "inference")   # BASELINES_ROOT > ROOT/baselines > ROOT/../baselines > utils_local/third_party (common/baselines.py)
+ LORA_NAME = "pytorch_lora_weights.safetensors"          # generate.py:164
+ 
+ 
+@@ -147,6 +148,22 @@
+         return None
+ 
+ 
++def migrate_wrapper_sha(record_dir, conf):
++    """이 record 폴더와 같은 영상 폴더를 쓰는 다른 실행 (VO.peer_records) 의 gen_conf.json 이 wrapper_sha 만 다르고 그 값이
++    검증된 (바로 전 판, 이번 판) 짝 (common/baselines.py WRAPPER_COMPAT; 차이 = 공식 repo 경로 줄) 이면 이번 판 값으로 갈아씀."""
++    for d in [record_dir] + VO.peer_records(record_dir):
++        p = os.path.join(d, "gen_conf.json")
++        if not os.path.isfile(p):
++            continue
++        old = json.load(open(p))
++        diff = {k for k in set(old) | set(conf) if old.get(k) != conf.get(k)}
++        if diff == {"wrapper_sha"} and wrapper_compat("vrepa_gen.py", old.get("wrapper_sha"), conf["wrapper_sha"]):
++            print(f"[vrepa_gen] {p}: wrapper_sha {old['wrapper_sha']} = 경로 줄만 다른 바로 전 판 → {conf['wrapper_sha']}", flush=True)
++            tmp = p + ".tmp"
++            json.dump({**old, "wrapper_sha": conf["wrapper_sha"]}, open(tmp, "w"), indent=1)
++            os.replace(tmp, p)
++
++
+ def check_conf(path, conf):
+     if os.path.exists(path):
+         old = json.load(open(path))
+@@ -263,6 +280,7 @@
+     if len(set(names)) != len(names):
+         raise SystemExit(f"[vrepa_gen] 목록에 같은 생성 prompt 가 둘 이상 있음 (영상 이름이 겹침): {a.prompts}")
+     conf = gen_conf(a)
++    migrate_wrapper_sha(a.record_dir, conf)   # 경로 줄만 다른 바로 전 판의 기록 (자기·같은 영상 폴더의 다른 실행)
+     VO.check_shared(a.record_dir, a.out_videos, [n[:-4] for n in names], conf, "vrepa_gen", flat=True)   # 다른 prompt 수의 실행과 같은 폴더: 조건이 같으면 이어 쓰고, 다르면 섞지 않고 멈춤
+     check_conf(cf, conf)
+     write_csv(os.path.join(a.record_dir, "captions.csv"), ["video", "caption"], [(name(it), it[1]) for it in items])
+--- a/utils_local/physical_aware/physvid_gen.py
++++ b/utils_local/physical_aware/physvid_gen.py
+@@ -22,9 +22,10 @@
+ import tempfile
+ 
+ from utils_local.common import video_out as VO
++from utils_local.common.baselines import baseline_dir
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "PhysVid")
++OFFICIAL = baseline_dir("PhysVid")   # common/baselines.py
+ H, W, T, NFE, CFG, FPS, NUM_BLOCKS, FRAMES_PER_BLOCK = 480, 832, 81, 50, 6.0, 16, 7, 3
+ LATENT_T, LATENT_C = 21, 16
+ WAN_NAME = "Wan2.1-T2V-1.3B"
+--- /dev/null
++++ b/utils_local/common/baselines.py
+@@ -0,0 +1,45 @@
++"""공식 third-party repo (VideoREPA · PhysVid · PhyGenBench · WMReward) 자리 — python 쪽 한 곳 (2026-11-27). shell 쪽 = shells/others/_paths.sh 의 baseline_dir.
++
++baseline_dir(repo, *parts) 순서 (repo 마다 따로):
++  1. env BASELINES_ROOT 가 있으면 BASELINES_ROOT/<repo> (있든 없든 그대로; 일부러 고른 자리. 상대 경로는 ROOT 기준 — shell 과 같음)
++  2. ROOT/baselines/<repo>            (있으면)
++  3. ROOT/../baselines/<repo>         (있으면; ROOT 옆 vd_jepa/baselines)
++  4. ROOT/utils_local/third_party/<repo>  (옛 자리; 아무 데도 없으면 이 경로를 돌려줘 오류에 옛 경로가 보임)
++ROOT 폴더 이름은 적지 않는다 (이 파일 자리에서 두 칸 위).
++"""
++import os
++import re
++
++ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++LEGACY = os.path.join("utils_local", "third_party")
++_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
++
++
++# 지문 호환 (2026-11-27): resolver 도입으로 wrapper 파일 내용만 바뀐 판. (바로 전 판 sha16, 이번 판 sha16) 짝이 둘 다 맞을 때만 같은 code 로 봄
++#   (이번 판 sha 는 wrapper 파일 자신 안에 적을 수 없어 여기 둠; wrapper 가 또 바뀌면 짝이 안 맞아 엄격히 멈춤)
++WRAPPER_COMPAT = {"vrepa_gen.py": ("864321d858132270", "3cfcf0efeed32ef9"),
++                  "phygenbench_eval.py": ("0e6ae59b0377c22f", "08416b611513ef35")}
++
++
++def wrapper_compat(name, old, new):
++    pair = WRAPPER_COMPAT.get(name)
++    return pair is not None and (old, new) == pair
++
++
++def baselines_candidates(repo, root=None):
++    """repo 를 찾을 폴더 후보 (위 2–4 순서)."""
++    root = os.path.abspath(root or ROOT)
++    return [os.path.join(root, "baselines", repo), os.path.join(os.path.dirname(root), "baselines", repo), os.path.join(root, LEGACY, repo)]
++
++
++def baseline_dir(repo, *parts, root=None, env=None):
++    if not _NAME.match(repo) or ".." in repo:
++        raise ValueError(f"[baselines] repo 이름은 폴더 하나: {repo!r}")
++    env = os.environ if env is None else env
++    br = env.get("BASELINES_ROOT", "")
++    if br:
++        d = os.path.join(os.path.normpath(os.path.join(os.path.abspath(root or ROOT), br)), repo)   # br 가 절대면 그대로
++    else:
++        cands = baselines_candidates(repo, root)
++        d = next((c for c in cands if os.path.isdir(c)), cands[-1])
++    return os.path.join(d, *parts)
+--- /dev/null
++++ b/utils_local/check/tests/common/test_baselines_resolver.py
+@@ -0,0 +1,120 @@
++"""공식 repo 자리 resolver (python utils_local/common/baselines.py · shell _paths.sh baseline_dir/baseline_canon) 4 경우 — tmp 폴더만 씀 (실제 repo 는 건드리지 않음)."""
++import os
++import subprocess
++
++import pytest
++
++from utils_local.common import baselines as B
++
++REAL_ROOT = B.ROOT
++PATHS_SH = os.path.join(REAL_ROOT, "shells", "others", "_paths.sh")
++
++
++def _tree(tmp_path, where):
++    """tmp/vdj/ori/{utils_local,shells} 에 where ⊂ {env, root, parent, legacy} 자리마다 VideoREPA 를 만든다."""
++    top = tmp_path / "vdj"; root = top / "ori"
++    (root / "utils_local").mkdir(parents=True); (root / "shells").mkdir()
++    dirs = {"env": tmp_path / "envbl" / "VideoREPA", "root": root / "baselines" / "VideoREPA",
++            "parent": top / "baselines" / "VideoREPA", "legacy": root / "utils_local" / "third_party" / "VideoREPA"}
++    for w in where:
++        dirs[w].mkdir(parents=True)
++    return str(root), {k: str(v) for k, v in dirs.items()}
++
++
++def _sh(root, env_root, *cmd):
++    env = {k: v for k, v in os.environ.items() if k != "BASELINES_ROOT"}
++    env.update(ROOT=root, WD_MODE="online")
++    if env_root:
++        env["BASELINES_ROOT"] = env_root
++    s = f'source "{PATHS_SH}" && ' + " ".join(cmd)
++    return subprocess.run(["bash", "-c", s], env=env, capture_output=True, text=True, check=True).stdout.strip()
++
++
++CASES = [  # (만든 자리, env 씀, 기대)
++    (("env", "root", "parent", "legacy"), True, "env"),
++    (("root", "parent", "legacy"), False, "root"),
++    (("parent", "legacy"), False, "parent"),
++    (("legacy",), False, "legacy"),
++    ((), False, "legacy"),           # 아무 데도 없음 → 옛 경로 (오류에 보이게)
++]
++
++
++@pytest.mark.parametrize("where,use_env,want", CASES)
++def test_python_resolver(tmp_path, where, use_env, want):
++    root, d = _tree(tmp_path, where)
++    env = {"BASELINES_ROOT": os.path.dirname(d["env"])} if use_env else {}
++    assert B.baseline_dir("VideoREPA", root=root, env=env) == d[want]
++    assert B.baseline_dir("VideoREPA", "evaluation", "x.txt", root=root, env=env) == os.path.join(d[want], "evaluation", "x.txt")
++
++
++@pytest.mark.parametrize("where,use_env,want", CASES)
++def test_shell_resolver_matches_python(tmp_path, where, use_env, want):
++    root, d = _tree(tmp_path, where)
++    er = os.path.dirname(d["env"]) if use_env else ""
++    assert _sh(root, er, "baseline_dir VideoREPA") == d[want]
++    assert _sh(root, er, "baseline_dir VideoREPA evaluation/x.txt") == d[want] + "/evaluation/x.txt"
++
++
++def test_env_is_used_even_if_missing(tmp_path):
++    root, d = _tree(tmp_path, ("root",))
++    assert B.baseline_dir("VideoREPA", root=root, env={"BASELINES_ROOT": str(tmp_path / "nope")}) == str(tmp_path / "nope" / "VideoREPA")
++    assert _sh(root, str(tmp_path / "nope"), "baseline_dir VideoREPA") == str(tmp_path / "nope" / "VideoREPA")
++
++
++def test_bad_repo_name(tmp_path):
++    with pytest.raises(ValueError):
++        B.baseline_dir("../x")
++    root, _ = _tree(tmp_path, ())
++    r = subprocess.run(["bash", "-c", f'source "{PATHS_SH}" && baseline_dir ../x'], env={**os.environ, "ROOT": root, "WD_MODE": "online"}, capture_output=True, text=True)
++    assert r.returncode != 0
++
++
++@pytest.mark.parametrize("where", [("root",), ("parent",), ("legacy",)])
++def test_canon_is_location_free(tmp_path, where):
++    """지문 글 (B19 code_fp · B15vp2 cond) 은 repo 자리와 무관하게 옛 꼴."""
++    root, d = _tree(tmp_path, where)
++    w = where[0]
++    out = _sh(root, "", f"printf '%s\\n' 'h  {d[w]}/evaluation/a.py' '{d[w]}' | baseline_canon")
++    assert out.splitlines() == ["h  utils_local/third_party/VideoREPA/evaluation/a.py", "utils_local/third_party/VideoREPA"]
++
++
++def test_wrapper_compat_only_for_verified_pair(tmp_path):
++    """resolver 도입 전 바로 전 판 → 이번 판 짝만 같은 code 로 인정 (나머지가 다르거나 짝이 아니면 거부; 같은 영상 폴더의 다른 실행 기록도)."""
++    import hashlib, json
++    from utils_local.physbench import phygenbench_eval as PG
++    from utils_local.physbench import vrepa_gen as VG
++    for name, mod in (("vrepa_gen.py", VG), ("phygenbench_eval.py", PG)):   # 짝의 이번 판 = 지금 파일
++        assert hashlib.sha256(open(mod.__file__, "rb").read()).hexdigest()[:16] == B.WRAPPER_COMPAT[name][1], name
++    po, pn = B.WRAPPER_COMPAT["phygenbench_eval.py"]
++    key = {"version": 1, "wrapper": pn, "official": "t"}
++    assert PG.same_eval(key, key) and PG.same_eval({**key, "wrapper": po}, key)
++    assert not PG.same_eval({**key, "wrapper": "other"}, key) and not PG.same_eval({**key, "wrapper": po, "official": "x"}, key)
++    assert not PG.same_eval({**key, "wrapper": po}, {**key, "wrapper": "later"})
++    vo, vn = B.WRAPPER_COMPAT["vrepa_gen.py"]
++    rec = tmp_path / "record" / "videophy"; a = rec / "run_a"; b = rec / "run_b"; a.mkdir(parents=True); b.mkdir()
++    conf = {"x": 1, "wrapper_sha": vn}
++    for d, c in ((a, {"x": 1, "wrapper_sha": vo}), (b, {"x": 1, "wrapper_sha": vo})):
++        (d / "gen_conf.json").write_text(json.dumps(c)); (d / "captions.csv").write_text("video,caption\n")
++    VG.migrate_wrapper_sha(str(a), conf)
++    assert json.loads((a / "gen_conf.json").read_text()) == conf and json.loads((b / "gen_conf.json").read_text()) == conf
++    for c in ({"x": 2, "wrapper_sha": vo}, {"x": 1, "wrapper_sha": "zzz"}):
++        (a / "gen_conf.json").write_text(json.dumps(c)); VG.migrate_wrapper_sha(str(a), conf)
++        assert json.loads((a / "gen_conf.json").read_text()) == c          # 그대로 → check_conf 가 멈춤
++        with pytest.raises(SystemExit):
++            VG.check_conf(str(a / "gen_conf.json"), conf)
++
++
++def test_canon_literal_and_neighbour(tmp_path):
++    """정규식 글자가 든 경로도 글자 그대로, 이웃 폴더 (VideoREPA_x) 는 바꾸지 않음."""
++    br = tmp_path / "bl[1].x*"; (br / "VideoREPA").mkdir(parents=True)
++    root, _ = _tree(tmp_path, ())
++    d = str(br / "VideoREPA")
++    out = _sh(root, str(br), f"printf '%s\\n' 'a {d}/e.py' '{d}_x/e.py' '{d}' | baseline_canon")
++    assert out.splitlines() == ["a utils_local/third_party/VideoREPA/e.py", f"{d}_x/e.py", "utils_local/third_party/VideoREPA"]
++
++
++def test_relative_env_is_root_based(tmp_path):
++    root, _ = _tree(tmp_path, ())
++    want = os.path.join(os.path.dirname(root), "bl", "VideoREPA")
++    assert B.baseline_dir("VideoREPA", root=root, env={"BASELINES_ROOT": "../bl/"}) == want
++    assert _sh(root, "../bl/", "cd / && baseline_dir VideoREPA") == want

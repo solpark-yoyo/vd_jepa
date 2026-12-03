@@ -43,7 +43,7 @@ NEED=("${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/pytorch_model.
 for f in "${NEED[@]}"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "가중치 없음: ${f}" 3; done
 [[ "${B12_VP2}" == 1 && ! -d "${VP2}" && "${DRY_RUN}" != 1 ]] && die "VideoPhy-2 가중치 없음: ${VP2} (B12_VP2=0 으로 빼기)" 3
 BASE_MODEL="$(basename "${WAN}")"
-EP="${B12_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
+EP="${B12_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
 CLIPS="${B12_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
 DATA="$(wd_latent_dir "${BASE_MODEL}" "wan22_${B12_H}x${B12_W}_T=${B12_T}")" || { echo "[B12] 학습 latent 폴더 이름 실패" >&2; exit 2; }
 NCLIP="${B12_CLIPS/#0/all}"

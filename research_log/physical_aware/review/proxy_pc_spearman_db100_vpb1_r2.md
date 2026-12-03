@@ -1,0 +1,6 @@
+- [proxy_pc_spearman_body.sh:142](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:142) — **MAJOR**: `PS_RUN_LS=0`일 때 `clips.json`의 존재만 확인하므로 변경된 clip의 PC·WMReward를 이전 VJS와 결합할 수 있음. 수정: clip의 `out_sha`와 VJS 입력·체크포인트 지문을 검증하고 불일치 시 중단.
+- [topk_vjs_and_wmreward_track_pc_db100.sh:33](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/topk_vjs_and_wmreward_track_pc_db100.sh:33) — **MAJOR**: 상대 `XDG_CACHE_HOME`은 실행 위치에서 검사한 뒤 그대로 유지되어, `ROOT`로 이동한 자식 프로세스가 `workdir/` 밖 경로로 해석할 수 있음. 수정: 검사한 정규화 절대경로를 export.
+- [_runtime_env.sh:12](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/_runtime_env.sh:12) — **MAJOR**: 호출 중 `HOME` 또는 cache fallback이 `/tmp/vd_jepa_home_<uid>`에 디렉터리를 생성할 수 있음. 수정: fallback을 `workdir/` 아래로 고정하고 생성 전 검증.
+- [topk_vjs_and_wmreward_track_pc_db100.sh:7](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/vjs_phy/topk_vjs_and_wmreward_track_pc_db100.sh:7) — **MINOR**: 헤더는 공개 DB의 PC가 leading 실험과 같다고 하지만 실제로는 batch 1로 재측정하며 값이 달라질 수 있음. 수정: 헤더에 재측정 조건을 명시.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 1 MINOR)

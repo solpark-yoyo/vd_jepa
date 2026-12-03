@@ -113,7 +113,8 @@ def test_rw_weight_files_differ_by_setting():
 
 def _physvid_attention():
     import importlib.util
-    p = os.path.join(ROOT, "utils_local/third_party/PhysVid/physvid/models/wan/wan_base/modules/attention.py")
+    from utils_local.common.baselines import baseline_dir
+    p = baseline_dir("PhysVid", "physvid/models/wan/wan_base/modules/attention.py")
     spec = importlib.util.spec_from_file_location("physvid_attention_test", p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     m.FLASH_ATTN_2_AVAILABLE = m.FLASH_ATTN_3_AVAILABLE = False

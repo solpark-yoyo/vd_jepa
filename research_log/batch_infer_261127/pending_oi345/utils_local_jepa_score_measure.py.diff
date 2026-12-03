@@ -1,0 +1,146 @@
+--- a/utils_local/jepa_score/measure.py
++++ b/utils_local/jepa_score/measure.py
+@@ -91,13 +91,35 @@
+ 
+ 
+ def last_lines(out_dir):
+-    """id -> (its last line, the file of that line). Files in mtime order (scores.jsonl and shard files; a line measured again comes later)."""
++    """id -> (its last line, the file of that line). The last line = the largest "seq" (time.time_ns() when written, 2026-11-27);
++    lines without seq (older code) come before any line with seq, in file mtime order then line order."""
+     last = {}
+-    for p in sorted(glob.glob(os.path.join(out_dir, "scores*.jsonl")), key=os.path.getmtime):
+-        for r in read_jsonl(p):
+-            if "id" in r:
+-                last[r["id"]] = (r, p)
+-    return last
++    for rank, p in enumerate(sorted(glob.glob(os.path.join(out_dir, "scores*.jsonl")), key=os.path.getmtime)):
++        for k, r in enumerate(read_jsonl(p)):
++            if "id" not in r:
++                continue
++            key = (1, int(r["seq"]), 0, 0) if isinstance(r.get("seq"), int) else (0, 0, rank, k)
++            if r["id"] not in last or key >= last[r["id"]][2]:
++                last[r["id"]] = (r, p, key)
++    return {i: (r, p) for i, (r, p, _) in last.items()}
++
++
++def video_fp(path, chunk=1 << 22):
++    """the source video of a score line: size + sha256 of the whole file (16 hex). None when unreadable."""
++    try:
++        h = hashlib.sha256(str(os.path.getsize(path)).encode())
++        with open(path, "rb") as f:
++            for b in iter(lambda: f.read(chunk), b""):
++                h.update(b)
++        return h.hexdigest()[:16]
++    except OSError:
++        return None
++
++
++def changed_videos(out_dir, data_root, ids):
++    """ids whose last line records a video_fp that differs from the file now (the video was replaced: measure it again)."""
++    last = last_lines(out_dir)
++    return {i for i in ids if i in last and last[i][0].get("video_fp") and last[i][0]["video_fp"] != video_fp(os.path.join(data_root, i))}
+ 
+ 
+ def read_done(out_dir, need_sv=False, need_emb=False):
+@@ -336,27 +358,27 @@
+     for f in (sp, tp):
+         if os.path.exists(f):
+             end_with_newline(f)
+-    # an id whose last line (files in mtime order) is in scores.jsonl is already there; else its shard lines are taken (a newer
+-    # measurement, e.g. one done again because its arrays were missing, wins over an older line in scores.jsonl, also after a crash)
+-    base_ok = {i for i, (r, f) in last_lines(out_dir).items() if f == sp}
+     t_have = {r.get("id") for r in csv.DictReader(open(tp, newline=""))} if os.path.exists(tp) and os.path.getsize(tp) else set()
+     t_have -= set(stale)
+     add, add_t, merged = [], [], []
+-    # 옛 shard 부터 (mtime 순): 같은 id 를 여러 N 의 shard 가 쟀으면 가장 나중 것 하나만 (sv/emb 파일도 마지막 측정이 씀)
+-    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl")), key=os.path.getmtime):
++    for p in sorted(glob.glob(os.path.join(out_dir, "scores_s*of*.jsonl")), key=os.path.getmtime):   # lock 을 먼저 다 잡은 뒤 읽음
+         sfx = os.path.basename(p)[len("scores"):-len(".jsonl")]
+         fd = run_lock(os.path.join(out_dir, f".measure{sfx}.lock"))
+         if fd is None:
+             print(f"[measure] {p}: another run holds this shard, not merged", flush=True); continue
+-        merged.append((sfx, fd))
+-        add += [r for r in read_jsonl(p) if r.get("id") not in base_ok]
++        merged.append((sfx, fd, p))
++    # an id whose max-seq line is in scores.jsonl is already there; else its max-seq line from a merged shard is taken (a newer measurement,
++    # e.g. one done again because its arrays were missing, wins over an older line in scores.jsonl, also after a crash)
++    last = last_lines(out_dir)
++    base_ok = {i for i, (r, f) in last.items() if f == sp}
++    for sfx, fd, p in merged:
++        add += [r for i, (r, f) in last.items() if f == p and i not in base_ok]   # 이 shard 파일에 그 id 의 seq 최대 줄이 있을 때 그 줄 하나
+         q = os.path.join(out_dir, f"timing{sfx}.csv")
+         if os.path.exists(q):
+             add_t += [r for r in csv.DictReader(open(q, newline="")) if r.get("id") not in t_have]   # timing 은 timing.csv 에 없는 id 만 (scores 만 합치고 끊겨도 다시 맞음)
+     if not merged:
+         return 0
+-    last = {r.get("id"): k for k, r in enumerate(add) if is_finite_score(r.get("score"))}
+-    add = [r for k, r in enumerate(add) if last.get(r.get("id"), k) == k]   # an id measured by several shards: its last finite line only
++    # add = for each id only its max-seq line (above); several shard files of one id cannot both hold it
+     lt = {r.get("id"): k for k, r in enumerate(add_t)}
+     add_t = [r for k, r in enumerate(add_t) if lt[r.get("id")] == k]
+     add.sort(key=lambda r: order.get(r.get("id"), len(order)))          # stable: an id keeps its own line order
+@@ -377,7 +399,7 @@
+             w.writeheader()
+         w.writerows(add_t)
+     os.replace(tp + ".tmp", tp)
+-    for sfx, fd in merged:
++    for sfx, fd, _ in merged:
+         for name in (f"scores{sfx}.jsonl", f"timing{sfx}.csv", f"progress{sfx}.json", f"args{sfx}.json", f".measure{sfx}.lock"):
+             try:
+                 os.unlink(os.path.join(out_dir, name))
+@@ -432,6 +454,12 @@
+     score_path = os.path.join(args.out, f"scores{sfx}.jsonl")
+     timing_path = os.path.join(args.out, f"timing{sfx}.csv")
+     progress_path = os.path.join(args.out, f"progress{sfx}.json")
++    if True:                                     # batch_size 가 지난 실행 (args*.json, 모든 shard; 지문 밖) 과 다르면 [warn] 만 (그대로 이어 감; 2026-11-27)
++        prev = [read_json_retry(q).get("batch_size") for q in sorted(glob.glob(os.path.join(args.out, "args*.json")), key=os.path.getmtime)]
++        prev = [b for b in prev if b is not None]
++        if prev and prev[-1] != args.batch_size:
++            print(f"[warn] [measure] {args.out}: 지난 실행은 batch_size {prev[-1]}, 지금 {args.batch_size} → batch 크기가 다르면 점수가 조금 다를 수 있음 "
++                  "(그대로 이어 감)", flush=True)
+     write_json(os.path.join(args.out, f"args{sfx}.json"),
+                {**vars(args), "python": platform.python_version(), "torch": torch.__version__,
+                 "cpu_capability": torch.backends.cpu.get_cpu_capability(), "host": socket.gethostname(),
+@@ -454,6 +482,10 @@
+     if clash:
+         print(f"Error: these ids would share one sv/ emb/ file: {dict(list(clash.items())[:5])}. Rename the files.", flush=True)
+         return 2
++    changed = changed_videos(args.out, args.data_root, [n for n in mine if n in done])
++    if changed:
++        print(f"[measure] {len(changed)} video(s) changed since their score (video_fp differs), measured again: {sorted(changed)[:3]}", flush=True)
++        done -= changed
+     todo = [n for n in mine if n not in done]
+     n_before = len(mine) - len(todo)
+     print(f"[measure] {n_before} done, {len(todo)} to do -> {score_path}", flush=True)
+@@ -547,18 +579,20 @@
+                         return stop(PAUSED, "paused", f"another compute process is on the GPU (pid {others})")
+                 ids, clips, metas, bad = [], [], [], []
+                 for name in todo[s:s + args.batch_size]:
++                    fp0 = video_fp(os.path.join(args.data_root, name))   # before decode (and outside decode_s): the line gets the fp of the video actually read
+                     t0 = time.perf_counter()
+                     try:
+                         frames, meta = videos.read_clip(os.path.join(args.data_root, name), args.T, args.fps,
+                                                         args.stride, args.window, train_T=args.train_T)
+                         frames, order = videos.apply_transform(frames, args.transform, f"{args.transform_seed}:{name}")
+                         meta["frames"] = [meta["frames"][i] for i in order]
++                        meta["video_fp"] = fp0
+                         t1 = time.perf_counter()
+                         x1 = V.preprocess(processor, frames)
+                         meta.update(decode_s=t1 - t0, preprocess_s=time.perf_counter() - t1)
+                         meta["stats"] = videos.low_level_stats(V.unnormalize(processor, x1))  # not in the timing
+                     except Exception as e:  # unreadable video: record it and go on
+-                        bad.append({"id": name, "score": None, "error": f"{type(e).__name__}: {e}"[:300]})
++                        bad.append({"id": name, "score": None, "error": f"{type(e).__name__}: {e}"[:300], "seq": time.time_ns()})
+                         continue
+                     ids.append(name)
+                     clips.append(x1)
+@@ -635,7 +669,8 @@
+                                          "sv_min": float(sv[k].min()), "emb_norm": float(np.linalg.norm(emb[k])),
+                                          "frames": m["frames"], "native_fps": m["native_fps"],
+                                          "n_frames": m["n_frames"], "fstp": m["fstp"], "short": m["short"],
+-                                         "eof_filled": m["eof_filled"], "transform": args.transform, **m["stats"]}) + "\n")
++                                         "eof_filled": m["eof_filled"], "transform": args.transform, **m["stats"],
++                                         "video_fp": m.get("video_fp"), "seq": time.time_ns()}) + "\n")
+                     fs.flush()
+                     os.fsync(fs.fileno())
+                     n_run += 1

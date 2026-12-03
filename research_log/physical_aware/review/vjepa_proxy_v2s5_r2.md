@@ -1,0 +1,8 @@
+- [extract.py:46](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:46) — **MAJOR** — PC 상관이 높았던 시간 간격을 바탕으로 설정을 확장하고 같은 영상에서 평가하면 선택된 proxy의 성능이 과대평가될 수 있습니다. 수정: proxy와 판정 기준을 고정한 뒤 별도 보류 데이터에서 평가하고 다중 비교를 보정하세요.
+- [extract.py:56](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:56) — **MAJOR** — v1은 원본 FPS를 그대로 사용하므로 FPS가 다른 영상에서 같은 프레임 간격이 서로 다른 실제 시간 간격을 뜻합니다. 수정: 시간척도를 비교하는 proxy에는 공통 FPS로 재표본화한 원자료를 사용하세요.
+- [extract.py:98](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:98) — **MAJOR** — 재개 검사가 `mean_*`만 유한성 검사하므로 잘못된 shape나 비유한 값이 있는 `err_*`, `pers_*`, `feat_*`도 완료된 결과로 재사용할 수 있습니다. 수정: 모든 배열의 예상 shape와 허용된 위치를 제외한 유한성을 검증하세요.
+- [extract.py:264](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/extract.py:264) — **MAJOR** — `condition.json`에 추출·전처리 코드의 지문이 없어 구현 변경 후 재개하면 서로 다른 계산 결과가 섞일 수 있습니다. 수정: 관련 코드 지문을 조건에 포함하고 불일치 시 재추출을 요구하세요.
+- [plugins.py:188](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/plugins.py:188) — **MAJOR** — 3판의 `surp_s4_mean`은 24 FPS로 재표본화한 v2의 `s4f_c8_24`가 아니라 v1의 `s4f_c8`을 읽어 다른 3판 지표와 시간척도가 달라집니다. 수정: 3판 평균 지표에 `s4f_c8_24`를 사용하세요.
+- [plugins.py:159](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjepa_proxy/plugins.py:159) — **MINOR** — 특징 차이가 0인 구간의 정의되지 않은 방향 각도를 `π/2`로 계산해 정지 구간을 굴곡으로 취급합니다. 수정: 영벡터가 포함된 쌍을 제외하고 유효한 쌍이 없는 경우를 명시적으로 처리하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

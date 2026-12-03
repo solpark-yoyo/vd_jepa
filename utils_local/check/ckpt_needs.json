@@ -110,5 +110,76 @@
    "physical_aware_eval/physvid"
   ],
   "note": "PhysVid 추론 (shells/others/physical_aware/physvid.sh, baselines/physvid_wan21.sh) 이 읽음: physvid.pt + VideoLLaMA3-7B/ (config·processor·safetensors 4 shard). Wan2.1-T2V-1.3B (원본)·Wan2.1-T2V-1.3B-Diffusers (변환본) 는 사용자 지정으로 PC·폐쇄망에 전송하지 않음 (폐쇄망에 이미 있음, 거기서 shells/others/check/convert_wan21_diffusers.sh) 라 manifest 에 넣지 않음"
+ },
+ "original_ckpt/flow/alltracker": {
+  "source": "HF aharley/alltracker @ c8ba31225828 alltracker.pth (github aharley/alltracker, MIT; 2026-11-29 사용자 승인 다운로드)",
+  "needed_by": [
+   "motive/flow"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "MOTIVE motion mask 의 flow 모델. code = baselines/alltracker"
+ },
+ "original_ckpt/evaluator/vbench/raft": {
+  "source": "VBench utils.py 의 RAFT models.zip (princeton-vl/RAFT) 중 raft-things.pth (2026-11-29 사용자 승인 다운로드)",
+  "needed_by": [
+   "motive/dynamic_degree",
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench Dynamic degree. code = baselines/VBench"
+ },
+ "original_ckpt/evaluator/vbench/dino": {
+  "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): dl.fbaipublicfiles.com dino_vitbase16_pretrain.pth + github facebookresearch/dino @ 7c446df5 (hubconf code, .git 지움)",
+  "needed_by": [
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench subject_consistency. code = baselines/VBench"
+ },
+ "original_ckpt/evaluator/vbench/clip": {
+  "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): openaipublic CLIP ViT-B-32.pt·ViT-L-14.pt (JIT)",
+  "needed_by": [
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench background_consistency (B/32)·aesthetic_quality (L/14). env vbench (openai-clip)"
+ },
+ "original_ckpt/evaluator/vbench/aesthetic": {
+  "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): LAION-AI/aesthetic-predictor sa_0_4_vit_l_14_linear.pth",
+  "needed_by": [
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench aesthetic_quality head"
+ },
+ "original_ckpt/evaluator/vbench/pyiqa": {
+  "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): chaofengc/IQA-PyTorch v0.1-weights musiq_spaq_ckpt-358bb6af.pth",
+  "needed_by": [
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench imaging_quality (MUSIQ). env vbench (pyiqa)"
+ },
+ "original_ckpt/evaluator/vbench/amt": {
+  "source": "VBench vbench/utils.py init_submodules 의 공식 URL (2026-11-30 사용자 승인 다운로드): HF lalala125/AMT amt-s.pth",
+  "needed_by": [
+   "motive/vbench_eval"
+  ],
+  "optional": [
+   "SOURCE.json"
+  ],
+  "note": "VBench motion_smoothness (AMT-S)"
  }
 }

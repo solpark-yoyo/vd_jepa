@@ -128,3 +128,32 @@ class OursTransLoss(MotionLoss):
     name = "ours_trans_loss"
     src = "vd_pgml/utils_local/motion_loss/losses.py:lpmc_translation_loss"
     fn = staticmethod(ML.lpmc_translation_loss)
+
+
+class _PgmlAblation(PgmlLoss):
+    """PGML 논문 Table 5·8 의 component ablation (w/o translation·rotation·scaling, 2026-11-29): 남은 component 로만 composite
+    (softmax(−L/τ) 가중, 출처 b14_pgml_full.ARM_COMPONENTS). 인자는 pgml_loss 와 같음."""
+    arm = ""
+
+    @property
+    def src(self):
+        return f"vd_pgml/utils_local/motion_loss/pgml_full.py:pgml_motion_loss (components {','.join(P.ARM_COMPONENTS[self.arm])})"
+
+
+
+class PgmlWoTransLoss(_PgmlAblation):                # fn 을 class 마다 둠 → probe·motion_gen_eval 의 type(loss).fn 도 같은 함수 (Codex 전 자체 점검)
+    name = "pgml_wo_trans"
+    arm = "pgml_wo_trans"
+    fn = staticmethod(P.LOSSES_FULL["pgml_wo_trans"])
+
+
+class PgmlWoRotLoss(_PgmlAblation):
+    name = "pgml_wo_rot"
+    arm = "pgml_wo_rot"
+    fn = staticmethod(P.LOSSES_FULL["pgml_wo_rot"])
+
+
+class PgmlWoScaleLoss(_PgmlAblation):
+    name = "pgml_wo_scale"
+    arm = "pgml_wo_scale"
+    fn = staticmethod(P.LOSSES_FULL["pgml_wo_scale"])

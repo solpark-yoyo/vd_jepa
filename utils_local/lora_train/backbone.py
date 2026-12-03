@@ -11,6 +11,8 @@ backend 인터페이스 (train.py·losses 가 부름):
   forward(tr, b, c, grad, dev) → 모델 출력 (float)   per_sample(v, b) → [B] L_base   x0hat(b, v)   dx0_dv(b) (x̂0 의 v 미분 계수)
   blocks(tr) (repa hook 대상)   token_grid(xt) → (F, h, w)
 WanBackend 의 각 method 는 2026-11-17 전 train.py 의 줄을 그대로 옮긴 것 (같은 연산·같은 순서; pytest 가 옛 결과와 같은지 확인)."""
+import math
+
 import torch
 
 from utils_local.jepa_reward import wan
@@ -37,7 +39,11 @@ class WanBackend:
         return self.a.shift or wan.flow_shift(self.a.ckpt)
 
     def conf(self):
-        return {}
+        return self._sched_conf()
+
+    def _sched_conf(self):
+        """--lr_sched cosine 일 때만 conf 에 넣음 (const = 옛 conf 그대로; 2026-11-29 PGML 논문 재현)."""
+        return {"lr_sched": "cosine"} if getattr(self.a, "lr_sched", "const") == "cosine" else {}
 
     def load_transformer(self, ckpt, dev):
         return wan.load_transformer(ckpt, dev)
@@ -55,7 +61,14 @@ class WanBackend:
         return torch.optim.AdamW(params, lr=self.a.lr, weight_decay=0.0)        # 옛 train.py 그대로
 
     def set_lr(self, opt, step):
-        return None                                                             # Wan: LR 상수 (옛 판 그대로)
+        """const (기본) = None (옛 판 그대로 LR 상수). cosine = PGML 논문 App. A.8 "cosine LR schedule": lr·½(1 + cos(π·step/steps)), warmup 없음.
+        step 의 함수라 resume 에 상태가 없음."""
+        if getattr(self.a, "lr_sched", "const") != "cosine":
+            return None
+        lr = self.a.lr * 0.5 * (1.0 + math.cos(math.pi * step / max(1, self.a.steps)))
+        for g in opt.param_groups:
+            g["lr"] = lr
+        return lr
 
     def save_lora(self, tr, path, **meta):
         wan.save_lora(tr, path, **meta)
@@ -105,7 +118,7 @@ class Wan21Backend(WanBackend):
             raise SystemExit("[lora_train] --lora_alpha 는 cogvideox 만")
 
     def conf(self):
-        return {"backbone": "wan21"}
+        return {"backbone": "wan21", **self._sched_conf()}
 
     def prepare(self, b, dev):
         s5 = b["sig"].view(-1, 1, 1, 1, 1)

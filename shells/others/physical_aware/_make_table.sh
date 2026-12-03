@@ -27,7 +27,7 @@ _wd_name setting "${SETTING}" || exit 2
 # 벤치마크마다 자기 prompt 로 만든 영상의 setting (같은 생성 크기)
 _st="${SETTING%_s[0-9]*}"; [[ "${SETTING}" =~ _s[0-9]+$ ]] || _st="${SETTING}"; _res="${_st##*_}"; _sd="${SETTING#*_seed}"; _sd="${_sd%%_*}"; read -r _n2 _ng <<< "$(wd_bench_n "${SETTING%%_seed*}")"; _n2="${BENCH_N2:-${_n2}}"; _ng="${BENCH_NG:-${_ng}}"
 VP2_SETTING="$(wd_setting "vp2_${_n2}" "${_sd}" 1 "${_res}")" || exit 2; PGB_SETTING="$(wd_setting "pgb${_ng}" "${_sd}" 1 "${_res}")" || exit 2
-REF="${REFERENCE:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/reference.csv}"
+REF="${REFERENCE:-$(baseline_dir VideoREPA)/evaluation/videophy/reference.csv}"
 TD="$(wd_table "${CK}" videophy "${SETTING}" main ${TBL_TAG:+"${TBL_TAG}"})" || exit 2   # TBL_TAG (예 vjs_vs_videorepa): 계열·baseline 별 표는 main/<tag>/ 에 (전체 표 main/ 을 덮지 않음, 2026-11-20)
 echo "[make_table ${CK}] setting ${SETTING} | rows ${ROWS:-전부} | → ${TD#"${ROOT}"/}/main_table.*"
 [[ -f "${REF}" ]] || { echo "[make_table] reference.csv 없음: ${REF}" >&2; exit 3; }

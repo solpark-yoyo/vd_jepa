@@ -50,6 +50,13 @@ shells/
 | vjs_rank_agrees_pc_wmreward | `exp_main/phy_aware/vjs/ours/vjs_rank_agrees_pc_wmreward.sh` | B21 |  |
 | vjs_bon_matches_wmreward_bon | `exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon.sh` | B24 |  |
 | lowvram_vjs_matches_full_vjs | `exp_add/vjs_phy/lowvram_vjs_matches_full_vjs.sh` | B26 |  |
+| vjs_triplet_real_dpo_improves_phys | `exp_main/phy_aware/vjs/ours/vjs_triplet_real_dpo_improves_phys.sh` | - | 실영상 triplet Flow-DPO 대 base·무작위 짝 표 |
+| vjs_triplet_real_db_agrees_pc | `exp_main/phy_aware/vjs/ours/vjs_triplet_real_db_agrees_pc.sh` | - | 실영상 (SSv2) VJS triplet DB |
+| vjs_triplet_db_agrees_pc | `exp_main/phy_aware/vjs/ours/vjs_triplet_db_agrees_pc.sh` | - | (보류 2026-11-25: 생성 영상 판, 실행 안 함) VJS triplet DB 100 (chosen PC 일치율) |
+| vjs_triplet_dpo_improves_phys | `exp_main/phy_aware/vjs/ours/vjs_triplet_dpo_improves_phys.sh` | - | (보류 2026-11-25: 생성 영상 판, 실행 안 함) triplet Flow-DPO 대 base·무작위 짝 표 |
+| vjs_triplet_dpo | `exp_main/phy_aware/vjs/ours/vjs_triplet_dpo.sh` | - | (보류 2026-11-25: 생성 영상 판, 실행 안 함) triplet Flow-DPO arm |
+| vjs_triplet_dpo_random | `exp_main/phy_aware/vjs/ours/vjs_triplet_dpo_random.sh` | - | (보류 2026-11-25: 생성 영상 판, 실행 안 함) 무작위 짝 Flow-DPO arm (대조) |
+| vjs_triplet_grpo | `exp_main/phy_aware/vjs/ours/vjs_triplet_grpo.sh` | - | VJS reward Flow-GRPO (준비만) |
 | vjs_triplets_agree_pc | `exp_main/phy_aware/vjs/ours/vjs_triplets_agree_pc.sh` | B28 |  |
 | vjs_reward_lora_improves_phys | `exp_main/phy_aware/vjs/ours/vjs_reward_lora_improves_phys.sh` | B3 | VJS 가중 reward LoRA |
 | vjs_reward_lora_improves_phys_v1 | `others/…` | B3 | VJS 가중 reward LoRA |
@@ -63,6 +70,24 @@ shells/
 | jsgd_aprx_vjs_separates_phys | `exp_add/vjs_phy/jsgd_aprx_vjs_separates_phys.sh` | B6 | 근사 VJS 구분 확인 |
 | aprx_vjs_matches_full_vjs | `exp_add/vjs_phy/aprx_vjs_matches_full_vjs.sh` | B7 | 근사 VJS 타당성 (그룹별 20) |
 | vjs_loss_beats_videorepa | `exp_main/phy_aware/vjs/ours/vjs_loss_beats_videorepa.sh` | B9 | LoRA loss 비교 |
+| leading_sgv_orders_like_pc_a6000_n100 | `exp_add/vjs_phy/leading_sgv_orders_like_pc_a6000_n100.sh` (online) | - | leading sgv scale up (영상 10 → 100) |
+| leading_sgv_intphys2_pairs | `exp_add/vjs_phy/leading_sgv_intphys2_pairs.sh` | - | leading sgv IntPhys 2 짝 측정 (261201 TODO) |
+| truncated_vjs_beats_full_vjs | `exp_add/vjs_phy/truncated_vjs_beats_full_vjs.sh` | - | truncated VJS 대 full VJS (261201 TODO leading sgv) |
+
+## VJS triplet 선호 학습 (vjs_triplet_*) — batch·진행·이어 하기 (2026-11-27)
+
+- 끊기면 같은 명령. 영상·VJS·VideoPhy·인코딩은 video 단위로 건너뜀, 학습은 resume.pt (LoRA·optimizer·step; ε·σ·순서는 (seed, step) 로 정해짐).
+- env: `TP_BATCH` (DPO 짝/step) · `TP_GR_GPS` (그룹/step) · `TP_MICRO_BATCH` (그룹 학습 한 호출 latent 수, 기본 1; 1 이 아니면 conf 에 들어감) ·
+  `TP_SAVE_EVERY` (resume.pt 간격 step, 기본 1) · `TR_ENC_BATCH` (실영상 인코딩·caption emb batch) · `TP_TQDM_INTERVAL` (tqdm 갱신 초, 기본 30) · `TP_TQDM=0` (끔).
+- DPO 학습은 `utils_local/physical_aware/vjs_triplet_dpo_train.py` (b12_train 과 같은 식·conf; tqdm·ETA·save_every 추가), 그룹 학습은 `vjs_group_train.py`.
+- multi-GPU `--num_gpus N` (또는 env `NUM_GPUS`; `GPU=0,1,2,3 bash …/vjs_triplet_real_dpo_improves_phys.sh --num_gpus 4`): `GPU` 목록의 앞 N 장, N > 그 수 → exit 2.
+  - 추론 (실영상 인코딩·그룹 cache): 항목 k → GPU k % N worker (`utils_local/common/multi_gpu.run_on_gpus`), worker 는 조각 (`inputs.s<i>of<N>.json` 등) →
+    부모가 합침 (N = 1 과 같은 파일). `--batch_size` 는 GPU 당. 이어 하기는 모든 N 의 조각을 봄. 공유 도구 (gen·measure·videophy_eval·b5_metrics) 는 env `NUM_GPUS`.
+  - 학습 (DPO·offline GRPO·online GRPO): torchrun DDP (`vjs_triplet_ddp.py`), LoRA parameter gradient 만 SUM all-reduce (DDP wrapper 없음).
+    step 의 일 단위 (DPO 짝 / 그룹 학습의 (그룹, 영상) / online GRPO 의 (단계, rollout)) 와 ε·σ 를 N = 1 과 같게 (seed, step) 로 모든 rank 가 만들고
+    rank r 이 단위 [r::N] 을 맡음; loss 분모 = N = 1 의 전체 단위 수 → 전체 batch·gradient 가 N = 1 과 같음 (bf16 오차 안).
+    그룹 손실은 다른 rank 의 오차를 상수로 모아 같은 손실을 계산하고 자기 오차로만 backward. rank 0 만 resume.pt·log·LoRA, `num_gpus` 는 conf 밖 (어떤 N 으로도 이어 하기).
+    online GRPO: rollout g 는 rank g % N 이 만들고 rollout 마다 파일 (`rollout_g<g>.pt`), VJS 는 rank 0.
 
 ## 점검 (`shells/others/check/`)
 
@@ -72,7 +97,7 @@ shells/
 | `pytest.sh` | `utils_local/check/tests` (CPU, 작은 무작위 model) |
 | `check_layout.sh` | ckpt·workdir·shells 경로 규칙 점검 (새 code·shell 은 GPU 실행 전에 통과) |
 | `check_bench_protocol.sh` | 평가 protocol (prompt·seed·집계) 점검 |
-| `env_check.sh` | `env/requirements_code.txt` 대 지금 python |
+| `env_check.sh` | `env_dir`/requirements_code.txt (vd_jepa/env) 대 지금 python |
 | `ckpt_check.sh` | `ckpt/` 대 `utils_local/check/ckpt_manifest.json` |
 | `image_smoke.sh` | image 안에서 pytest |
 | `preflight_official.sh` | 정석 설정 (`run_all_official.sh`) 입력이 다 있는지 (읽기만) |

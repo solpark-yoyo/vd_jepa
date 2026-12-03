@@ -1,0 +1,5 @@
+- [utils_local/physical_aware/vjs_grad_bench.py:413](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:413) — **MAJOR** — `hcg_m*`의 CG 잔차가 커도 gradient가 유한하면 성공으로 집계되어 수렴하지 않은 결과가 판정에 쓰입니다. 영방향을 투영하거나 damping을 조정하고 잔차가 허용치를 넘으면 실패 처리하세요.
+- [utils_local/physical_aware/vjs_grad_bench.py:380](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:380) — **MAJOR** — 후보에서 GPU OOM이 나면 이후 후보와 부분 표를 처리하지 못하고 재실행 때 같은 후보에서 다시 중단됩니다. OOM을 실패 행으로 기록하고 나머지 후보를 계속 측정하세요.
+- [utils_local/physical_aware/vjs_grad_bench.py:409](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:409) — **MINOR** — 이전 방법의 GPU 비교 텐서 `gg`, `gr`가 다음 방법의 peak VRAM에 포함되어 측정 순서에 따라 비율이 달라집니다. 비교 후 두 텐서를 해제하고 같은 기준 상태에서 측정을 시작하세요.
+
+VERDICT: REVISE (0 CRITICAL, 2 MAJOR, 1 MINOR)

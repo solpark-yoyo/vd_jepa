@@ -101,7 +101,8 @@ def test_front_online_limit_reaches_gen_and_eval_check():
 
 def test_front_prompt_count_must_match_set(tmp_path):
     ten = tmp_path / "ten.txt"; ten.write_text("".join(f"p{i}\n" for i in range(10)))
-    full = os.path.join(ROOT, "utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt")
+    from utils_local.common.baselines import baseline_dir
+    full = baseline_dir("VideoREPA", "evaluation/videophy/videophy.txt")
     for mode in ("online", "offline"):
         assert sh(FRB.format(mode), EVAL_SET="vp344", PROMPTS=str(ten)).returncode == 2
         assert sh(FRB.format(mode), EVAL_SET="vp10", PROMPTS=full).returncode == 2

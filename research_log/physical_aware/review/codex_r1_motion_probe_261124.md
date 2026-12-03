@@ -1,0 +1,12 @@
+- **MAJOR — [probe.py:64](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:64)**: `LAM_MODE=gradnorm`에서도 `obj`에 고정 `lambda0`를 써 실제 학습 가중치와 다른 값으로 판정합니다. 수정: gradient norm 기반 계수를 계산하거나 이 모드의 `obj` 판정을 금지하세요.
+- **MAJOR — [probe.py:58](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:58)**: 재개 중 probe 설정을 바꾸거나 probe를 처음 켜면 step 0 없이 현재 step부터 기록하는데, `rel_change`는 첫 기록을 step 0처럼 사용합니다. 수정: step 0 기록을 검증하고 없으면 판정을 중단하거나 초기 체크포인트에서 다시 측정하세요.
+- **MAJOR — [train.py:333](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/train.py:333)**: `resume.pt` 없는 새 실행에서 기존 `probe_log.csv`의 step 0을 재사용하므로 다른 모델·데이터·seed의 기준값이 섞일 수 있습니다. 수정: 새 실행 시 probe 로그를 초기화하고 학습 설정과 데이터 식별자를 probe 설정에 포함하세요.
+- **MAJOR — [train.py:276](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/train.py:276)**: 완료된 LoRA가 있으면 probe 설정을 확인하기 전에 반환하므로 `PN`이나 `PS`를 바꿔 재실행해도 이전 결과가 출력됩니다. 수정: 완료된 실행에서도 probe 설정을 검증하고 재평가가 불가능하면 오류를 내세요.
+- **MAJOR — [probe.py:112](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:112)**: probe 전용 입력에서 발생한 NaN·Inf를 그대로 기록하고 해당 step을 완료로 처리합니다. 수정: 기록 전에 개별 값과 집계값의 유한성을 검사하고 실패 시 중단하세요.
+- **MAJOR — [probe.py:166](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:166)**: 첫 `aux@σ`가 0이면 나눗셈이 실패해 통계 JSON도 갱신되지 않으며 이전 결과가 남을 수 있습니다. 수정: 0 기준을 별도 처리하고 통계 생성과 그래프 생성을 분리하세요.
+- **MAJOR — [probe.py:141](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:141)**: 같은 값도 감소로 세므로 쉘 헤더의 감소 비율 기준을 평탄한 구간이 통과할 수 있습니다. 수정: 반올림 전 값으로 엄격한 감소 `q < p`를 집계하세요.
+- **MINOR — [motion_lora_probe_loss_decreases.sh:34](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/motion_lora/motion_lora_probe_loss_decreases.sh:34)**: `ARMS`를 검증 없이 경로에 넣어 `..`를 포함하면 `workdir/` 밖에 디렉터리를 만들 수 있습니다. 수정: 경로 생성 전에 허용된 arm 목록과 대조하세요.
+- **MINOR — [motion_lora_probe_loss_decreases.sh:21](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/motion_lora/motion_lora_probe_loss_decreases.sh:21)**: 공통 환경 초기화가 기본적으로 `HOME/.cache`와 `HOME/tmp`를 `workdir/` 밖에 생성할 수 있습니다. 수정: 초기화 전에 캐시와 임시 경로를 `workdir/` 내부로 지정하세요.
+- **MINOR — [probe.py:169](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:169)**: 전체 경로에서 `probe_log`를 치환해 부모 폴더 이름에도 해당 문자열이 있으면 그래프를 잘못된 경로에 쓰거나 저장에 실패합니다. 수정: 원래 부모 폴더와 고정 파일명 `probe_curve`를 결합하세요.
+
+VERDICT: REVISE (0 CRITICAL, 7 MAJOR, 3 MINOR)

@@ -4,16 +4,25 @@
 /workdir/
 /env/h100_full/
 /env/ddiff/
-/examples/assets/**/*.mp4
-# upstream 그대로인 third_party (README 의 URL@commit 으로 받음)
-/utils_local/third_party/PhyGenBench/
-/utils_local/third_party/VideoREPA/
-/utils_local/third_party/WMReward/
+/env/conda_envs/
+# upstream 그대로인 baselines (README 의 URL@commit 으로 받음)
+/baselines/PhyGenBench/
+/baselines/VideoREPA/
+/baselines/WMReward/
+/baselines/EvalCrafter/
+/baselines/GeoPhys/
+/baselines/physics-IQ-benchmark/
+/baselines/CORnet/
+/baselines/vonenet/
+/baselines/VBench/
+/utils_local/third_party/
 
 # ---- 중간 산출물 ----
 *.mp4
 *.avi
+*.mov
 *.gif
+*.onnx
 *.pt
 *.pth
 *.ckpt
@@ -30,6 +39,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.log
+*.err
+*.out
+research_log/**/review/**/*.jsonl
 
 # ---- 비밀값 ----
 .env

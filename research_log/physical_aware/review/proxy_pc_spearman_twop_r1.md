@@ -1,0 +1,9 @@
+- [proxy_pc_spearman.py:164](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:164) — **MAJOR** — 조건을 고정한 장면 순열 분포의 중심은 0이 아닐 수 있어 `abs(rho)` 기준 양측 검정이 귀무 분포 중심보다 작은 상관을 놓칠 수 있음; 수정: 조건별 중심을 제거한 통계량이나 순열 분포 중심을 기준으로 양측 검정.
+- [proxy_pc_spearman.py:223](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:223) — **MAJOR** — `read_scores`가 최신 실패 기록을 무시하고 이전 유한 점수를 사용하며 파일도 이름순으로 읽어 재측정 결과를 잘못 선택할 수 있음; 수정: 최신 기록과 파일 간 충돌을 확인하고 최신 점수가 비유한이면 누락으로 처리.
+- [proxy_pc_spearman.py:235](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:235) — **MAJOR** — full VJS 합계만 같으면 서로 다른 singular value 배열도 통과하므로 다른 측정의 `sv`로 잘못된 Top-k를 계산할 수 있음; 수정: `sv`와 측정 기록을 지문 등으로 연결해 같은 측정인지 검증.
+- [proxy_pc_spearman.py:155](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:155) — **MAJOR** — 장면별 `within` 라벨 구성을 검증하지 않아 서로 다른 조건 사이로 PC 순위가 이동할 수 있음; 수정: 장면마다 동일한 조건이 하나씩 있고 IntPhys 2에서는 같은 pair 번호인지 확인.
+- [proxy_pc_spearman.py:255](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:255) — **MINOR** — IntPhys 2는 영상·장면 p가 모두 기준 미만이어야 표시하지만 실행 셸 헤더는 단일 p 기준을 설명함; 수정: 헤더와 실제 유의 표시 규칙을 일치시킴.
+- [proxy_pc_spearman.py:253](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:253) — **MINOR** — 짝 자료에서 `spearman_p`는 영상 단위인데 `p_method`에는 `cluster=scene`이 붙어 검정 단위를 잘못 나타냄; 수정: 두 p값의 계산 방법을 각각 기록.
+- [proxy_pc_spearman.py:321](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:321) — **MINOR** — 합친 CSV에 장면 p값과 유의 표시가 없어 IntPhys 2의 실제 표시 기준을 CSV만으로 확인할 수 없음; 수정: `spearman_p_scene`과 `sig` 열을 추가.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 3 MINOR)

@@ -1,0 +1,8 @@
+- [db_eval.py:164](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:164) — **MAJOR** — pool의 `id`를 검증하지 않아 절대경로나 `../`가 포함되면 clip과 지문을 출력 폴더 밖에 쓸 수 있습니다. `id`를 안전한 파일 이름으로 제한하고 각 출력 경로의 `realpath`를 검사하세요.
+- [db_eval.py:290](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:290) — **MAJOR** — 출력 디렉터리만 검사하므로 그 안의 기존 파일 symlink를 통해 VideoPhy 평가기가 `workdir/` 밖의 파일을 덮어쓸 수 있습니다. 하위 symlink를 거부하거나 실제 쓰기 대상마다 경계를 검사하세요.
+- [db_eval_videophy.sh:19](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:19) — **MAJOR** — 헤더는 차집합을 주분석으로 지정하지만 코드와 같은 헤더의 8행은 전체 선택 DB를 주분석으로 지정합니다. 의도한 주·보조 분석을 확정해 헤더와 표를 일치시키세요.
+- [db_eval_videophy.sh:83](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/data_curation/db_eval_videophy.sh:83) — **MAJOR** — `VP_BATCH`를 전달해도 호출되는 VideoPhy-2 inference는 영상을 하나씩 처리해 모든 단계의 batch 처리 규칙을 충족하지 못합니다. batch 추론을 지원하는 별도 wrapper를 사용하세요.
+- [db_eval.py:120](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:120) — **MAJOR** — 빈 `selected.csv`를 허용해 단일 arm 표에 `np.mean([])`의 `NaN`이 기록될 수 있습니다. 빈 목록과 빈 `id`를 거부하고 집계값의 유한성을 확인하세요.
+- [db_eval.py:219](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/motive/db_eval.py:219) — **MINOR** — 단어 하나가 남으면 token 제한을 초과해도 자르기를 멈춰 VideoPhy-2 생성이 실패할 수 있습니다. token 단위로 자르고 최종 prompt 길이를 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 5 MAJOR, 1 MINOR)

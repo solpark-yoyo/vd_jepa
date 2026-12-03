@@ -1,0 +1,4 @@
+- [leading_sgv_body.sh:102](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:102) — **MINOR** — 다중 GPU 단계가 신호나 양보로 중단되면 `gpu_rec`이 실행되지 않아, 재개 후 해당 단계의 GPU 시간이 1장 기준으로 집계된다. 수정: 중단 경로에서도 단계 행 번호와 GPU 수를 기록한다.
+- [leading_sgv_body.sh:126](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/shells/others/physical_aware/leading_sgv_body.sh:126) — **MINOR** — `finish`가 기록하는 `gpu_hours`와 연구 로그의 GPU-h에 CPU 단계와 GPU lock 대기 시간이 포함된다. 수정: 실제 GPU 단계 시간을 `finish`에 전달해 두 기록에 사용한다.
+
+VERDICT: REVISE (0 CRITICAL, 0 MAJOR, 2 MINOR)

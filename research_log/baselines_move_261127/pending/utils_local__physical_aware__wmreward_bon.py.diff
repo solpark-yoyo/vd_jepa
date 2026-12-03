@@ -1,0 +1,14 @@
+--- a/utils_local/physical_aware/wmreward_bon.py
++++ b/utils_local/physical_aware/wmreward_bon.py
+@@ -44,9 +44,10 @@
+ import sys
+ import time
+ import types
++from utils_local.common.baselines import baseline_dir
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-WM_ROOT = os.path.join(ROOT, "utils_local", "third_party", "WMReward")
++WM_ROOT = baseline_dir("WMReward")   # common/baselines.py
+ VITL_URL = "https://dl.fbaipublicfiles.com/vjepa2/vitl.pt"
+ VITL_LOCAL = os.path.join(ROOT, "ckpt", "original_ckpt", "vjepa2-vitl-fpc64-256", "original", "model.pth")
+ # generator_i2v_multinode.py (sampling_method 'rejection') 의 argparse 기본값 = BoN 공식 설정

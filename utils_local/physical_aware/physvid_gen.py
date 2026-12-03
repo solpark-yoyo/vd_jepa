@@ -22,9 +22,10 @@ import sys
 import tempfile
 
 from utils_local.common import video_out as VO
+from utils_local.common.baselines import baseline_dir
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OFFICIAL = os.path.join(ROOT, "utils_local", "third_party", "PhysVid")
+OFFICIAL = baseline_dir("PhysVid")   # common/baselines.py
 H, W, T, NFE, CFG, FPS, NUM_BLOCKS, FRAMES_PER_BLOCK = 480, 832, 81, 50, 6.0, 16, 7, 3
 LATENT_T, LATENT_C = 21, 16
 WAN_NAME = "Wan2.1-T2V-1.3B"

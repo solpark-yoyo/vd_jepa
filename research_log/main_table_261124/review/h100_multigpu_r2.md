@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/b24_par.py:77](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_par.py:77) — **MAJOR**: lock 디렉터리 생성·열기·`flock`에서 예외가 나면 worker만 종료되고 전체 실행은 성공 코드 0을 반환할 수 있다. 수정: worker 전체의 예외를 포착해 실패 코드를 기록하고 호출자에게 전파한다.
+- [utils_local/physical_aware/wmreward_bon.py:280](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:280) — **MAJOR**: 영상 크기와 앞뒤 1 MiB만 지문으로 비교하므로 중간 내용만 바뀐 영상에 이전 `surprise`를 재사용할 수 있다. 수정: 영상 전체 SHA-256을 기록·비교하고 기존 부분 지문 기록을 무효화한다.
+- [utils_local/physical_aware/wmreward_bon.py:523](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/wmreward_bon.py:523) — **MAJOR**: `check_base`가 checkpoint 지문과 `guidance` 등을 확인하지 않아 다른 생성 조건의 baseline도 통과시킨다. 수정: baseline과 후보의 `gen_conf.json`에서 생성 조건 전체를 비교하고 다르면 중단한다.
+- [shells/others/physical_aware/vjs_bon_body.sh:47](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/vjs_bon_body.sh:47) — **MAJOR**: `B24_APRX_KS`를 비우거나 `1` 없이 설정해도 헤더가 요구하는 `aprx_top1` 없이 구축 판정 `예`를 기록한다. 수정: 판정 전에 필수 arm의 선택과 평가가 모든 slot에 있는지 확인한다.
+- [shells/others/physical_aware/_stage.sh:48](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/_stage.sh:48) — **MINOR**: 다중 GPU 단계의 `gpu_hours_stage`가 GPU별 실행 시간이 아닌 단계 경과 시간 한 번을 집계해 사용량이 부정확하다. 수정: 각 GPU의 lock 획득부터 작업 종료까지의 시간을 기록해 합산한다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 1 MINOR)

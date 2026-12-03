@@ -1,0 +1,5 @@
+- **MAJOR** [apply.sh:51](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:51) — 파일 교체 도중 중단되면 새 `sgv_order.py`와 옛 body가 함께 남아 구간 검증과 짧은 영상 제외를 건너뛸 수 있습니다. **수정:** 전체 버전을 원자적으로 전환하거나 미완료 적용 상태에서 실험 시작을 차단하세요.
+- **MAJOR** [apply.sh:24](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/apply.sh:24) — `pgrep` 검사 직후 공통 lock을 잡지 않는 proxy 실행이 시작되면 코드 교체와 겹칠 수 있습니다. **수정:** 모든 `sgv_order` 호출자가 실행 전에 공통 shared lock을 획득하게 하세요.
+- **MAJOR** [sgv_order.py:361](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/workdir/_tmp/staging_leading_sgv_261127/utils_local/physical_aware/sgv_order.py:361) — manifest의 `out_sha`와 VideoPhy 지문이 모두 없으면 `None`끼리 같아 검증되지 않은 PC가 표에 들어갑니다. **수정:** 두 SHA가 모두 유효하게 존재하는지 확인한 뒤 비교하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

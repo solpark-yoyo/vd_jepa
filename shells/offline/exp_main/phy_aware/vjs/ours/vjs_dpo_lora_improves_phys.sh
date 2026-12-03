@@ -31,7 +31,8 @@ export B12_ARMS="${B12_ARMS:-baseline,base,videorepa,vjs_dpo}" B12_REUSE="${B12_
 export B12_STEPS="${B12_STEPS:-200}" B12_BATCH="${B12_BATCH:-2}" B12_RANK="${B12_RANK:-16}" B12_LR="${B12_LR:-1e-4}" B12_SEED="${B12_SEED:-0}" B12_DPO_BETA="${B12_DPO_BETA:-5000}"
 export B12_VJS_SIGN="${B12_VJS_SIGN:-1}" B12_MARGIN_Q="${B12_MARGIN_Q:-0.5}" B12_UMAG_FILTER="${B12_UMAG_FILTER:-median}"
 export B12_MIN_TRAIN_PAIRS="${B12_MIN_TRAIN_PAIRS:-32}" B12_MIN_TRAIN_HARD="${B12_MIN_TRAIN_HARD:-8}" B12_EXTRA_N="${B12_EXTRA_N:-64}" B12_EXTRA_GEN_BATCH="${B12_EXTRA_GEN_BATCH:-4}"
-export B12_EXTRA_SRC="${B12_EXTRA_SRC:-utils_local/third_party/VideoREPA/evaluation/VIDEOPHY2/videophy2.csv}"
+source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh" || exit 2   # baseline_dir (공식 repo 자리)
+export B12_EXTRA_SRC="${B12_EXTRA_SRC:-$(baseline_dir VideoREPA evaluation/VIDEOPHY2/videophy2.csv)}"
 export B12_CLIPS="${B12_CLIPS-${B9_CLIPS}}" B12_H="${B12_H:-${B9_H}}" B12_W="${B12_W:-${B9_W}}" B12_T="${B12_T:-${B9_T}}"
 export B12_REPA_TEACHER="${B12_REPA_TEACHER:-${B9_REPA_TEACHER}}" B12_REPA_LAYER="${B12_REPA_LAYER:-${B9_REPA_LAYER}}" B12_REPA_DS="${B12_REPA_DS:-${B9_REPA_DS}}"
 export B12_REPA_COEF="${B12_REPA_COEF:-${B9_REPA_COEF}}" B12_REPA_MARGIN="${B12_REPA_MARGIN:-${B9_REPA_MARGIN}}"

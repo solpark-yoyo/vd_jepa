@@ -29,7 +29,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../others/_paths.sh"
 [[ "${FRONT_MODE}" == offline && "${WAN_BACKBONE:-wan}" == wan ]] && source "$(dirname "${BASH_SOURCE[0]}")/_wan22_official_env.sh"   # offline Wan2.2 = 공식 model card 설정
 FRONT_CFG_DIR="${ROOT}/shells/${FRONT_MODE}/physical_aware"
 export B9_VP2=0 B14_VP2=0 B18_VP2=0   # 여기서는 VideoPhy 만. VideoPhy-2·PhyGenBench 는 자기 prompt 로 따로 생성해 평가 (run_bench_<model>.sh)
-VP_TXT="${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt"
+VP_TXT="$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt"
 VP10_TXT="${ROOT}/examples/assets/physical_aware/prompts_vp10.txt"
 SMOKE_TXT="${ROOT}/examples/assets/physical_aware/prompts_smoke1.txt"
 # 짧은 이름은 _cfg.sh 가 같은 이름 (T·LR·STEPS·BATCH·GEN_T …, B1·B3 용) 을 export 하므로 처음에 U_<이름> 으로 떠 둠 → 이 뒤로는 U_* 만 읽음

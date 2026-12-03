@@ -1,0 +1,141 @@
+--- a/utils_local/common/shard.py
++++ b/utils_local/common/shard.py
+@@ -1,6 +1,7 @@
+ """여러 GPU 로 나눠 돌리기 (shard) 와 진행 표시 — python 쪽 한 곳 (2026-11-27). shell 쪽 = shells/offline/common/multi_gpu.sh 의 run_sharded.
+ 
+-  shard 나누기: 항목 목록의 자리 k 를 shard k % n 이 맡음 (원래 순서 유지, 목록이 같으면 언제 다시 돌려도 같은 나눔).
++  shard 나누기: 항목 목록의 자리 k 를 shard (k // block) % n 이 맡음 (block = batch 크기: batch 가 통째로 한 shard 에 → batch 구성이 N = 1 과 같음;
++  원래 순서 유지, 목록이 같으면 언제 다시 돌려도 같은 나눔).
+   --shard_id/--num_shards 기본값 = env SHARD_ID/NUM_SHARDS (run_sharded·b24_par 가 export), 없으면 0/1 (= 나누지 않음).
+   shard 가 같은 파일에 함께 쓰지 않게: part_path(out, i, n) = <out 이름>.s<i>of<n><확장자> (n = 1 이면 out 그대로).
+   merge_jsonl: out 과 shard 조각을 읽어 id 마다 마지막 성한 줄 (숫자 값 모두 유한, need key 있음; 도구마다 ok() 로 입력 지문도 확인) 하나로 (원래 목록 순서) tmp → rename. 목록의 id 가 하나라도 없으면 실패 (rc 3).
+@@ -40,9 +41,13 @@
+         raise SystemExit(f"[shard] shard_id {shard_id} / num_shards {num_shards}: 0 ≤ shard_id < num_shards 여야 함")
+ 
+ 
+-def shard_items(items, shard_id, num_shards):
++def shard_items(items, shard_id, num_shards, block=1):
++    """자리 k 의 항목 → shard (k // block) % num_shards. block = 도구의 batch 크기면 batch 가 통째로 한 shard 에 가서,
++    batch 안 구성 (수치가 batch 모양에 따라 조금 다른 모델: VideoPhy·bf16 생성) 이 N = 1 과 같음. block = 1 이면 k % n."""
+     check_shard(shard_id, num_shards)
+-    return [x for k, x in enumerate(items) if k % num_shards == shard_id]
++    if block < 1:
++        raise SystemExit(f"[shard] block 은 1 이상: {block}")
++    return [x for k, x in enumerate(items) if (k // block) % num_shards == shard_id]
+ 
+ 
+ def part_path(out, shard_id, num_shards):
+--- a/utils_local/jepa_reward/gen.py
++++ b/utils_local/jepa_reward/gen.py
+@@ -23,7 +23,11 @@
+ 여러 GPU (2026-11-27): --shard_id/--num_shards (기본 env SHARD_ID/NUM_SHARDS; shells/offline/common/multi_gpu.sh run_sharded) 이면 (prompt × seed)
+   목록의 자리 k 를 shard k % n 이 생성 (같은 --out·--videos_dir 를 함께 씀; seed 는 항목마다 고정이라 shard·batch 와 무관). 함께 쓰는 파일
+   (gen_conf·list·prompt_log·emb) 은 process 마다 다른 tmp → rename, gen_log 는 shard 마다 gen_log.s<i>of<n>.csv. 끝난 뒤 확인:
+-  python -m utils_local.common.shard check_files --list <out>/list.csv --root <out> (영상 전부 있는지). 진행 = tqdm (stderr)."""
++  python -m utils_local.common.shard check_files --list <out>/list.csv --root <out> (영상 전부 있는지). 진행 = tqdm (stderr).
++batch 크기 (2026-11-27 측정, utils_local/check/gen_batch_probe.py): --batch_size 가 다르면 같은 seed 라도 영상이 다름 (batch 경로 버그는 아님:
++  같은 run 두 번·batch 안 두 칸은 똑같음). bf16 text encoder (batch 모양에 따라 embedding 상대 3%) 와 transformer (한 step 0.7%) 의
++  kernel 수치 차이가 CFG (×5) 와 20 step 에서 커져 최종 latent rel L2 0.3 정도. → 비교할 영상은 같은 --batch_size 로 만들 것 (기본 1).
++  GPU N 장은 batch 를 통째로 worker 에 나눠 (shard.shard_items block = batch) 같은 batch 면 N 과 무관하게 같은 영상."""
+ import argparse
+ import csv
+ import hashlib
+@@ -270,7 +274,7 @@
+             print(f"[gen] 끝나지 않은 video {len(miss)} 개 (예 {miss[:3]}) → 같은 명령으로 이어서", flush=True); return 1
+         print(f"[Done] gen ×{a.num_gpus}gpu -> {a.out}", flush=True)
+         return 0
+-    mine = SH.shard_items(todo_all, a.shard_id, a.num_shards)     # 이 shard 의 항목 (num_shards 1 이면 전부)
++    mine = SH.shard_items(todo_all, a.shard_id, a.num_shards, a.batch_size)     # 이 shard 의 항목: batch 통째로 (batch 구성이 N = 1 과 같게; num_shards 1 이면 전부)
+     todo = [x for x in mine if not done(x[3])]
+     mine_p = {x[0] for x in mine}
+     need_emb = [(pid, p) for pid, p in prompts if not emb_ok(os.path.join(a.out, "emb", f"{pid}.pt")) and (not a.videos_dir or pid in {x[0] for x in todo})
+@@ -306,8 +310,10 @@
+         lw = csv.writer(fl)
+         if new:
+             lw.writerow(["id", "sec", "peak_vram_mib", "batch", "lora"])
+-        for s in range(0, len(todo), a.batch_size):
+-            chunk = todo[s:s + a.batch_size]
++        # batch = 이 shard 목록 (mine) 의 고정된 묶음: 이어 할 때도 일부만 끝난 batch 는 통째로 다시 돌려 (끝난 항목은 저장하지 않음)
++        #   batch 구성이 끊기지 않은 실행과 같게 (batch 모양에 따라 영상이 조금 달라지므로; 머리말 "batch 크기")
++        chunks = [mine[s:s + a.batch_size] for s in range(0, len(mine), a.batch_size)]
++        for chunk in (c for c in chunks if any(not done(x[3]) for x in c)):
+             last = {}
+ 
+             def keep(pipe_, i, t, kw):  # 마지막 step 뒤 latent (scheduler.step 다음 값) 을 잡아 둠
+@@ -331,6 +337,8 @@
+             peak = torch.cuda.max_memory_allocated() / (1 << 20) if torch.cuda.is_available() else 0
+             n_bad = len(bad)
+             for k, (pid, p, seed, vid) in enumerate(chunk):
++                if done(vid):                     # 같은 batch 의 이미 끝난 항목 (batch 구성을 지키려고 함께 돌렸을 뿐)
++                    continue
+                 if not (torch.isfinite(last["z"][k].float()).all() and math.isfinite(float(out.frames[k].sum()))):
+                     bad.append(vid); print(f"[gen] {vid}: latent·frame 이 유한하지 않음 → 저장 안 함 (완료로 치지 않음)", flush=True); continue
+                 zp = os.path.join(a.out, "latents", f"{vid}.pt")
+@@ -339,7 +347,7 @@
+                 wan.write_mp4(mp4(vid), out.frames[k], a.fps)
+                 lw.writerow([vid, f"{sec:.1f}", f"{peak:.0f}", len(chunk), a.lora or ""]); fl.flush()
+                 print(f"[gen] {vid}  {sec:.1f} s  peak {peak:.0f} MiB", flush=True)
+-            bar.update(len(chunk) - (len(bad) - n_bad))   # 저장한 것만
++            bar.update(sum(1 for x in chunk if x in todo) - (len(bad) - n_bad))   # 이번에 저장한 것만
+     if bad:
+         print(f"[gen] 실패: 유한하지 않은 video {len(bad)} 개 {bad[:5]}", flush=True)
+         return 1
+--- a/utils_local/jepa_score/measure.py
++++ b/utils_local/jepa_score/measure.py
+@@ -448,7 +448,7 @@
+         print(f"[measure] the list names {n_listed - len(names)} id(s) more than once: each is measured once", flush=True)
+     if args.limit:
+         names = names[:args.limit]
+-    mine = [n for i, n in enumerate(names) if i % args.num_shards == args.shard_id]
++    mine = SH.shard_items(names, args.shard_id, args.num_shards, args.batch_size)   # batch 통째로 한 shard 에 (batch 구성이 N = 1 과 같게)
+     done = read_done(args.out, args.save_sv, args.save_emb)
+     clash = sv_collisions(set(names) | read_done(args.out))   # every recorded id (also those whose sv/ emb/ file is missing)
+     if clash:
+--- a/utils_local/physbench/videophy_eval.py
++++ b/utils_local/physbench/videophy_eval.py
+@@ -321,7 +321,7 @@
+     lo, hi = RANGE[a.bench]
+     sharded = a.num_shards > 1
+     if sharded:                                  # 이 shard 의 video 만, 자기 record 폴더에 (shard 끼리 같은 파일에 쓰지 않음)
+-        caps_all, caps = caps, SH.shard_items(caps, a.shard_id, a.num_shards)
++        caps_all, caps = caps, SH.shard_items(caps, a.shard_id, a.num_shards, a.batch_size)   # batch 통째로: 공식 script 의 batch 구성 (padding) 이 N = 1 과 같게
+         a.record_dir = shard_dir(a.record_dir, a.shard_id, a.num_shards); os.makedirs(a.record_dir, exist_ok=True)
+     check_fingerprint(a, caps, pre)
+     if not sharded:
+@@ -356,6 +356,11 @@
+             pp = os.path.join(parent, f"{pre}_{t}.csv"); trim_partial(pp)
+             have = read_scored(pp, col, pcol, lo, hi)
+             todos[t] = [c for c in todos[t] if c[0] not in have]
++    # batch = caps 의 고정된 묶음 (batch_size): 빠진 점수가 하나라도 있는 batch 는 통째로 다시 (공식 script 의 batch 안 padding 이
++    #   끊기지 않은 실행과 같게; 이미 있던 점수는 같은 batch 에서 다시 나온 줄이 뒤에 붙음 — read_scored 는 마지막 줄)
++    for t in ("sa", "pc"):
++        miss = {c[0] for c in todos[t]}
++        todos[t] = [c for s in range(0, len(caps), a.batch_size) for blk in [caps[s:s + a.batch_size]] if any(x[0] in miss for x in blk) for c in blk]
+     sh = f" shard {a.shard_id}/{a.num_shards}" if sharded else ""
+     print(f"[videophy_eval] {a.bench}{sh}: {len(caps)} video, 남은 SA {len(todos['sa'])} · PC {len(todos['pc'])} ({a.videos})", flush=True)
+     n_todo = len(todos["sa"]) + len(todos["pc"])
+--- a/utils_local/physical_aware/b5_metrics.py
++++ b/utils_local/physical_aware/b5_metrics.py
+@@ -224,7 +224,7 @@
+     for f in [a.out] + SH.part_paths(a.out):
+         for i, x in read_done(f).items():
+             cands.setdefault(i, []).append(x)
+-    mine = rows if a.merge else SH.shard_items(rows, a.shard_id, a.num_shards)
++    mine = rows if a.merge else SH.shard_items(rows, a.shard_id, a.num_shards, a.batch_size)   # batch 통째로 (CLIP batch 구성이 N = 1 과 같게)
+     srcs = {r["video"]: src_of(a.gen_dir, r) for r in mine}
+     ok = lambda r: any(row_done(x, r, srcs[r["video"]], need) for x in cands.get(r["video"], []))
+     todo = [] if a.merge else [r for r in mine if not ok(r)]
+--- a/utils_local/check/tests/physbench/test_b8.py
++++ b/utils_local/check/tests/physbench/test_b8.py
+@@ -44,7 +44,10 @@
+     _write_scores(rec, vids, {"p0.mp4": 0.9, "p1.mp4": 0.2, "p2.mp4": 0.7, "old.mp4": 0.0}, {"p0.mp4": 0.6, "p1.mp4": "nan", "old.mp4": 0.0})
+     with pytest.raises(SystemExit):
+         VE.main(_args(vids, cap, ck, rec, ev))
+-    assert calls[-1] == {"sa": [], "pc": ["p1.mp4", "p2.mp4"]}       # SA·PC 따로, nan 은 미완
++    assert calls[-1] == {"sa": [], "pc": ["p0.mp4", "p1.mp4", "p2.mp4"]}   # SA·PC 따로, nan 은 미완; 빠진 것이 있는 batch (기본 8) 는 통째로 다시 (batch 구성 유지)
++    with pytest.raises(SystemExit):
++        VE.main(_args(vids, cap, ck, rec, ev, "--batch_size", "1"))
++    assert calls[-1] == {"sa": [], "pc": ["p1.mp4", "p2.mp4"]}       # batch 1: 빠진 것만
+     _write_scores(rec, vids, {}, {"p1.mp4": 0.4, "p2.mp4": 1.5})       # 1.5 는 범위 밖 → 미완
+     with pytest.raises(SystemExit):
+         VE.main(_args(vids, cap, ck, rec, ev))

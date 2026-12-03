@@ -67,7 +67,7 @@ TEACH="${B16_REPA_TEACHER_CKPT:-${CKO}/baselines/videorepa/teacher/VideoMAEv2/vi
 RELEASED="${B16_RELEASED:-${CKO}/baselines/videorepa/released/VideoREPA_5B}"
 VP1="${B16_VIDEOPHY_CKPT:-${CKO}/evaluator/phyeval/videocon_physics}"; VP2="${B16_VIDEOPHY2_CKPT:-${CKO}/evaluator/phyeval/videophy_2_auto}"
 CLIPS_CSV="${B16_CLIPS_CSV:-${ROOT}/examples/assets/physical_aware/b3c_train_clips.csv}"
-EP="${B16_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}"
+EP="${B16_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}"
 FFMPEG="${B16_FFMPEG:-$(command -v ffmpeg || true)}"
 GPU_LOCK="${GPU_LOCK-}"
 set -f; BBS=(${B16_BACKBONES//,/ }); ARMS0=(${B16_ARMS//,/ }); set +f          # here-string 없이 (DRY_RUN 에 임시 파일 안 만듦; Codex r1)

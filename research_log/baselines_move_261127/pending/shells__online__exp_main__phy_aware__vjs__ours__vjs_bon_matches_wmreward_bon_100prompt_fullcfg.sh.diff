@@ -1,0 +1,11 @@
+--- a/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh
++++ b/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100prompt_fullcfg.sh
+@@ -35,7 +35,7 @@
+ source "$(dirname "${BASH_SOURCE[0]}")/../../../../../others/_paths.sh"
+ # batch 기본값 (env 로 덮어씀): B24_HW=a6000 (48 GB 실측: 생성 1 = 32 GB, VJS 2 = 30 GB) | h100 (80 GB 추정, 실측 아님: 생성 2, VJS 4, WMReward decode 16, VideoPhy 8)
+ case "${B24_HW:=a6000}" in a6000) _B=(1 2 8 4);; h100) _B=(2 4 16 8);; *) echo "[fullcfg] B24_HW 는 a6000|h100: ${B24_HW}" >&2; exit 2;; esac
+-export B24_PROMPT_SRC="${B24_PROMPT_SRC:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst100}" B24_N_PROMPTS="${B24_N_PROMPTS:-100}"
++export B24_PROMPT_SRC="${B24_PROMPT_SRC:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}" B24_BUNDLE="${B24_BUNDLE:-vpfirst100}" B24_N_PROMPTS="${B24_N_PROMPTS:-100}"
+ export B24_N_SLOTS="${B24_N_SLOTS:-1}" B24_VP2="${B24_VP2:-1}" B24_APRX_KS="${B24_APRX_KS-1}" B24_SEED0="${B24_SEED0:-0}" B24_N_CAND="${B24_N_CAND:-4}" B24_SEED_STRIDE="${B24_SEED_STRIDE:-1000}"
+ export B24_GEN_H="${B24_GEN_H:-480}" B24_GEN_W="${B24_GEN_W:-832}" B24_GEN_T="${B24_GEN_T:-97}" B24_NFE="${B24_NFE:-50}" B24_GEN_BATCH="${B24_GEN_BATCH:-${_B[0]}}"
+ export B24_JT="${B24_JT:-16}" B24_JSTRIDE="${B24_JSTRIDE:-6}" B24_JBATCH="${B24_JBATCH:-${_B[1]}}" B24_VJS_SIGN="${B24_VJS_SIGN:-1}"

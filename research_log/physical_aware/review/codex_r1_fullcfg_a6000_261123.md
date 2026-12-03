@@ -1,0 +1,5 @@
+- `utils_local/jepa_score/videos.py:101` — **MAJOR**: `T=16, stride=6`에서 `linspace`가 간격 6과 7을 섞어 지정된 프레임과 다른 프레임을 측정합니다. **수정:** `(T-1)*stride+1`을 기준으로 중앙 구간을 잡고 `start + arange(T)*stride`로 선택한 뒤 점수를 재측정하세요.
+- `utils_local/physical_aware/wmreward_bon.py:277` — **MAJOR**: 재개 시 영상의 앞뒤 1MiB와 크기만 대조하므로 중간 내용만 바뀐 영상에 이전 surprise를 재사용할 수 있습니다. **수정:** 점수 저장과 재개 검증에 영상 전체의 SHA-256을 사용하세요.
+- `shells/online/exp_add/vjs_phy/_gen_rank_stage_fullcfg.sh:18`, `shells/online/exp_add/vjs_phy/_rank_corr_stage_fullcfg.sh:18`, `shells/online/exp_add/vjs_phy/leading_sgv_orders_like_pc_fullcfg.sh:17`, `shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_fullcfg.sh:19` — **MAJOR**: 기본 `GPU_LOCK`이 `workdir/` 밖에 생성되며, 일부 실행에서는 `${HOME}/tmp`가 없으면 `flock`도 실패합니다. **수정:** 공통 lock 디렉터리를 `workdir/` 안에 만들고 모든 실행이 같은 GPU별 경로를 사용하게 하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

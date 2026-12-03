@@ -1,0 +1,7 @@
+- [utils_local/physical_aware/vjs_grad_bench.py:268](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:268) — **MAJOR**: 재개 조건의 코드 지문에 encoder와 전처리를 구현하는 `vjepa2_torch.py`가 없어, 구현 변경 후 이전 기준 gradient와 새 결과가 섞일 수 있다. **수정:** 해당 모듈의 해시도 `condition.json`에 포함한다.
+- [utils_local/physical_aware/vjs_grad_bench.py:393](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:393) — **MAJOR**: 표 집계가 요청한 `--list`, `--n`, `--methods` 밖의 기존 행도 포함하므로 평균과 VRAM 판정값이 달라질 수 있다. **수정:** 집계 전에 요청된 영상 ID와 방법으로 행을 제한한다.
+- [utils_local/physical_aware/vjs_grad_bench.py:288](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:288) — **MAJOR**: 벤치는 `JG.load_vjepa2`를 사용해 `vjepa2_score`의 TF32 비활성화 설정을 적용하지 않는다. 확인한 환경에서는 cuDNN TF32가 기본 활성화되어 기준 Jacobian의 정밀도가 달라질 수 있다. **수정:** 점수 계산과 동일하게 TF32를 명시적으로 비활성화하고 설정을 기록한다.
+- [utils_local/jepa_score/vjepa2_score.py:110](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/vjepa2_score.py:110) — **MINOR**: `K > N`이면 `gram`은 구조적 영 특이값을 `K-N`개 더 반환해 `direct`와 점수가 달라진다. **수정:** 상위 `min(K, N)`개만 반환한다. 작은 행렬로 두 결과의 차이를 확인했다.
+- [utils_local/physical_aware/vjs_grad_bench.py:325](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/vjs_grad_bench.py:325) — **MINOR**: `exact` 시간에만 기준 gradient의 CPU 전송과 파일 저장이 포함돼 시간 비율이 편향된다. **수정:** 저장을 측정 구간 밖으로 옮긴다.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 2 MINOR)

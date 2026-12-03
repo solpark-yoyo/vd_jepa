@@ -88,3 +88,24 @@ export B14_PROMPTS="${B14_PROMPTS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../..
 export B14_EVAL_SEEDS="${B14_EVAL_SEEDS:-1}" B14_EVAL_SEED0="${B14_EVAL_SEED0:-42}"
 export B14_GEN_H="${B14_GEN_H:-256}" B14_GEN_W="${B14_GEN_W:-448}" B14_GEN_T="${B14_GEN_T:-17}" B14_NFE="${B14_NFE:-20}" B14_GEN_BATCH="${B14_GEN_BATCH:-2}"
 export B14_VP_BATCH="${B14_VP_BATCH:-4}" B14_VP2="${B14_VP2:-1}" B14_TABLE_TAG="${B14_TABLE_TAG:-main}"
+# VJS triplet 선호 학습 (vjs_triplet_*; A6000 48 GB 한 장). 몸통 shells/others/physical_aware/vjs_triplet_pref_body.sh.
+#   2026-11-25 사용자 지시: main table 과 같은 480×832×97 NFE 50, cpu_offload 끔 (생성·평가·학습; OOM 이면 켜지 말고 멈춤).
+#   (2026-11-24 의 256×448×17 NFE 20 run 은 07:57 KST 에 멈춤, 출력은 DB 이름·key 가 달라 그대로 둠)
+#   DB: OpenVid 물리 사건 prompt 100 × seed 4 = 400 영상, 정확 VJS T 16 stride 6 center (main table B20·B24 fullcfg 와 같음).
+#   학습 (Flow-DPO, b12_train): 200 step · batch 2 짝 · rank 16 · lr 5e-5 · β 5000 · seed 0 (480×832×97 batch 2 peak 35.4 GB·27 s/step 실측 2026-11-25).
+#   평가 (사용자 2026-11-25 08:04 KST): VideoPhy 앞 100 prompt (vpfirst100) × seed 42, 학습과 같은 크기, VideoPhy SA·PC + VideoPhy-2 autorater + u_mag.
+#   실측 (A6000, offload 끔): 생성 ≈ 165 s/영상, 정확 VJS T16 ≈ 235 s/영상.
+export TP_N_PROMPTS="${TP_N_PROMPTS:-100}" TP_SEEDS="${TP_SEEDS:-4}" TP_SEED0="${TP_SEED0:-0}" TP_H="${TP_H:-480}" TP_W="${TP_W:-832}" TP_T="${TP_T:-97}" TP_NFE="${TP_NFE:-50}"
+export TP_JT="${TP_JT:-16}" TP_JS="${TP_JS:-6}" TP_VJS_SIGN="${TP_VJS_SIGN:-1}" TP_SMALL_FRAC="${TP_SMALL_FRAC:-0.5}" TP_RAND_SEED="${TP_RAND_SEED:-0}" TP_MAX_JACCARD="${TP_MAX_JACCARD:-0.5}"
+export TP_STEPS="${TP_STEPS:-200}" TP_BATCH="${TP_BATCH:-2}" TP_RANK="${TP_RANK:-16}" TP_LR="${TP_LR:-5e-5}" TP_SEED="${TP_SEED:-0}" TP_BETA="${TP_BETA:-5000}"
+export TP_EVAL_SET="${TP_EVAL_SET:-vpfirst100}" TP_EVAL_SEED="${TP_EVAL_SEED:-42}" TP_EVAL_SEEDS="${TP_EVAL_SEEDS:-1}"
+export TP_GEN_H="${TP_GEN_H:-${TP_H}}" TP_GEN_W="${TP_GEN_W:-${TP_W}}" TP_GEN_T="${TP_GEN_T:-${TP_T}}" TP_GEN_BATCH="${TP_GEN_BATCH:-1}" TP_CPU_OFFLOAD="${TP_CPU_OFFLOAD:-0}"
+export TP_JBATCH="${TP_JBATCH:-2}" TP_VP_BATCH="${TP_VP_BATCH:-4}" TP_MET_BATCH="${TP_MET_BATCH:-4}" TP_VP2="${TP_VP2:-1}" TP_IDLE_CHECKS="${TP_IDLE_CHECKS:-5}"
+# GRPO (vjs_triplet_grpo; 준비만 — 실행은 사용자 결정 뒤 TP_GRPO_RUN=1): group 4 · rollout NFE 10 (SDE, noise 0.7) · KL 0.004 · clip 1e-4 · lr 1e-4 · 1 epoch
+export TP_G="${TP_G:-4}" TP_G_NFE="${TP_G_NFE:-10}" TP_G_KL="${TP_G_KL:-0.004}" TP_G_CLIP="${TP_G_CLIP:-1e-4}" TP_G_LR="${TP_G_LR:-1e-4}" TP_G_EPOCHS="${TP_G_EPOCHS:-1}"
+export TP_G_NOISE="${TP_G_NOISE:-0.7}" TP_G_ITERS="${TP_G_ITERS:-0}"
+# 실영상 (SSv2) triplet DB·DPO (2026-11-25): template 100 × 실영상 4, 정확 VJS T16 4 fps, DPO 입력 = 480×832 (비율 유지 pad) × 49 frame (12 fps 원본)
+export TR_CHUNKS="${TR_CHUNKS:-00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19}" TR_N="${TR_N:-100}" TR_K="${TR_K:-4}" TR_MIN_FRAMES="${TR_MIN_FRAMES:-49}"
+export TR_JT="${TR_JT:-16}" TR_FPS="${TR_FPS:-4}" TR_H="${TR_H:-480}" TR_W="${TR_W:-832}" TR_T="${TR_T:-49}" TR_ENC_BATCH="${TR_ENC_BATCH:-1}"
+# offline 그룹 상대 학습 (실영상 DB 로 "GRPO", 2026-11-25): loss adv (A_i·(r_i − r̄) 의 −logσ) · step 당 그룹 1 (= 4 영상; DPO batch 2 짝과 같은 latent 수)
+export TP_GR_LOSS="${TP_GR_LOSS:-adv}" TP_GR_GPS="${TP_GR_GPS:-1}"

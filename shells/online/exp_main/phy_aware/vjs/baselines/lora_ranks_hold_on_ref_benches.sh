@@ -107,6 +107,9 @@ stage() {   # stage <arm> <이름> <조건 글> <필수 산출물 a|b|c> <명령
   local arm="$1" name="$2" sig="$3" out="$4"; shift 4
   local mark="${ARM_ROOT}/${arm}/record/stages/${name}.done" t0 rc
   inside_workdir "${mark}"
+  if [[ -f "${mark}" && "${EVAL_ID}" != "${EVAL_ID_OLD:-${EVAL_ID}}" && "${sig}" == *"${EVAL_ID}"* && "$(< "${mark}")" == "${sig/"${EVAL_ID}"/"${EVAL_ID_OLD}"}" ]] && outs_ok "${out}"; then
+    [[ "${DRY_RUN}" == 1 ]] || { printf '%s' "${sig}" > "${mark}.tmp" && mv "${mark}.tmp" "${mark}"; }   # 바로 전 판 code 의 완료 표시 → 새 지문으로 (경로 줄만 다름)
+  fi
   if [[ -f "${mark}" && "$(< "${mark}")" == "${sig}" ]] && outs_ok "${out}"; then echo "[${TODO_ID}] ${arm} ${name}: 끝남, 건너뜀"; return 0; fi
   t0=$(date +%s); run "$@"; rc=$?
   [[ "${DRY_RUN}" == 1 ]] && return 0
@@ -128,14 +131,22 @@ PYE=(env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFO
 PYC=(env PYTHONPATH="${ROOT}" PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= "${PY}")
 # 지문: 완료 표시를 다시 쓸 수 있는 조건. 가중치 = 파일 이름·크기·mtime (수십 GB 내용 hash 는 하지 않음), code = 내용, 의존성 = env 의 설치 목록
 dir_fp() { find -L "$@" -type f -printf '%P %s %T@\n' 2> /dev/null | LC_ALL=C sort | sha256sum | cut -c1-16; }
-code_fp() { find -L "$@" -type f \( -name '*.py' -o -name '*.json' -o -name '*.yaml' \) -not -path '*/__pycache__/*' -print0 2> /dev/null | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -c1-16; }
+code_fp() { find -L "$@" -type f \( -name '*.py' -o -name '*.json' -o -name '*.yaml' \) -not -path '*/__pycache__/*' -print0 2> /dev/null | xargs -0 -r sha256sum | _fp_compat | baseline_canon | LC_ALL=C sort -k2 | sha256sum | cut -c1-16; }   # 공식 repo 파일 경로는 옛 꼴로 (repo 자리를 옮겨도 같은 값; 2026-11-27)
 pkg_fp() { local p; for p in "$@"; do echo "${p}"; ls -d "$(dirname "$(dirname "${p}")")"/lib/python*/site-packages/*.dist-info 2> /dev/null; done | LC_ALL=C sort | sha256sum | cut -c1-16; }   # 실제로 쓰는 interpreter 의 경로와 설치 목록
+# 2026-11-27: 공식 repo 경로를 baseline_dir 로 바꾼 판의 파일 내용 sha (새 판=바로 전 판). FP_SUB=1 이면 code_fp 가 새 판 sha 를 전 판 sha 로 읽음
+#   → 바로 전 판으로 만든 run_id.txt·완료 표시를 같은 code 로 인정 (차이가 경로 줄뿐인 것은 diff 로 확인; 파일이 또 바뀌면 sha 가 안 맞아 엄격히 멈춤)
+FP_COMPAT=(08416b611513ef35051eafd0598b113a4914694ea3109dc98c236f4d560dfe1d=0e6ae59b0377c22f96f11b0b0aeec40d2c4e0b869da760fe1cf5b8dbb10694a3   # utils_local/physbench/phygenbench_eval.py
+           784bd5c28b92385524e548bfd5fe822c66d904d8afb0277af51abd5ebfba854b=6fe5f055eb86a8e5cbd8e7bdfcfaec87ddbec5ec57763f279fd7d4994407fb24)  # utils_local/physbench/videophy_eval.py
+_fp_compat() { local x a=(); [[ "${FP_SUB:-0}" == 1 ]] || { cat; return; }; for x in "${FP_COMPAT[@]}"; do a+=(-e "s/^${x%%=*}  /${x#*=}  /"); done; sed "${a[@]}"; }
 PGB_PY_REAL="${PGB_PY:-${HOME}/anaconda3/envs/phygen/bin/python}"; PGB_IV2_REAL="${PGB_IV2_PY:-${HOME}/anaconda3/envs/phygen_iv2/bin/python}"   # phygenbench_eval 의 기본값과 같음
 GEN_ID="wan $(dir_fp "${WAN}") code $(code_fp utils_local/jepa_reward/gen.py utils_local/jepa_reward/wan.py) pkg $(pkg_fp "${PY}")"
-EVAL_ID="code $(code_fp utils_local/physbench/physical_aware_eval.py utils_local/physbench/videophy_eval.py utils_local/physbench/videophy2_tracks.py utils_local/physbench/vp_runner.py utils_local/physbench/phygenbench_eval.py utils_local/physbench/phygen_stubs utils_local/third_party/PhyGenBench/PhyGenEval utils_local/third_party/PhyGenBench/PhyGenBench utils_local/third_party/VideoREPA/evaluation) \
+eval_code() { code_fp utils_local/physbench/physical_aware_eval.py utils_local/physbench/videophy_eval.py utils_local/physbench/videophy2_tracks.py utils_local/physbench/vp_runner.py utils_local/physbench/phygenbench_eval.py utils_local/physbench/phygen_stubs "$(baseline_dir PhyGenBench PhyGenEval)" "$(baseline_dir PhyGenBench PhyGenBench)" "$(baseline_dir VideoREPA evaluation)"; }
+EVAL_CODE="$(eval_code)"; EVAL_CODE_OLD="$(FP_SUB=1 eval_code)"
+EVAL_ID="code ${EVAL_CODE} \
 weights $(dir_fp "${CKO}/evaluator/phyeval/videophy_2_auto" "${CKO}/evaluator/phyeval/phygenbench/hf_hub") pkg $(pkg_fp "${PY}" "${PGB_PY_REAL}" "${PGB_IV2_REAL}")"
 # 지문이 바뀌면 같은 폴더의 옛 영상·점수를 하위 평가기가 건너뛰어 섞일 수 있음 → 멈춤 (폴더를 옮기거나 다른 SETTING 으로)
-RUN_ID="${GEN_ID} | ${EVAL_ID}"; RUN_ID_F="${RECORD_DIR}/run_id.txt"
+EVAL_ID_OLD="code ${EVAL_CODE_OLD} ${EVAL_ID#"code ${EVAL_CODE} "}"   # 바로 전 판 code 의 지문 (같으면 EVAL_ID 와 같음)
+RUN_ID="${GEN_ID} | ${EVAL_ID}"; RUN_ID_OLD="${GEN_ID} | ${EVAL_ID_OLD}"; RUN_ID_F="${RECORD_DIR}/run_id.txt"
 # 2. [Run]
 echo "[${TODO_ID}] gen ${H}×${W}×${T} NFE ${NFE} seed ${EVAL_SEED} batch ${GEN_BATCH} | VideoPhy-2 batch ${VP_BATCH} | PhyGenBench batch ${PGB_BATCH} | out ${OUT}"
 for f in "${WAN}/model_index.json" "${VP2_CSV}" "${PGB_CSV}" "${CKO}/evaluator/phyeval/videophy_2_auto" "${CKO}/evaluator/phyeval/phygenbench/hf_hub"; do
@@ -143,7 +154,8 @@ for f in "${WAN}/model_index.json" "${VP2_CSV}" "${PGB_CSV}" "${CKO}/evaluator/p
 done
 # 지문 저장은 필수 입력을 확인한 뒤 (입력이 빠져 실패한 실행의 지문이 남아 다음 실행을 막지 않게)
 if [[ "${DRY_RUN}" != 1 ]]; then
-  [[ ! -f "${RUN_ID_F}" || "$(< "${RUN_ID_F}")" == "${RUN_ID}" ]] || die "${RUN_ID_F} 의 모델·code·의존성 지문이 지금과 다름 (옛 결과와 섞지 않음)" 2
+  [[ -f "${RUN_ID_F}" && "${RUN_ID}" != "${RUN_ID_OLD}" && "$(< "${RUN_ID_F}")" == "${RUN_ID_OLD}" ]] && echo "[${TODO_ID}] run_id.txt = 경로 줄만 다른 바로 전 판 code → 새 지문으로 갈아씀"
+  [[ ! -f "${RUN_ID_F}" || "$(< "${RUN_ID_F}")" == "${RUN_ID}" || "$(< "${RUN_ID_F}")" == "${RUN_ID_OLD}" ]] || die "${RUN_ID_F} 의 모델·code·의존성 지문이 지금과 다름 (옛 결과와 섞지 않음)" 2
   printf '%s' "${RUN_ID}" > "${RUN_ID_F}.tmp" && mv "${RUN_ID_F}.tmp" "${RUN_ID_F}"
   [[ -f "${GEN_F}" ]] || { printf '%s\n' "${SETTING}" > "${GEN_F}.tmp" && mv "${GEN_F}.tmp" "${GEN_F}"; }
 fi

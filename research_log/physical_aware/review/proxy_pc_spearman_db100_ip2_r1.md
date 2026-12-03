@@ -1,0 +1,5 @@
+- **MAJOR — [proxy_pc_spearman.py:161](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/proxy_pc_spearman.py:161)**: IntPhys 2의 같은 장면에서 `Possible`과 `Impossible`의 PC 순위까지 무작위로 바꿔, 두 조건이 교환 가능하다는 보장 없이 순열 p값을 계산합니다. 수정: 검정할 귀무가설을 명시하고 조건과 장면 의존성을 보존하는 순열 또는 클러스터 추론을 사용하세요.
+- **MAJOR — [proxy_pc_spearman_body.sh:162](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:162)**: IntPhys 2의 `clips.json` 존재만 확인하므로 변경된 클립이나 upstream에서 `LS_CLIP_ALLOW_SHORT=1`로 만든 짧은 클립을 VJS와 같은 구간으로 취급할 수 있습니다. 수정: 각 클립의 해시와 VJS 프레임 구간을 manifest와 대조하고 짧은 클립을 거부하세요.
+- **MAJOR — [proxy_pc_spearman_body.sh:167](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/others/physical_aware/proxy_pc_spearman_body.sh:167)**: IntPhys 2의 기존 VJS는 체크포인트 경로만 비교하므로 같은 경로의 가중치가 바뀌면 다른 DB의 새 측정값과 이전 모델의 점수를 섞을 수 있습니다. 수정: upstream `vjs/source.json`의 체크포인트 지문을 현재 파일과 비교한 뒤 재사용하세요.
+
+VERDICT: REVISE (0 CRITICAL, 3 MAJOR, 0 MINOR)

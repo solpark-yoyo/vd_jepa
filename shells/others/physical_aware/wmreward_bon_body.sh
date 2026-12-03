@@ -23,7 +23,7 @@ WAN="${WAN_CKPT:-${ORI_DIR}/ckpt/original_ckpt/ours/Wan2.2-TI2V-5B-Diffusers}"; 
 VP1="${B9_VIDEOPHY_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videocon_physics}"
 VP2="${B9_VIDEOPHY2_CKPT:-${ORI_DIR}/ckpt/original_ckpt/evaluator/phyeval/videophy_2_auto}"
 for k in GEN_H GEN_W GEN_T NFE GEN_BATCH EVAL_LIMIT EVAL_SEEDS EVAL_SEED0 JT JSTRIDE VP2; do v="B9_${k}"; [[ -n "${!v}" ]] || die "_cfg.sh 에 ${v} 없음" 2; printf -v "E_${k}" '%s' "${!v}"; done
-EP="${B13_EVAL_PROMPTS:-${B9_EVAL_PROMPTS:-${ROOT}/utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt}}"
+EP="${B13_EVAL_PROMPTS:-${B9_EVAL_PROMPTS:-$(baseline_dir VideoREPA)/evaluation/videophy/videophy.txt}}"
 fsha() { if [[ -n "$1" && -f "$1" ]]; then sha256sum "$1" | cut -c1-16; else echo none; fi; }
 source "$(dirname "${BASH_SOURCE[0]}")/_lora_loss_arms_dirs.sh"     # B9_CKPT·SETTING·B9_TAG, b9_mdir <arm> (B9 와 같은 평가 틀)
 ARM="${B13_ARM}"
@@ -34,7 +34,7 @@ MDIR="$(wd_method_dir "${B9_CKPT}" "${ARM}" "ncand=${B13_N_CAND}")" || die "meth
 wd_set_dirs "${MDIR}" "${SETTING}" || die "폴더 이름 실패" 2
 R="${RECORD_DIR}"; MET_DIR="$(wd_eval "${MDIR}" pgml_metrics "${SETTING}")"
 BASE_DIR="$(b9_mdir baseline)"; BASE_REC="$(wd_record "${BASE_DIR}" "${SETTING}")"     # B9 baseline (같은 slot seed 의 LoRA 없는 생성; 후보 0 비교)
-WM="${ROOT}/utils_local/third_party/WMReward"
+WM="$(baseline_dir WMReward)"
 WMV="${B13_VJEPA_CKPT:-${ORI_DIR}/ckpt/original_ckpt/vjepa2-vitl-fpc64-256/original/model.pth}"
 NEED=("${WAN}/model_index.json" "${JM}/model.safetensors" "${VP1}/pytorch_model.bin" "${WMV}" "${WM}/utils.py" "${WM}/vjepa2/src/models/predictor.py")
 for f in "${NEED[@]}"; do [[ -e "${f}" || "${DRY_RUN}" == 1 ]] || die "없음: ${f}" 3; done

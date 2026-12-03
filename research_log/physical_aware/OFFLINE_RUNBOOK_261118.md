@@ -32,7 +32,7 @@
 
 | 벤치마크 | prompt | 자산 | 비고 |
 |---|---|---|---|
-| VideoPhy | 344 | `utils_local/third_party/VideoREPA/evaluation/videophy/videophy.txt` | method shell 이 학습 뒤 바로 평가 |
+| VideoPhy | 344 | `baselines/VideoREPA/evaluation/videophy/videophy.txt` (2026-11-27 전 `utils_local/third_party/`) | method shell 이 학습 뒤 바로 평가 |
 | VideoPhy-2 | 590 | `examples/assets/physical_aware/videophy2/full.csv` | `run_bench_<model>.sh` 가 자기 prompt 로 따로 생성 (CogVideoX 는 긴 prompt `upsampled_caption`) |
 | PhyGenBench | 160 | `examples/assets/physical_aware/phygenbench/full.csv` | 위와 같음 |
 

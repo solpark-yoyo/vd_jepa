@@ -1,0 +1,42 @@
+--- a/utils_local/jepa_reward/gen.py
++++ b/utils_local/jepa_reward/gen.py
+@@ -166,6 +166,30 @@
+         os.unlink(q)
+ 
+ 
++def note_run(path, batch_size, num_gpus, tag):
++    """실행 기록 json (지문 밖, 비교에 쓰지 않음; 2026-11-27): 이 폴더를 만든 실행들의 batch_size·num_gpus. 마지막 실행과 batch_size 가 다르면
++    [warn] 만 찍고 이어 감 (batch 크기가 다르면 같은 seed 라도 영상·점수가 조금 다름 — gen 머리말 "batch 크기")."""
++    runs, allr = [], []
++    root = os.path.join(os.path.dirname(path), "gen_runs.json")
++    for q in [SH.part_path(root, 0, 1)] + SH.part_paths(root):   # 이 폴더의 모든 실행 기록 (N 과 무관)
++        try:
++            rr = json.load(open(q)).get("runs", []) if os.path.exists(q) else []
++        except (OSError, ValueError):
++            rr = []
++        allr += rr
++        if q == path:
++            runs = rr
++    prev = [r.get("batch_size") for r in sorted(allr, key=lambda r: r.get("time", "")) if r.get("batch_size") is not None]
++    if prev and prev[-1] != batch_size:
++        print(f"[warn] [{tag}] {os.path.dirname(path)}: 이 폴더의 결과는 batch_size {prev[-1]} 로 만들어짐, 지금 {batch_size} → batch 크기가 다르면 "
++              "결과가 조금 다를 수 있음 (그대로 이어 감)", flush=True)
++    runs = (runs + [{"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "batch_size": batch_size, "num_gpus": num_gpus}])[-200:]
++    tmp = f"{path}.tmp.{os.getpid()}"
++    with open(tmp, "w") as f:
++        json.dump({"runs": runs}, f, indent=1)
++    os.replace(tmp, path)
++
++
+ def emb_ok(path):
+     if not os.path.exists(path):
+         return False
+@@ -248,6 +272,8 @@
+     check_list(lp, todo_all)
+     VO.check_shared(a.out, a.videos_dir, [x[3] for x in todo_all], conf, "gen")
+     check_prompt_log(os.path.join(a.out, "prompt_log.json"), prompts)
++    if os.environ.get("MG_WORKER") != "1":        # 실행 기록 (지문 밖; --num_gpus N 이면 부모가 실제 N 으로): 직접 shard 는 자기 파일 gen_runs.s<i>of<n>.json
++        note_run(SH.part_path(os.path.join(a.out, "gen_runs.json"), a.shard_id, a.num_shards), a.batch_size, a.num_gpus, "gen")
+     if legacy:                                   # gen_conf 가 없던 옛 폴더: 지금 조건을 그 폴더의 조건으로 기록 (같은 shell 이 만든 결과라는 가정, 표시해 둠)
+         print(f"[gen] {cp} 가 없던 옛 폴더 → 지금 조건으로 기록 (legacy_adopted)", flush=True)
+     tag = f"{os.getpid()}"

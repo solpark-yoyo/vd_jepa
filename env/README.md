@@ -1,5 +1,7 @@
 # env — 실행 image vd-jepa:h100
 
+자리 (2026-11-27): code ROOT 옆 `vd_jepa/env/` (예전 `ROOT/env/`). 아래 `bash env/…` 는 vd_jepa/ 에서 (ROOT 에서는 `bash ../env/…`); script 가 code ROOT 를 스스로 찾음 (ROOT= 로 덮어씀).
+
 | 항목 | 값 |
 |---|---|
 | base image | `junwha/ddiff-base:cu12.4.1-py3.10-torch-251214` (오프라인 서버에 **같은 image ID** 로 있어야 ddiff load 가 됨) |

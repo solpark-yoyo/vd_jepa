@@ -1,0 +1,8 @@
+- [utils_local/jepa_score/videos.py:104](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/videos.py:104) — **MAJOR**: `--stride 6`은 고정 간격으로 설명되지만 실제 샘플 간격은 6과 7이 섞인다. 기존 측정과 일관되더라도 명시된 설정과 다르다. **수정:** 실제 프로토콜을 설정에 명시하거나 고정 간격으로 변경하고 기존 점수를 재측정한다.
+- [utils_local/physical_aware/b24_bon.py:117](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/physical_aware/b24_bon.py:117) — **MAJOR**: WMReward 점수 검증은 영상의 앞뒤 일부와 크기만 비교하므로 중간 내용이 바뀌어도 이전 점수를 사용할 수 있다. 현재 점수가 잘못됐다는 증거는 없다. **수정:** WMReward 점수 저장·재개·선택에 영상 전체 SHA-256을 사용한다.
+- [utils_local/jepa_score/measure.py:350](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:350) — **MAJOR**: 같은 경로의 영상이 바뀌어도 유한한 기존 점수가 있으면 재측정을 건너뛴다. B24 호출은 별도 `cand_fp.json` 검사로 보호되지만 다른 호출은 보호되지 않는다. **수정:** 점수마다 입력 영상의 내용 지문을 저장하고 변경된 항목을 재측정한다.
+- [utils_local/jepa_score/measure.py:324](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:324) — **MAJOR**: shard 구성마다 잠금이 달라 서로 다른 `num_shards` 실행이 동시에 겹치는 영상을 측정하고 `sv`·`emb` 파일을 덮어쓸 수 있다. **수정:** 출력 폴더에서 서로 다른 shard 구성의 동시 실행을 차단한다.
+- [utils_local/jepa_score/measure.py:355](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/jepa_score/measure.py:355) — **MINOR**: 점수만 완료 조건으로 삼아 나중에 `--save_sv 1`이나 `--save_emb 1`로 재개해도 누락된 파일을 만들지 않는다. **수정:** 요청된 산출물의 존재도 완료 조건에 포함한다.
+- [shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100slot_fullcfg.sh:13](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_main/phy_aware/vjs/ours/vjs_bon_matches_wmreward_bon_100slot_fullcfg.sh:13) — **MINOR**: 결과 표 경로가 이전 실험 키를 가리켜 실제 100-slot 표 위치와 다르다. **수정:** 경로의 키를 `vjs_bon_matches_wmreward_bon_100slot_fullcfg`로 고친다.
+
+VERDICT: REVISE (0 CRITICAL, 4 MAJOR, 2 MINOR)

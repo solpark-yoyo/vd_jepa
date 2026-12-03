@@ -1,0 +1,8 @@
+- **MAJOR — `utils_local/jepa_score/measure.py:342`**: 다른 N으로 재개하면서 같은 id를 재측정하면 여러 shard의 점수가 모두 병합되어, 마지막 옛 점수와 새 `sv`/`emb`가 서로 짝지어질 수 있습니다. **수정:** id별로 보조 파일과 같은 측정의 완료 기록 하나만 선택해 병합하세요.
+- **MAJOR — `utils_local/common/multi_gpu.py:106`**: 부모가 `SIGKILL`을 받으면 `PDEATHSIG`는 worker만 종료하므로 VideoPhy 평가 subprocess가 살아남아 재실행 worker와 같은 shard에 쓸 수 있습니다. **수정:** 부모 사망 시 worker의 전체 프로세스 그룹이 종료되도록 감독하세요.
+- **MAJOR — `utils_local/jepa_reward/gen.py:143`**: 개행 전에 끊긴 CSV 줄도 열이 다섯 개면 정상 기록으로 병합하고 shard를 삭제하므로, 잘린 `gen_log` 항목이 완료 기록으로 남습니다. **수정:** 개행으로 끝난 완전한 줄만 병합하고 불완전한 항목은 복구하거나 재기록하세요.
+- **MAJOR — `utils_local/physical_aware/b5_metrics.py:222`**: 재귀 merge에서 명시적 `--num_gpus`가 제거되어 환경변수가 다시 적용됩니다. 예를 들어 `NUM_GPUS=4`, 가용 GPU 2장, `--num_gpus 2`이면 worker가 성공한 뒤 merge가 GPU 부족으로 실패합니다. **수정:** merge 호출에 `--num_gpus 1`을 명시하고 merge에서 불필요한 GPU 검사를 생략하세요.
+- **MAJOR — `utils_local/jepa_score/measure.py:314`, `utils_local/physical_aware/b5_metrics.py:201`**: `--num_gpus N --device cpu`를 허용해 각 worker가 지정된 GPU 대신 CPU에서 실행됩니다. **수정:** N > 1일 때 `--device`를 `cuda` 또는 `cuda:0`으로 제한하세요.
+- **MAJOR — `utils_local/jepa_reward/gen.py:193`, `utils_local/jepa_score/measure.py:312`, `utils_local/physbench/videophy_eval.py:300`, `utils_local/physical_aware/b5_metrics.py:199`**: GPU 수를 N > 1에서만 검사하므로 N=1이고 보이는 GPU가 없을 때 계약대로 `exit 2` 하지 않습니다. **수정:** 단일 GPU 실행도 작업 전에 가용 GPU 수를 검증하세요.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 0 MINOR)

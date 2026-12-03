@@ -1,0 +1,10 @@
+- [probe.py:217](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:217) — **MAJOR** — 완료 검사에서 기존 `probe_n`이 요청값보다 작은 경우를 허용해, 예를 들어 2개 clip의 결과를 8개 요청의 결과로 재사용한다. 수정: `min(probe_n, len(stems))`과 저장된 값을 정확히 비교한다.
+- [probe.py:59](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:59) — **MAJOR** — `probe_every`가 설정 지문에 없어 주기를 바꿔도 이전 결과를 재사용하거나 서로 다른 주기의 점을 섞으므로 `monotone_frac` 판정이 달라질 수 있다. 수정: 주기를 지문과 완료 검사에 포함하고 필요한 모든 step을 확인한다.
+- [probe.py:144](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:144) — **MAJOR** — CSV 행 저장 후 `stats()` 전에 중단되면 재개 시 그 step을 완료로 간주해 오래된 JSON·그림이 최종 결과로 복사될 수 있다. 수정: 재개 시 정리된 CSV에서 요약과 그림을 다시 생성한다.
+- [probe.py:73](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:73) — **MAJOR** — motion이 아닌 보조 loss에서도 `obj=base`를 기록해 실제 학습 목적함수로 오인하게 한다. 수정: 지원하지 않는 보조 loss의 `obj`는 비우고 `base`만 기록한다.
+- [motion_lora_probe_loss_decreases.sh:44](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/motion_lora/motion_lora_probe_loss_decreases.sh:44) — **MAJOR** — `EXTRA='--stop_after 5'`처럼 조기 종료해도 중간 통계를 복사하고 완료로 표시한다. 수정: 최종 step의 probe와 완료된 LoRA가 있는지 확인한 뒤 완료 처리한다.
+- [motion_lora_probe_loss_decreases.sh:40](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/motion_lora/motion_lora_probe_loss_decreases.sh:40) — **MAJOR** — `EXTRA`의 `--out` 또는 `--log_dir`이 앞의 인자를 덮어써 결과를 `workdir/` 밖에 저장할 수 있다. 수정: 해당 override를 거부하거나 최종 출력 경로가 `workdir/` 아래인지 검증한다.
+- [probe.py:136](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/utils_local/lora_train/probe.py:136) — **MINOR** — 소수점 여섯 자리로 반올림한 값으로 감소율과 엄격한 감소 횟수를 계산해 작은 감소가 동률로 바뀔 수 있다. 수정: 판정용 CSV에는 충분한 정밀도로 저장하고 표시할 때만 반올림한다.
+- [motion_lora_probe_loss_decreases.sh:40](/mnt/aix25201/parksol/vd_jepa/ori_vd_jepa_0/shells/online/exp_add/motion_lora/motion_lora_probe_loss_decreases.sh:40) — **MINOR** — 따옴표 없는 `${EXTRA}`가 단어 분리와 glob 확장을 거쳐 공백이나 와일드카드가 포함된 인자를 바꾼다. 수정: 추가 인자를 배열로 받아 각 인자를 그대로 전달한다.
+
+VERDICT: REVISE (0 CRITICAL, 6 MAJOR, 2 MINOR)
